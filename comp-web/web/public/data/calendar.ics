@@ -1,0 +1,1025 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//CompHub//Competition Calendar//ZH
+X-WR-CALNAME:高校竞赛日历
+X-WR-TIMEZONE:Asia/Shanghai
+BEGIN:VEVENT
+UID:provincial:021f243a5292d2bdd9cef31f2ba915a3-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20260618
+DTEND;VALUE=DATE:20260901
+SUMMARY:[比赛] 2026年辽宁省大学生BIM应用技能大赛
+DESCRIPTION:主办方：未公布\n参考级别：省级赛事\n学科：
+ 其他\n详情：https://cxcy.upln.cn/match/details?comId=021f243a5292d2bd
+ d9cef31f2ba915a3
+URL:https://cxcy.upln.cn/match/details?comId=021f243a5292d2bdd9cef31f2ba915
+ a3
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:06bae1e11308fdfff2c2b30e92d23131-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20261008
+DTEND;VALUE=DATE:20261016
+SUMMARY:[比赛] 2026年辽宁省大学生社会工作实务技能大赛
+DESCRIPTION:主办方：未公布\n参考级别：省级赛事\n学科：
+ 其他\n详情：https://cxcy.upln.cn/match/details?comId=06bae1e11308fdff
+ f2c2b30e92d23131
+URL:https://cxcy.upln.cn/match/details?comId=06bae1e11308fdfff2c2b30e92d231
+ 31
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:0bef9ca354a462152a9b4f3cfda23c60-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20260520
+DTEND;VALUE=DATE:20260619
+SUMMARY:[比赛] 2026年辽宁省大学生数学建模竞赛
+DESCRIPTION:主办方：未公布\n参考级别：省级赛事\n学科：
+ 数学建模\n详情：https://cxcy.upln.cn/match/details?comId=0bef9ca354
+ a462152a9b4f3cfda23c60
+URL:https://cxcy.upln.cn/match/details?comId=0bef9ca354a462152a9b4f3cfda23c
+ 60
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:0bfefc8dae0db590fe0f5905d515fd40-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20260428
+DTEND;VALUE=DATE:20260626
+SUMMARY:[比赛] 2026年辽宁省大学生生命科学创新创业大赛暨
+ 全国大学生生命科学竞赛(辽宁赛区)
+DESCRIPTION:主办方：未公布\n参考级别：国内B类(参考)\n学
+ 科：创新创业\n详情：https://cxcy.upln.cn/match/details?comId=0bfe
+ fc8dae0db590fe0f5905d515fd40
+URL:https://cxcy.upln.cn/match/details?comId=0bfefc8dae0db590fe0f5905d515fd
+ 40
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:0c9dec2f08a2800e7bb50d5d7221af0b-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20260323
+DTEND;VALUE=DATE:20261025
+SUMMARY:[比赛] 2026年辽宁省大学生金相技能大赛
+DESCRIPTION:主办方：未公布\n参考级别：国内B类(参考)\n学
+ 科：其他\n详情：https://cxcy.upln.cn/match/details?comId=0c9dec2f08
+ a2800e7bb50d5d7221af0b
+URL:https://cxcy.upln.cn/match/details?comId=0c9dec2f08a2800e7bb50d5d7221af
+ 0b
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:10bb8a3eb141a9ae99b963097153f396-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20260715
+DTEND;VALUE=DATE:20260916
+SUMMARY:[比赛] 2026年辽宁省创新方法大赛
+DESCRIPTION:主办方：未公布\n参考级别：省级赛事\n学科：
+ 其他\n详情：https://cxcy.upln.cn/match/details?comId=10bb8a3eb141a9ae
+ 99b963097153f396
+URL:https://cxcy.upln.cn/match/details?comId=10bb8a3eb141a9ae99b963097153f3
+ 96
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:112e39e45e7b28251be5509acc2586d2-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20260717
+DTEND;VALUE=DATE:20260922
+SUMMARY:[比赛] 2026年辽宁省大学生文化创意设计大赛
+DESCRIPTION:主办方：未公布\n参考级别：省级赛事\n学科：
+ 其他\n详情：https://cxcy.upln.cn/match/details?comId=112e39e45e7b2825
+ 1be5509acc2586d2
+URL:https://cxcy.upln.cn/match/details?comId=112e39e45e7b28251be5509acc2586
+ d2
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:113e0d9718edb5fa68a63ed226f41407-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20260916
+DTEND;VALUE=DATE:20261027
+SUMMARY:[比赛] 2026年辽宁省大学生金蝶云管理创新杯大赛
+DESCRIPTION:主办方：未公布\n参考级别：省级赛事\n学科：
+ 其他\n详情：https://cxcy.upln.cn/match/details?comId=113e0d9718edb5fa
+ 68a63ed226f41407
+URL:https://cxcy.upln.cn/match/details?comId=113e0d9718edb5fa68a63ed226f414
+ 07
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:11d3363d6305f4e8689fc8a4810609c3-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20260423
+DTEND;VALUE=DATE:20260611
+SUMMARY:[比赛] 2026年辽宁省大学生“创新杯”未来飞行器设
+ 计大赛
+DESCRIPTION:主办方：未公布\n参考级别：省级赛事\n学科：
+ 其他\n详情：https://cxcy.upln.cn/match/details?comId=11d3363d6305f4e8
+ 689fc8a4810609c3
+URL:https://cxcy.upln.cn/match/details?comId=11d3363d6305f4e8689fc8a4810609
+ c3
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:129f1c0119cf592554efc8cb7b7386d5-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20261001
+DTEND;VALUE=DATE:20261016
+SUMMARY:[比赛] 2026年辽宁高校商业精英挑战赛（品牌策划竞
+ 赛、文旅与会展创新创业实践竞赛、国际贸易竞赛等）
+DESCRIPTION:主办方：未公布\n参考级别：国内B类(参考)\n学
+ 科：经管 / 外语、创新创业\n详情：https://cxcy.upln.cn/match/
+ details?comId=129f1c0119cf592554efc8cb7b7386d5
+URL:https://cxcy.upln.cn/match/details?comId=129f1c0119cf592554efc8cb7b7386
+ d5
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:1c464bc76540517541a4cf7fa923cbe2-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20260715
+DTEND;VALUE=DATE:20261027
+SUMMARY:[比赛] 2026年辽宁省大学生材料焊接与铸造工艺设计
+ 大赛
+DESCRIPTION:主办方：未公布\n参考级别：省级赛事\n学科：
+ 其他\n详情：https://cxcy.upln.cn/match/details?comId=1c464bc765405175
+ 41a4cf7fa923cbe2
+URL:https://cxcy.upln.cn/match/details?comId=1c464bc76540517541a4cf7fa923cb
+ e2
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:1eccc2d790c8df9094470e7f5595e1ea-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20260907
+DTEND;VALUE=DATE:20260929
+SUMMARY:[比赛] 2026年辽宁省大学生数字贸易创新创业大赛
+DESCRIPTION:主办方：未公布\n参考级别：省级赛事\n学科：
+ 创新创业\n详情：https://cxcy.upln.cn/match/details?comId=1eccc2d790
+ c8df9094470e7f5595e1ea
+URL:https://cxcy.upln.cn/match/details?comId=1eccc2d790c8df9094470e7f5595e1
+ ea
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:22f9b299c19eb1d9d6b3d5a7b1e80fa3-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20260901
+DTEND;VALUE=DATE:20261016
+SUMMARY:[比赛] 2026年“西门子”杯中国智能制造挑战赛(辽
+ 宁赛区)
+DESCRIPTION:主办方：未公布\n参考级别：国内B类(参考)\n学
+ 科：机器人 / 机械、电子 / 电赛\n详情：https://cxcy.upln.cn/
+ match/details?comId=22f9b299c19eb1d9d6b3d5a7b1e80fa3
+URL:https://cxcy.upln.cn/match/details?comId=22f9b299c19eb1d9d6b3d5a7b1e80f
+ a3
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:2346a8d357d82df70f675325717b0648-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20260512
+DTEND;VALUE=DATE:20261201
+SUMMARY:[比赛] 2026年辽宁省大学生建筑创新设计竞赛暨东北
+ 三省适老化建筑设计竞赛
+DESCRIPTION:主办方：未公布\n参考级别：省级赛事\n学科：
+ 设计艺术\n详情：https://cxcy.upln.cn/match/details?comId=2346a8d357
+ d82df70f675325717b0648
+URL:https://cxcy.upln.cn/match/details?comId=2346a8d357d82df70f675325717b06
+ 48
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:2a6d2bd271b49b87165a587bdc2c53b0-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20260605
+DTEND;VALUE=DATE:20260706
+SUMMARY:[比赛] 2026年辽宁省大学生工业设计竞赛
+DESCRIPTION:主办方：未公布\n参考级别：省级赛事\n学科：
+ 设计艺术\n详情：https://cxcy.upln.cn/match/details?comId=2a6d2bd271
+ b49b87165a587bdc2c53b0
+URL:https://cxcy.upln.cn/match/details?comId=2a6d2bd271b49b87165a587bdc2c53
+ b0
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:2c3a7bc1cf3fe5a2d6034c2235a8a67a-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20261017
+DTEND;VALUE=DATE:20261026
+SUMMARY:[比赛] 2026年辽宁省大学生医学创新大赛
+DESCRIPTION:主办方：未公布\n参考级别：省级赛事\n学科：
+ 其他\n详情：https://cxcy.upln.cn/match/details?comId=2c3a7bc1cf3fe5a2
+ d6034c2235a8a67a
+URL:https://cxcy.upln.cn/match/details?comId=2c3a7bc1cf3fe5a2d6034c2235a8a6
+ 7a
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:2d4419f7ae779a6616030ef1a9ed1e68-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20260526
+DTEND;VALUE=DATE:20260914
+SUMMARY:[比赛] 2026年辽宁省大学生国潮文化设计应用比赛
+DESCRIPTION:主办方：未公布\n参考级别：省级赛事\n学科：
+ 其他\n详情：https://cxcy.upln.cn/match/details?comId=2d4419f7ae779a66
+ 16030ef1a9ed1e68
+URL:https://cxcy.upln.cn/match/details?comId=2d4419f7ae779a6616030ef1a9ed1e
+ 68
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:2d83f46f170731c9c376a5e833abdbfe-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20260301
+DTEND;VALUE=DATE:20261023
+SUMMARY:[比赛] 2026年第八届辽宁省大学生集成电路创新创业
+ 大赛
+DESCRIPTION:主办方：未公布\n参考级别：国内B类(参考)\n学
+ 科：电子 / 电赛、创新创业\n详情：https://cxcy.upln.cn/match/
+ details?comId=2d83f46f170731c9c376a5e833abdbfe
+URL:https://cxcy.upln.cn/match/details?comId=2d83f46f170731c9c376a5e833abdb
+ fe
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:35c88b9b0213eda1fde11461e63e6275-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20260901
+DTEND;VALUE=DATE:20261027
+SUMMARY:[比赛] 2026年“辽宁故事”杯农特产品包装创新创意
+ 大赛
+DESCRIPTION:主办方：未公布\n参考级别：省级赛事\n学科：
+ 其他\n详情：https://cxcy.upln.cn/match/details?comId=35c88b9b0213eda1
+ fde11461e63e6275
+URL:https://cxcy.upln.cn/match/details?comId=35c88b9b0213eda1fde11461e63e62
+ 75
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:35cdecd2ecb92ad26f967d74984a646f-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20260430
+DTEND;VALUE=DATE:20260627
+SUMMARY:[比赛] 2026年第七届辽宁省大学生产教融合创新创意
+ 项目大赛
+DESCRIPTION:主办方：未公布\n参考级别：省级赛事\n学科：
+ 其他\n详情：https://cxcy.upln.cn/match/details?comId=35cdecd2ecb92ad2
+ 6f967d74984a646f
+URL:https://cxcy.upln.cn/match/details?comId=35cdecd2ecb92ad26f967d74984a64
+ 6f
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:367d8e8fae87f31b1bdde2193203c1d1-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20260325
+DTEND;VALUE=DATE:20260711
+SUMMARY:[比赛] 2026年“学创杯”全国大学生创业综合模拟大
+ 赛（辽宁赛区）
+DESCRIPTION:主办方：未公布\n参考级别：国内B类(参考)\n学
+ 科：创新创业、经管 / 外语\n详情：https://cxcy.upln.cn/match/
+ details?comId=367d8e8fae87f31b1bdde2193203c1d1
+URL:https://cxcy.upln.cn/match/details?comId=367d8e8fae87f31b1bdde2193203c1
+ d1
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:3d172f1f4734fb5c06322d0c34c35eb1-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20260428
+DTEND;VALUE=DATE:20270101
+SUMMARY:[比赛] 2026年辽宁省高校大学生中华经典诵写讲大赛
+DESCRIPTION:主办方：未公布\n参考级别：国内B类(参考)\n学
+ 科：设计艺术\n详情：https://cxcy.upln.cn/match/details?comId=3d17
+ 2f1f4734fb5c06322d0c34c35eb1
+URL:https://cxcy.upln.cn/match/details?comId=3d172f1f4734fb5c06322d0c34c35e
+ b1
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:4412ff99dd4a737bb7932d66c30e566d-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20260618
+DTEND;VALUE=DATE:20260619
+SUMMARY:[比赛] 2026年中国大学生计算机博弈大赛(辽宁赛区)
+DESCRIPTION:主办方：未公布\n参考级别：省级赛事\n学科：
+ 软件与算法\n详情：https://cxcy.upln.cn/match/details?comId=4412ff9
+ 9dd4a737bb7932d66c30e566d
+URL:https://cxcy.upln.cn/match/details?comId=4412ff99dd4a737bb7932d66c30e56
+ 6d
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:44527600772a993b109e6734b1121e3c-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20260617
+DTEND;VALUE=DATE:20260916
+SUMMARY:[比赛] 2026年辽宁省大学生旅游服务创新大赛
+DESCRIPTION:主办方：未公布\n参考级别：省级赛事\n学科：
+ 其他\n详情：https://cxcy.upln.cn/match/details?comId=44527600772a993b
+ 109e6734b1121e3c
+URL:https://cxcy.upln.cn/match/details?comId=44527600772a993b109e6734b1121e
+ 3c
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:46aefabedb24b2b03f9832d7d56bbf9b-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20260526
+DTEND;VALUE=DATE:20261022
+SUMMARY:[比赛] 2026年第五届辽宁省大学生企业云服务开发者
+ 大赛
+DESCRIPTION:主办方：未公布\n参考级别：省级赛事\n学科：
+ 其他\n详情：https://cxcy.upln.cn/match/details?comId=46aefabedb24b2b0
+ 3f9832d7d56bbf9b
+URL:https://cxcy.upln.cn/match/details?comId=46aefabedb24b2b03f9832d7d56bbf
+ 9b
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:46f628071ace580ed0895e9939db2436-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20260514
+DTEND;VALUE=DATE:20260724
+SUMMARY:[比赛] 2026年辽宁省大学生化工设计创新创业竞赛
+DESCRIPTION:主办方：未公布\n参考级别：省级赛事\n学科：
+ 创新创业\n详情：https://cxcy.upln.cn/match/details?comId=46f628071a
+ ce580ed0895e9939db2436
+URL:https://cxcy.upln.cn/match/details?comId=46f628071ace580ed0895e9939db24
+ 36
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:4912c9285ef4974c337cb34fe9069d21-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20260901
+DTEND;VALUE=DATE:20261111
+SUMMARY:[比赛] 2026年第七届辽宁省大学生农业经济建模大赛
+DESCRIPTION:主办方：未公布\n参考级别：省级赛事\n学科：
+ 其他\n详情：https://cxcy.upln.cn/match/details?comId=4912c9285ef4974c
+ 337cb34fe9069d21
+URL:https://cxcy.upln.cn/match/details?comId=4912c9285ef4974c337cb34fe9069d
+ 21
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:4933841af352ddf9bf790aa275f2a253-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20260831
+DTEND;VALUE=DATE:20261120
+SUMMARY:[比赛] 2026年“科云杯”全国大学生财会职业能力大
+ 赛（辽宁赛区）
+DESCRIPTION:主办方：未公布\n参考级别：国内B类(参考)\n学
+ 科：经管 / 外语\n详情：https://cxcy.upln.cn/match/details?comId=4
+ 933841af352ddf9bf790aa275f2a253
+URL:https://cxcy.upln.cn/match/details?comId=4933841af352ddf9bf790aa275f2a2
+ 53
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:4ca0e560a3dc9c5d1b0c3cb8337f6ba0-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20260923
+DTEND;VALUE=DATE:20261013
+SUMMARY:[比赛] 2026年辽宁省大学生医药大健康创新创业大赛
+DESCRIPTION:主办方：未公布\n参考级别：省级赛事\n学科：
+ 创新创业\n详情：https://cxcy.upln.cn/match/details?comId=4ca0e560a3
+ dc9c5d1b0c3cb8337f6ba0
+URL:https://cxcy.upln.cn/match/details?comId=4ca0e560a3dc9c5d1b0c3cb8337f6b
+ a0
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:4f8a45b44030c6d65455c9ea4448d730-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20260504
+DTEND;VALUE=DATE:20261011
+SUMMARY:[比赛] 2026年中国高校智能机器人创意大赛（辽宁赛
+ 区）
+DESCRIPTION:主办方：未公布\n参考级别：国内B类(参考)\n学
+ 科：机器人 / 机械\n详情：https://cxcy.upln.cn/match/details?comI
+ d=4f8a45b44030c6d65455c9ea4448d730
+URL:https://cxcy.upln.cn/match/details?comId=4f8a45b44030c6d65455c9ea4448d7
+ 30
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:55592a234672f35bd251b530ea90e5c4-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20260703
+DTEND;VALUE=DATE:20261028
+SUMMARY:[比赛] 2026年“外教社杯”全国高校学生跨文化能力
+ 大赛（辽宁赛区）
+DESCRIPTION:主办方：未公布\n参考级别：国内B类(参考)\n学
+ 科：经管 / 外语\n详情：https://cxcy.upln.cn/match/details?comId=5
+ 5592a234672f35bd251b530ea90e5c4
+URL:https://cxcy.upln.cn/match/details?comId=55592a234672f35bd251b530ea90e5
+ c4
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:57a012b78e518bdd336ef944da580278-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20260930
+DTEND;VALUE=DATE:20261103
+SUMMARY:[比赛] 2026年辽宁省大学生华为ICT大赛
+DESCRIPTION:主办方：未公布\n参考级别：国内B类(参考)\n学
+ 科：软件与算法、电子 / 电赛\n详情：https://cxcy.upln.cn/mat
+ ch/details?comId=57a012b78e518bdd336ef944da580278
+URL:https://cxcy.upln.cn/match/details?comId=57a012b78e518bdd336ef944da5802
+ 78
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:587ff3bdfa04cabc414033be2b8928e8-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20260925
+DTEND;VALUE=DATE:20261101
+SUMMARY:[比赛] 2026年辽宁省大学生科普设计大赛
+DESCRIPTION:主办方：未公布\n参考级别：省级赛事\n学科：
+ 其他\n详情：https://cxcy.upln.cn/match/details?comId=587ff3bdfa04cabc
+ 414033be2b8928e8
+URL:https://cxcy.upln.cn/match/details?comId=587ff3bdfa04cabc414033be2b8928
+ e8
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:5c858a80cdf1eae3070b60590cee5947-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20260710
+DTEND;VALUE=DATE:20260726
+SUMMARY:[比赛] 2026年辽宁省大学生市场调查与分析大赛暨全
+ 国大学生市场调查与分析大赛(辽宁赛区)
+DESCRIPTION:主办方：未公布\n参考级别：国内B类(参考)\n学
+ 科：经管 / 外语\n详情：https://cxcy.upln.cn/match/details?comId=5
+ c858a80cdf1eae3070b60590cee5947
+URL:https://cxcy.upln.cn/match/details?comId=5c858a80cdf1eae3070b60590cee59
+ 47
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:5fd87f29c763191a9c2160346047837c-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20260715
+DTEND;VALUE=DATE:20260722
+SUMMARY:[比赛] 2026年辽宁省大学生数字影像大赛
+DESCRIPTION:主办方：未公布\n参考级别：省级赛事\n学科：
+ 其他\n详情：https://cxcy.upln.cn/match/details?comId=5fd87f29c763191a
+ 9c2160346047837c
+URL:https://cxcy.upln.cn/match/details?comId=5fd87f29c763191a9c216034604783
+ 7c
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:605db89c9122f3ae2b28210375b96ebd-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20261125
+DTEND;VALUE=DATE:20261201
+SUMMARY:[比赛] 2026年辽宁省iCAN创新创业大赛
+DESCRIPTION:主办方：未公布\n参考级别：国内B类(参考)\n学
+ 科：创新创业\n详情：https://cxcy.upln.cn/match/details?comId=605d
+ b89c9122f3ae2b28210375b96ebd
+URL:https://cxcy.upln.cn/match/details?comId=605db89c9122f3ae2b28210375b96e
+ bd
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:6104168e1f726a6963f3bafaae4c6bfd-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20260925
+DTEND;VALUE=DATE:20261001
+SUMMARY:[比赛] 2026年中国国际大学生创新大赛(辽宁赛区)
+DESCRIPTION:主办方：未公布\n参考级别：国内A类(参考)\n学
+ 科：创新创业\n详情：https://cxcy.upln.cn/match/details?comId=6104
+ 168e1f726a6963f3bafaae4c6bfd
+URL:https://cxcy.upln.cn/match/details?comId=6104168e1f726a6963f3bafaae4c6b
+ fd
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:654779b4b14c57f45f38bc4ac9108628-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20260622
+DTEND;VALUE=DATE:20260711
+SUMMARY:[比赛] 2026年全国大学生结构设计竞赛（辽宁赛区）
+DESCRIPTION:主办方：未公布\n参考级别：国内B类(参考)\n学
+ 科：机器人 / 机械\n详情：https://cxcy.upln.cn/match/details?comI
+ d=654779b4b14c57f45f38bc4ac9108628
+URL:https://cxcy.upln.cn/match/details?comId=654779b4b14c57f45f38bc4ac91086
+ 28
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:687e1ada3286707973a54df04ebc65ea-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20261020
+DTEND;VALUE=DATE:20261216
+SUMMARY:[比赛] 2026年辽宁省大学生程序设计竞赛暨ICPC国际
+ 大学生程序设计竞赛（辽宁省赛）
+DESCRIPTION:主办方：未公布\n参考级别：国内A类(参考)\n学
+ 科：软件与算法\n详情：https://cxcy.upln.cn/match/details?comId=6
+ 87e1ada3286707973a54df04ebc65ea
+URL:https://cxcy.upln.cn/match/details?comId=687e1ada3286707973a54df04ebc65
+ ea
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:69dfc59e7d55dcbf7083bcbbed7fc9fb-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20260908
+DTEND;VALUE=DATE:20260916
+SUMMARY:[比赛] 2026年第五届辽宁省大学生“瑰宝传承”戏曲
+ 文化创新创意大赛
+DESCRIPTION:主办方：未公布\n参考级别：省级赛事\n学科：
+ 其他\n详情：https://cxcy.upln.cn/match/details?comId=69dfc59e7d55dcbf
+ 7083bcbbed7fc9fb
+URL:https://cxcy.upln.cn/match/details?comId=69dfc59e7d55dcbf7083bcbbed7fc9
+ fb
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:6c7e7677d6c19007ef0b79de1c989745-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20260930
+DTEND;VALUE=DATE:20261108
+SUMMARY:[比赛] 2026年辽宁省大学生管理决策模拟大赛
+DESCRIPTION:主办方：未公布\n参考级别：省级赛事\n学科：
+ 经管 / 外语\n详情：https://cxcy.upln.cn/match/details?comId=6c7e767
+ 7d6c19007ef0b79de1c989745
+URL:https://cxcy.upln.cn/match/details?comId=6c7e7677d6c19007ef0b79de1c9897
+ 45
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:717e9922685dd4db334087ef8c9bc1d3-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20260910
+DTEND;VALUE=DATE:20260926
+SUMMARY:[比赛] 2026年第五届辽宁省大学生高校舞蹈原创作品
+ 大赛
+DESCRIPTION:主办方：未公布\n参考级别：省级赛事\n学科：
+ 其他\n详情：https://cxcy.upln.cn/match/details?comId=717e9922685dd4db
+ 334087ef8c9bc1d3
+URL:https://cxcy.upln.cn/match/details?comId=717e9922685dd4db334087ef8c9bc1
+ d3
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:74ccba29834594af95511fbb685d512b-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20260508
+DTEND;VALUE=DATE:20260721
+SUMMARY:[比赛] 2026年辽宁省大学生三维数字化创新设计大赛
+DESCRIPTION:主办方：未公布\n参考级别：国内B类(参考)\n学
+ 科：设计艺术\n详情：https://cxcy.upln.cn/match/details?comId=74cc
+ ba29834594af95511fbb685d512b
+URL:https://cxcy.upln.cn/match/details?comId=74ccba29834594af95511fbb685d51
+ 2b
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:75813c0ecbdcab04332e846588d9ee43-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20260923
+DTEND;VALUE=DATE:20261107
+SUMMARY:[比赛] 2026年全国本科院校纳税风险管控案例大赛辽
+ 宁省分区赛
+DESCRIPTION:主办方：未公布\n参考级别：省级赛事\n学科：
+ 其他\n详情：https://cxcy.upln.cn/match/details?comId=75813c0ecbdcab04
+ 332e846588d9ee43
+URL:https://cxcy.upln.cn/match/details?comId=75813c0ecbdcab04332e846588d9ee
+ 43
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:7eb50f75710051c1dd9447dddf3bcede-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20261023
+DTEND;VALUE=DATE:20261026
+SUMMARY:[比赛] 2026年全国大学生广告艺术大赛（辽宁赛区）
+DESCRIPTION:主办方：未公布\n参考级别：国内B类(参考)\n学
+ 科：设计艺术\n详情：https://cxcy.upln.cn/match/details?comId=7eb5
+ 0f75710051c1dd9447dddf3bcede
+URL:https://cxcy.upln.cn/match/details?comId=7eb50f75710051c1dd9447dddf3bce
+ de
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:848403e0227b346410b3414a194796bf-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20261020
+DTEND;VALUE=DATE:20261109
+SUMMARY:[比赛] 2026年辽宁省大学生动漫与媒体创意设计大赛
+DESCRIPTION:主办方：未公布\n参考级别：省级赛事\n学科：
+ 其他\n详情：https://cxcy.upln.cn/match/details?comId=848403e0227b3464
+ 10b3414a194796bf
+URL:https://cxcy.upln.cn/match/details?comId=848403e0227b346410b3414a194796
+ bf
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:8b4d898c72e6dfcc1d2c056e547f5e0c-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20260919
+DTEND;VALUE=DATE:20261103
+SUMMARY:[比赛] 2026年辽宁省大学生商科综合能力大赛
+DESCRIPTION:主办方：未公布\n参考级别：省级赛事\n学科：
+ 其他\n详情：https://cxcy.upln.cn/match/details?comId=8b4d898c72e6dfcc
+ 1d2c056e547f5e0c
+URL:https://cxcy.upln.cn/match/details?comId=8b4d898c72e6dfcc1d2c056e547f5e
+ 0c
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:8f0d635117e4e0a2ea010810f7fee78d-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20260904
+DTEND;VALUE=DATE:20261031
+SUMMARY:[比赛] 2026年辽宁省大学生大数据应用与分析大赛
+DESCRIPTION:主办方：未公布\n参考级别：省级赛事\n学科：
+ 软件与算法\n详情：https://cxcy.upln.cn/match/details?comId=8f0d635
+ 117e4e0a2ea010810f7fee78d
+URL:https://cxcy.upln.cn/match/details?comId=8f0d635117e4e0a2ea010810f7fee7
+ 8d
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:90d98393ff774d768df3dc281b766d83-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20260605
+DTEND;VALUE=DATE:20260926
+SUMMARY:[比赛] 2026年辽宁省大学生虚拟现实与新媒体创新设
+ 计大赛
+DESCRIPTION:主办方：未公布\n参考级别：省级赛事\n学科：
+ 其他\n详情：https://cxcy.upln.cn/match/details?comId=90d98393ff774d76
+ 8df3dc281b766d83
+URL:https://cxcy.upln.cn/match/details?comId=90d98393ff774d768df3dc281b766d
+ 83
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:96a3edd133deb802b9df019a6c901b0a-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20260510
+DTEND;VALUE=DATE:20260611
+SUMMARY:[比赛] 2026年“德泰·氢水杯”辽宁省大学生生态环
+ 保技术创新创业竞赛暨东北三省一区大学生生态环保作
+ 品竞赛
+DESCRIPTION:主办方：未公布\n参考级别：省级赛事\n学科：
+ 创新创业\n详情：https://cxcy.upln.cn/match/details?comId=96a3edd133
+ deb802b9df019a6c901b0a
+URL:https://cxcy.upln.cn/match/details?comId=96a3edd133deb802b9df019a6c901b
+ 0a
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:9a55372f6d378be6f7c12ff8597caa11-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20260615
+DTEND;VALUE=DATE:20260810
+SUMMARY:[比赛] 2026年辽宁省大学生交通科技大赛
+DESCRIPTION:主办方：未公布\n参考级别：省级赛事\n学科：
+ 其他\n详情：https://cxcy.upln.cn/match/details?comId=9a55372f6d378be6
+ f7c12ff8597caa11
+URL:https://cxcy.upln.cn/match/details?comId=9a55372f6d378be6f7c12ff8597caa
+ 11
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:9c67dda35d48a387b35108bd5720e42b-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20260424
+DTEND;VALUE=DATE:20260925
+SUMMARY:[比赛] 2026年辽宁省大学生机械创新设计大赛
+DESCRIPTION:主办方：未公布\n参考级别：国内B类(参考)\n学
+ 科：机器人 / 机械\n详情：https://cxcy.upln.cn/match/details?comI
+ d=9c67dda35d48a387b35108bd5720e42b
+URL:https://cxcy.upln.cn/match/details?comId=9c67dda35d48a387b35108bd5720e4
+ 2b
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:a1ede456da1517785dcbe737e749f61d-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20260419
+DTEND;VALUE=DATE:20260714
+SUMMARY:[比赛] 2026年辽宁省大学生计算机设计竞赛
+DESCRIPTION:主办方：未公布\n参考级别：省级赛事\n学科：
+ 软件与算法\n详情：https://cxcy.upln.cn/match/details?comId=a1ede45
+ 6da1517785dcbe737e749f61d
+URL:https://cxcy.upln.cn/match/details?comId=a1ede456da1517785dcbe737e749f6
+ 1d
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:a4e9b87af8a49d5b6866ddc7f214ecdd-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20260515
+DTEND;VALUE=DATE:20261014
+SUMMARY:[比赛] 2026年辽宁省大学生工程实践与创新能力大赛
+DESCRIPTION:主办方：未公布\n参考级别：国内B类(参考)\n学
+ 科：机器人 / 机械\n详情：https://cxcy.upln.cn/match/details?comI
+ d=a4e9b87af8a49d5b6866ddc7f214ecdd
+URL:https://cxcy.upln.cn/match/details?comId=a4e9b87af8a49d5b6866ddc7f214ec
+ dd
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:a7392e21d97d747994f7c4f5d3180510-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20260825
+DTEND;VALUE=DATE:20260920
+SUMMARY:[比赛] 2026年辽宁省大学生动植物标本制作大赛
+DESCRIPTION:主办方：未公布\n参考级别：省级赛事\n学科：
+ 其他\n详情：https://cxcy.upln.cn/match/details?comId=a7392e21d97d7479
+ 94f7c4f5d3180510
+URL:https://cxcy.upln.cn/match/details?comId=a7392e21d97d747994f7c4f5d31805
+ 10
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:a99207683840b68615c13634d28a9341-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20260629
+DTEND;VALUE=DATE:20260702
+SUMMARY:[比赛] 2026年RoboMaster 机甲大师高校联盟赛（东北站
+ ）
+DESCRIPTION:主办方：未公布\n参考级别：国内B类(参考)\n学
+ 科：机器人 / 机械\n详情：https://cxcy.upln.cn/match/details?comI
+ d=a99207683840b68615c13634d28a9341
+URL:https://cxcy.upln.cn/match/details?comId=a99207683840b68615c13634d28a93
+ 41
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:ad8edd0080308d2d311b154dce56faf0-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20260605
+DTEND;VALUE=DATE:20260909
+SUMMARY:[比赛] 2026年第九届辽宁省大学生主持人大赛
+DESCRIPTION:主办方：未公布\n参考级别：省级赛事\n学科：
+ 其他\n详情：https://cxcy.upln.cn/match/details?comId=ad8edd0080308d2d
+ 311b154dce56faf0
+URL:https://cxcy.upln.cn/match/details?comId=ad8edd0080308d2d311b154dce56fa
+ f0
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:b0fdddcd8c64bcb693a13ca8522ea951-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20261026
+DTEND;VALUE=DATE:20261114
+SUMMARY:[比赛] 2026年辽宁省大学生智慧海洋科技创新大赛
+DESCRIPTION:主办方：未公布\n参考级别：省级赛事\n学科：
+ 其他\n详情：https://cxcy.upln.cn/match/details?comId=b0fdddcd8c64bcb6
+ 93a13ca8522ea951
+URL:https://cxcy.upln.cn/match/details?comId=b0fdddcd8c64bcb693a13ca8522ea9
+ 51
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:b6abe3e686d43d7ab9cbf8598da5214c-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20260423
+DTEND;VALUE=DATE:20260621
+SUMMARY:[比赛] 2026年未来设计师·全国高校数字艺术设计大
+ 赛（NCDA）(辽宁赛区)
+DESCRIPTION:主办方：未公布\n参考级别：国内B类(参考)\n学
+ 科：设计艺术\n详情：https://cxcy.upln.cn/match/details?comId=b6ab
+ e3e686d43d7ab9cbf8598da5214c
+URL:https://cxcy.upln.cn/match/details?comId=b6abe3e686d43d7ab9cbf8598da521
+ 4c
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:b6c2489711124dd841a410b239b3556c-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20260701
+DTEND;VALUE=DATE:20260724
+SUMMARY:[比赛] 2026年辽宁省高校师范生教学创新大赛
+DESCRIPTION:主办方：未公布\n参考级别：省级赛事\n学科：
+ 其他\n详情：https://cxcy.upln.cn/match/details?comId=b6c2489711124dd8
+ 41a410b239b3556c
+URL:https://cxcy.upln.cn/match/details?comId=b6c2489711124dd841a410b239b355
+ 6c
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:b81c23bea2a6a6570c7fb7888785aaec-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20260511
+DTEND;VALUE=DATE:20260925
+SUMMARY:[比赛] 2026年第十二届CFCC智慧经济创新创业竞赛(辽
+ 宁赛区)
+DESCRIPTION:主办方：未公布\n参考级别：省级赛事\n学科：
+ 创新创业\n详情：https://cxcy.upln.cn/match/details?comId=b81c23bea2
+ a6a6570c7fb7888785aaec
+URL:https://cxcy.upln.cn/match/details?comId=b81c23bea2a6a6570c7fb7888785aa
+ ec
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:be8ad94ccf9d8509d97e364c91939c3d-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20260710
+DTEND;VALUE=DATE:20260919
+SUMMARY:[比赛] 2026年辽宁省大学生化学实验创新设计竞赛
+DESCRIPTION:主办方：未公布\n参考级别：省级赛事\n学科：
+ 其他\n详情：https://cxcy.upln.cn/match/details?comId=be8ad94ccf9d8509
+ d97e364c91939c3d
+URL:https://cxcy.upln.cn/match/details?comId=be8ad94ccf9d8509d97e364c91939c
+ 3d
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:bf828c9505b39d518917714c0c6044f2-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20260907
+DTEND;VALUE=DATE:20261018
+SUMMARY:[比赛] 2026年第七届辽宁省高校经济决策虚仿实验大
+ 赛
+DESCRIPTION:主办方：未公布\n参考级别：省级赛事\n学科：
+ 其他\n详情：https://cxcy.upln.cn/match/details?comId=bf828c9505b39d51
+ 8917714c0c6044f2
+URL:https://cxcy.upln.cn/match/details?comId=bf828c9505b39d518917714c0c6044
+ f2
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:ca079358750c7ad56824b59f21f67482-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20260424
+DTEND;VALUE=DATE:20260605
+SUMMARY:[比赛] 2026年全国高等院校数智化企业经营沙盘大赛
+ (辽宁赛区)
+DESCRIPTION:主办方：未公布\n参考级别：国内B类(参考)\n学
+ 科：经管 / 外语\n详情：https://cxcy.upln.cn/match/details?comId=c
+ a079358750c7ad56824b59f21f67482
+URL:https://cxcy.upln.cn/match/details?comId=ca079358750c7ad56824b59f21f674
+ 82
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:cab32dcb6c60b03434bb3037e5ede753-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20260423
+DTEND;VALUE=DATE:20260612
+SUMMARY:[比赛] 2026年中国机器人及人工智能大赛(辽宁赛区)
+DESCRIPTION:主办方：未公布\n参考级别：国内B类(参考)\n学
+ 科：机器人 / 机械、软件与算法\n详情：https://cxcy.upln.cn/
+ match/details?comId=cab32dcb6c60b03434bb3037e5ede753
+URL:https://cxcy.upln.cn/match/details?comId=cab32dcb6c60b03434bb3037e5ede7
+ 53
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:cd2f40be9f79165b2a0b230a64304891-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20260515
+DTEND;VALUE=DATE:20260617
+SUMMARY:[比赛] 2026年中国大学生材料热处理创新创业大赛(
+ 辽宁赛区)
+DESCRIPTION:主办方：未公布\n参考级别：省级赛事\n学科：
+ 创新创业\n详情：https://cxcy.upln.cn/match/details?comId=cd2f40be9f
+ 79165b2a0b230a64304891
+URL:https://cxcy.upln.cn/match/details?comId=cd2f40be9f79165b2a0b230a643048
+ 91
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:d2b57b6da7687ab8aede90450156bb7e-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20260427
+DTEND;VALUE=DATE:20261011
+SUMMARY:[比赛] 2026年第五届辽宁省大学生商业设计创意大赛
+DESCRIPTION:主办方：未公布\n参考级别：省级赛事\n学科：
+ 经管 / 外语\n详情：https://cxcy.upln.cn/match/details?comId=d2b57b6
+ da7687ab8aede90450156bb7e
+URL:https://cxcy.upln.cn/match/details?comId=d2b57b6da7687ab8aede90450156bb
+ 7e
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:d2c58e0329247e772e2802bf980246cb-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20261127
+DTEND;VALUE=DATE:20261205
+SUMMARY:[比赛] 2026年TI杯全国大学生电子设计竞赛（辽宁赛
+ 区）
+DESCRIPTION:主办方：未公布\n参考级别：国内A类(参考)\n学
+ 科：电子 / 电赛\n详情：https://cxcy.upln.cn/match/details?comId=d
+ 2c58e0329247e772e2802bf980246cb
+URL:https://cxcy.upln.cn/match/details?comId=d2c58e0329247e772e2802bf980246
+ cb
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:d983b95e65ff5943c7ff6f442a741a49-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20260514
+DTEND;VALUE=DATE:20260622
+SUMMARY:[比赛] 2026年“枫叶优体”杯辽宁省大学生中华优秀
+ 传统文化创新设计大赛
+DESCRIPTION:主办方：未公布\n参考级别：省级赛事\n学科：
+ 其他\n详情：https://cxcy.upln.cn/match/details?comId=d983b95e65ff5943
+ c7ff6f442a741a49
+URL:https://cxcy.upln.cn/match/details?comId=d983b95e65ff5943c7ff6f442a741a
+ 49
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:dc2790b93facdebcc3a040d62007e684-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20260923
+DTEND;VALUE=DATE:20261012
+SUMMARY:[比赛] 2026年中国大学生机械工程创新创意大赛-无
+ 损检测创新实践与应用赛（辽宁赛区）
+DESCRIPTION:主办方：未公布\n参考级别：国内B类(参考)\n学
+ 科：机器人 / 机械\n详情：https://cxcy.upln.cn/match/details?comI
+ d=dc2790b93facdebcc3a040d62007e684
+URL:https://cxcy.upln.cn/match/details?comId=dc2790b93facdebcc3a040d62007e6
+ 84
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:e555f8f8e053e28819bc53f031f08b64-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20260428
+DTEND;VALUE=DATE:20260615
+SUMMARY:[比赛] 2026年辽宁省大学生数字营销创新大赛
+DESCRIPTION:主办方：未公布\n参考级别：省级赛事\n学科：
+ 其他\n详情：https://cxcy.upln.cn/match/details?comId=e555f8f8e053e288
+ 19bc53f031f08b64
+URL:https://cxcy.upln.cn/match/details?comId=e555f8f8e053e28819bc53f031f08b
+ 64
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:e60cce6f84d2d8df1a415e9e91c06163-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20260715
+DTEND;VALUE=DATE:20261021
+SUMMARY:[比赛] 2026年第一届辽宁省大学生数智财经大数据分
+ 析与应用大赛
+DESCRIPTION:主办方：未公布\n参考级别：省级赛事\n学科：
+ 软件与算法\n详情：https://cxcy.upln.cn/match/details?comId=e60cce6
+ f84d2d8df1a415e9e91c06163
+URL:https://cxcy.upln.cn/match/details?comId=e60cce6f84d2d8df1a415e9e91c061
+ 63
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:ebb6dbb7b26660cd0f8b709434fc0a5c-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20260423
+DTEND;VALUE=DATE:20260924
+SUMMARY:[比赛] 2026年全国睿抗机器人开发者大赛（RAICOM）（
+ 辽宁赛区）
+DESCRIPTION:主办方：未公布\n参考级别：国内B类(参考)\n学
+ 科：机器人 / 机械\n详情：https://cxcy.upln.cn/match/details?comI
+ d=ebb6dbb7b26660cd0f8b709434fc0a5c
+URL:https://cxcy.upln.cn/match/details?comId=ebb6dbb7b26660cd0f8b709434fc0a
+ 5c
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:f1c708200a0c74bfb79145a45f3920bc-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20260904
+DTEND;VALUE=DATE:20261024
+SUMMARY:[比赛] 2026年辽宁省大学生食品与健康创新大赛
+DESCRIPTION:主办方：未公布\n参考级别：省级赛事\n学科：
+ 其他\n详情：https://cxcy.upln.cn/match/details?comId=f1c708200a0c74bf
+ b79145a45f3920bc
+URL:https://cxcy.upln.cn/match/details?comId=f1c708200a0c74bfb79145a45f3920
+ bc
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:f6e4667a8e39ce037f41a91a5d3af8d3-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20260601
+DTEND;VALUE=DATE:20260624
+SUMMARY:[比赛] 2026年辽宁省大学生物理实验竞赛
+DESCRIPTION:主办方：未公布\n参考级别：国内B类(参考)\n学
+ 科：其他\n详情：https://cxcy.upln.cn/match/details?comId=f6e4667a8e
+ 39ce037f41a91a5d3af8d3
+URL:https://cxcy.upln.cn/match/details?comId=f6e4667a8e39ce037f41a91a5d3af8
+ d3
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:f7f1ef3ac0541adafa6e6d3a9fdaa832-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20260916
+DTEND;VALUE=DATE:20261008
+SUMMARY:[比赛] 2026年辽宁省大学生智慧电力运行控制创新竞
+ 赛
+DESCRIPTION:主办方：未公布\n参考级别：省级赛事\n学科：
+ 其他\n详情：https://cxcy.upln.cn/match/details?comId=f7f1ef3ac0541ada
+ fa6e6d3a9fdaa832
+URL:https://cxcy.upln.cn/match/details?comId=f7f1ef3ac0541adafa6e6d3a9fdaa8
+ 32
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:f83cd98de87201185e7a15e966f5b00e-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20260514
+DTEND;VALUE=DATE:20260923
+SUMMARY:[比赛] 2026年辽宁省大学生“iTeach”数字化教育应用
+ 创新大赛
+DESCRIPTION:主办方：未公布\n参考级别：省级赛事\n学科：
+ 其他\n详情：https://cxcy.upln.cn/match/details?comId=f83cd98de8720118
+ 5e7a15e966f5b00e
+URL:https://cxcy.upln.cn/match/details?comId=f83cd98de87201185e7a15e966f5b0
+ 0e
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:fa8ad98b07c786f3fdccaa4fc7c9a7e1-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20261030
+DTEND;VALUE=DATE:20261110
+SUMMARY:[比赛] 2026年辽宁省两岸新锐设计竞赛“华灿奖”
+DESCRIPTION:主办方：未公布\n参考级别：国内B类(参考)\n学
+ 科：设计艺术\n详情：https://cxcy.upln.cn/match/details?comId=fa8a
+ d98b07c786f3fdccaa4fc7c9a7e1
+URL:https://cxcy.upln.cn/match/details?comId=fa8ad98b07c786f3fdccaa4fc7c9a7
+ e1
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:fb3efa0e7677b943d2a537683937dc8e-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20261015
+DTEND;VALUE=DATE:20261105
+SUMMARY:[比赛] 2026年辽宁省大学生医药生物技术技能大赛
+DESCRIPTION:主办方：未公布\n参考级别：省级赛事\n学科：
+ 其他\n详情：https://cxcy.upln.cn/match/details?comId=fb3efa0e7677b943
+ d2a537683937dc8e
+URL:https://cxcy.upln.cn/match/details?comId=fb3efa0e7677b943d2a537683937dc
+ 8e
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:fb756b2a0f809b321d28c2eafdfd0438-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20260428
+DTEND;VALUE=DATE:20260620
+SUMMARY:[比赛] 2026年辽宁省大学生无线电测定向大赛
+DESCRIPTION:主办方：未公布\n参考级别：省级赛事\n学科：
+ 其他\n详情：https://cxcy.upln.cn/match/details?comId=fb756b2a0f809b32
+ 1d28c2eafdfd0438
+URL:https://cxcy.upln.cn/match/details?comId=fb756b2a0f809b321d28c2eafdfd04
+ 38
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:fe035af8994957c194c6ab667e2607cc-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20260922
+DTEND;VALUE=DATE:20261021
+SUMMARY:[比赛] 2026年辽宁省大学生应急救援创新设计大赛
+DESCRIPTION:主办方：未公布\n参考级别：省级赛事\n学科：
+ 其他\n详情：https://cxcy.upln.cn/match/details?comId=fe035af8994957c1
+ 94c6ab667e2607cc
+URL:https://cxcy.upln.cn/match/details?comId=fe035af8994957c194c6ab667e2607
+ cc
+END:VEVENT
+BEGIN:VEVENT
+UID:provincial:ffdc7a52b9bce4b0a3ed57def371851b-event@comphub
+DTSTAMP:20261129T141611Z
+DTSTART;VALUE=DATE:20260710
+DTEND;VALUE=DATE:20260916
+SUMMARY:[比赛] 2026年辽宁省大学生“体育+”创新创业大赛
+DESCRIPTION:主办方：未公布\n参考级别：省级赛事\n学科：
+ 创新创业\n详情：https://cxcy.upln.cn/match/details?comId=ffdc7a52b9
+ bce4b0a3ed57def371851b
+URL:https://cxcy.upln.cn/match/details?comId=ffdc7a52b9bce4b0a3ed57def37185
+ 1b
+END:VEVENT
+END:VCALENDAR

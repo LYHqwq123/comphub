@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "1.0",
+  "generatedAt": "2026-11-29T22:16:11+08:00",
+  "timezone": "Asia/Shanghai",
+  "counts": {
+    "total": 89,
+    "dualMatches": 0,
+    "active": 5,
+    "whitelistMatched": 31
+  },
+  "sources": [
+    {
+      "id": "liaodong_school",
+      "name": "辽东学院校赛",
+      "category": "school",
+      "homeUrl": "https://sc.liaodongu.edu.cn/comp/front/comp/list",
+      "status": "error",
+      "count": 0,
+      "fetchedAt": "2026-11-29T22:16:11+08:00",
+      "degradedFromCache": false,
+      "message": "采集失败且无可用缓存：网络请求失败（SSLError）"
+    },
+    {
+      "id": "liaoning_provincial",
+      "name": "辽宁省大创竞赛平台",
+      "category": "provincial",
+      "homeUrl": "https://cxcy.upln.cn/match",
+      "status": "ok",
+      "count": 89,
+      "fetchedAt": "2026-11-29T22:16:29+08:00",
+      "degradedFromCache": false,
+      "message": "已同步 2026–2027 年公开省赛 89 项"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+__pycache__/
+.pytest_cache/
+*.py[cod]
+web/node_modules/
+web/dist/
+*.build.lock

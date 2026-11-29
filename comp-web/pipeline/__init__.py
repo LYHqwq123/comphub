@@ -1,0 +1,1 @@
+"""CompHub static data pipeline."""
