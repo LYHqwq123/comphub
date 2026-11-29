@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0",
-  "generatedAt": "2026-11-29T22:16:11+08:00",
+  "generatedAt": "2026-11-29T22:32:36+08:00",
   "catalogVersion": "中国高等教育学会《2023全国普通高校大学生竞赛分析报告》竞赛目录（84项参考）",
   "disclaimer": "国内 A/B 类为基于高教学会竞赛目录的通用参考分级，具体保研加分与创新学分认定请以本校教务处最新目录为准；备赛月份为往年惯例参考，不代表当年正式通知。",
   "items": [
@@ -29,7 +29,9 @@
       ],
       "officialUrl": "https://cy.ncss.cn/",
       "matchedCompetitionIds": [
-        "provincial:6104168e1f726a6963f3bafaae4c6bfd"
+        "provincial:6104168e1f726a6963f3bafaae4c6bfd",
+        "school:810",
+        "school:844"
       ]
     },
     {
@@ -243,7 +245,8 @@
       ],
       "officialUrl": "http://www.structurecontest.com/",
       "matchedCompetitionIds": [
-        "provincial:654779b4b14c57f45f38bc4ac9108628"
+        "provincial:654779b4b14c57f45f38bc4ac9108628",
+        "school:849"
       ]
     },
     {
@@ -267,7 +270,8 @@
       ],
       "officialUrl": "http://www.sun-ada.net/",
       "matchedCompetitionIds": [
-        "provincial:7eb50f75710051c1dd9447dddf3bcede"
+        "provincial:7eb50f75710051c1dd9447dddf3bcede",
+        "school:835"
       ]
     },
     {
@@ -418,7 +422,8 @@
       ],
       "officialUrl": "http://www.huacanjiang.com/home",
       "matchedCompetitionIds": [
-        "provincial:fa8ad98b07c786f3fdccaa4fc7c9a7e1"
+        "provincial:fa8ad98b07c786f3fdccaa4fc7c9a7e1",
+        "school:957"
       ]
     },
     {
@@ -518,7 +523,8 @@
       ],
       "officialUrl": "http://www.china-cssc.org/list-56-1.html",
       "matchedCompetitionIds": [
-        "provincial:5c858a80cdf1eae3070b60590cee5947"
+        "provincial:5c858a80cdf1eae3070b60590cee5947",
+        "school:941"
       ]
     },
     {
@@ -541,7 +547,9 @@
       ],
       "officialUrl": "http://www.chengtudasai.com/",
       "matchedCompetitionIds": [
-        "provincial:5f8545eaba97e96bf5044758cc9948d1"
+        "provincial:5f8545eaba97e96bf5044758cc9948d1",
+        "school:814",
+        "school:817"
       ]
     },
     {
@@ -594,7 +602,8 @@
       ],
       "officialUrl": "http://www.siemenscup-cimc.org.cn/",
       "matchedCompetitionIds": [
-        "provincial:22f9b299c19eb1d9d6b3d5a7b1e80fa3"
+        "provincial:22f9b299c19eb1d9d6b3d5a7b1e80fa3",
+        "school:826"
       ]
     },
     {
@@ -692,7 +701,9 @@
         6
       ],
       "officialUrl": "https://dasai.lanqiao.cn/",
-      "matchedCompetitionIds": []
+      "matchedCompetitionIds": [
+        "school:956"
+      ]
     },
     {
       "id": "milan_design",
@@ -829,7 +840,8 @@
       ],
       "officialUrl": "http://www.jxds.tech/",
       "matchedCompetitionIds": [
-        "provincial:0c9dec2f08a2800e7bb50d5d7221af0b"
+        "provincial:0c9dec2f08a2800e7bb50d5d7221af0b",
+        "school:807"
       ]
     },
     {
@@ -883,7 +895,8 @@
       ],
       "officialUrl": "https://www.ncda.org.cn/",
       "matchedCompetitionIds": [
-        "provincial:b6abe3e686d43d7ab9cbf8598da5214c"
+        "provincial:b6abe3e686d43d7ab9cbf8598da5214c",
+        "school:842"
       ]
     },
     {
@@ -1036,7 +1049,8 @@
       ],
       "officialUrl": "https://www.robocom.com.cn/",
       "matchedCompetitionIds": [
-        "provincial:ebb6dbb7b26660cd0f8b709434fc0a5c"
+        "provincial:ebb6dbb7b26660cd0f8b709434fc0a5c",
+        "school:837"
       ]
     },
     {
@@ -1086,7 +1100,8 @@
       ],
       "officialUrl": "https://e.huawei.com/cn/talent/ict-academy/#/ict-contest",
       "matchedCompetitionIds": [
-        "provincial:57a012b78e518bdd336ef944da580278"
+        "provincial:57a012b78e518bdd336ef944da580278",
+        "school:945"
       ]
     },
     {
@@ -1109,7 +1124,9 @@
         8
       ],
       "officialUrl": "http://www.socchina.net/",
-      "matchedCompetitionIds": []
+      "matchedCompetitionIds": [
+        "school:825"
+      ]
     },
     {
       "id": "culsc",
@@ -1197,7 +1214,9 @@
         12
       ],
       "officialUrl": "http://gxbsxs.glodonedu.com/",
-      "matchedCompetitionIds": []
+      "matchedCompetitionIds": [
+        "school:884"
+      ]
     },
     {
       "id": "business_elite",
@@ -1281,7 +1300,8 @@
       ],
       "officialUrl": "http://www.robotcontest.cn/",
       "matchedCompetitionIds": [
-        "provincial:4f8a45b44030c6d65455c9ea4448d730"
+        "provincial:4f8a45b44030c6d65455c9ea4448d730",
+        "school:820"
       ]
     },
     {
@@ -1355,7 +1375,9 @@
         8
       ],
       "officialUrl": "http://www.jienengjianpai.org/",
-      "matchedCompetitionIds": []
+      "matchedCompetitionIds": [
+        "school:836"
+      ]
     },
     {
       "id": "century_speech",
@@ -1407,7 +1429,8 @@
       ],
       "officialUrl": "http://www.g-ican.com/",
       "matchedCompetitionIds": [
-        "provincial:605db89c9122f3ae2b28210375b96ebd"
+        "provincial:605db89c9122f3ae2b28210375b96ebd",
+        "school:829"
       ]
     },
     {
@@ -1458,7 +1481,8 @@
       ],
       "officialUrl": "https://jdsxj.eduyun.cn/",
       "matchedCompetitionIds": [
-        "provincial:3d172f1f4734fb5c06322d0c34c35eb1"
+        "provincial:3d172f1f4734fb5c06322d0c34c35eb1",
+        "school:855"
       ]
     },
     {
@@ -1846,7 +1870,9 @@
         5
       ],
       "officialUrl": "http://www.ibizsim.cn/",
-      "matchedCompetitionIds": []
+      "matchedCompetitionIds": [
+        "school:1013"
+      ]
     },
     {
       "id": "enterprise_sandbox",
