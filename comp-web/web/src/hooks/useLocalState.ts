@@ -109,8 +109,8 @@ export function useSeenTracker(competitions: CompetitionItem[], generatedAt: str
 
   // Compute newly discovered competition IDs:
   // - If user has a previous seen snapshot: any ID not in seen.ids is NEW.
-  // - On first-ever visit: mark items discovered within 72h of generatedAt as recent NEW
-  //   (without flooding all 300+ historical items as NEW).
+  // - On first-ever visit: treat bulk initial import as baseline (do not flood all 394 items
+  //   as NEW); only mark genuine incremental additions (<30% of list within 72h).
   const newIds = useMemo(() => {
     const result = new Set<string>();
     if (competitions.length === 0) return result;
@@ -124,14 +124,32 @@ export function useSeenTracker(competitions: CompetitionItem[], generatedAt: str
     const refMs = Date.parse(generatedAt);
     const windowMs = 72 * 3600 * 1000;
     if (Number.isNaN(refMs)) return result;
+    const recent: string[] = [];
     for (const comp of competitions) {
       const seenMs = Date.parse(comp.firstSeenAt);
       if (!Number.isNaN(seenMs) && refMs - seenMs <= windowMs) {
-        result.add(comp.id);
+        recent.push(comp.id);
       }
+    }
+    if (recent.length > 0 && recent.length <= Math.max(15, Math.floor(competitions.length * 0.3))) {
+      for (const id of recent) result.add(id);
     }
     return result;
   }, [competitions, generatedAt, seen]);
+
+  // Persist initial baseline automatically on first visit so subsequent visits detect real new items.
+  useEffect(() => {
+    if (seen || competitions.length === 0) return;
+    const record: SeenRecord = {
+      ids: competitions.map((c) => c.id),
+      acknowledgedAt: new Date().toISOString(),
+    };
+    try {
+      window.localStorage.setItem(SEEN_KEY, JSON.stringify(record));
+    } catch {
+      // Ignore storage write errors.
+    }
+  }, [competitions, seen]);
 
   const markAllSeen = useCallback(() => {
     const record: SeenRecord = {

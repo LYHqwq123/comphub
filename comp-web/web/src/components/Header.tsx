@@ -111,7 +111,7 @@ export function Header({
                     key={item.id}
                     type="button"
                     onClick={() => onChangeTab(item.id)}
-                    className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
+                    className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-sm font-medium transition-colors lg:px-3 ${
                       active
                         ? 'bg-white text-brand-700 shadow-sm dark:bg-canvas-darkCard dark:text-brand-300'
                         : 'text-stone-600 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100'
@@ -167,7 +167,7 @@ export function Header({
                 type="button"
                 onClick={onOpenSources}
                 title="查看数据源同步状态"
-                className="flex items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-2.5 py-1.5 text-xs font-medium text-stone-700 transition-colors hover:border-brand-400 hover:text-brand-700 dark:border-stone-700 dark:bg-canvas-darkSurface dark:text-stone-200 dark:hover:border-brand-500"
+                className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-stone-200 bg-white px-2.5 py-1.5 text-xs font-medium text-stone-700 transition-colors hover:border-brand-400 hover:text-brand-700 dark:border-stone-700 dark:bg-canvas-darkSurface dark:text-stone-200 dark:hover:border-brand-500"
               >
                 <span
                   className={`h-2 w-2 rounded-full ${
@@ -183,7 +183,7 @@ export function Header({
               <button
                 type="button"
                 onClick={onOpenSubscribe}
-                className="flex items-center gap-1.5 rounded-xl bg-brand-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-brand-700"
+                className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl bg-brand-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-brand-700"
               >
                 <CalendarPlus className="h-3.5 w-3.5" />
                 <span>订阅日历</span>
