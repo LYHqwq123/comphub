@@ -1,4 +1,4 @@
-import { ArrowUpDown, RotateCcw, SlidersHorizontal } from 'lucide-react';
+import { ArrowUpDown, GraduationCap, RotateCcw, SlidersHorizontal } from 'lucide-react';
 import type { CategoryId, FilterState, SortMode, SourceCategory, TierFilter } from '../types/contract';
 import { CATEGORIES, SOURCE_FILTERS, TIER_FILTERS } from '../constants/taxonomy';
 import { DEFAULT_FILTERS } from '../utils/filters';
@@ -11,6 +11,7 @@ interface FilterBarProps {
   extraRightSlot?: React.ReactNode;
   newCount?: number;
   favoriteCount?: number;
+  focusCategoryCount?: number;
 }
 
 export function FilterBar({
@@ -21,6 +22,7 @@ export function FilterBar({
   extraRightSlot,
   newCount = 0,
   favoriteCount = 0,
+  focusCategoryCount = 0,
 }: FilterBarProps) {
   const isModified =
     filters.category !== 'all' ||
@@ -29,6 +31,7 @@ export function FilterBar({
     filters.hideEnded ||
     filters.onlyNew ||
     filters.onlyFavorites ||
+    filters.onlyMyCategories ||
     filters.query.trim().length > 0;
 
   const setTier = (tier: TierFilter) => onChange({ ...filters, tier });
@@ -151,6 +154,23 @@ export function FilterBar({
               />
               <span>隐藏已结束</span>
             </label>
+
+            {focusCategoryCount > 0 && (
+              <button
+                type="button"
+                onClick={() =>
+                  onChange({ ...filters, onlyMyCategories: !filters.onlyMyCategories })
+                }
+                className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors ${
+                  filters.onlyMyCategories
+                    ? 'border-brand-600 bg-brand-600 text-white'
+                    : 'border-stone-200 text-stone-700 hover:border-brand-400 dark:border-stone-700 dark:text-stone-300'
+                }`}
+              >
+                <GraduationCap className="h-3.5 w-3.5" />
+                <span>我的专业 ({focusCategoryCount})</span>
+              </button>
+            )}
 
             {showSourceAndSort && (
               <>

@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Award, CheckCircle2, ExternalLink, Info } from 'lucide-react';
 import type { CatalogDocument, CategoryId, CompetitionItem } from '../types/contract';
 import { CATEGORIES, CATEGORY_MAP, TIER_MAP } from '../constants/taxonomy';
+import { openExternalUrl } from '../services/nativeBridge';
 import { parseIsoParts } from '../utils/dates';
 
 interface CatalogViewProps {
@@ -227,28 +228,26 @@ export function CatalogView({ catalog, competitionsById, query, todayIso }: Cata
               <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-stone-100 pt-3 dark:border-stone-800/80">
                 <div className="flex flex-wrap gap-1.5">
                   {matchedComps.map((comp) => (
-                    <a
+                    <button
                       key={comp.id}
-                      href={comp.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                      type="button"
+                      onClick={() => void openExternalUrl(comp.url)}
                       className="inline-flex items-center gap-1 rounded-lg bg-brand-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-brand-700"
                     >
                       <span>{comp.sourceName}</span>
                       <ExternalLink className="h-3 w-3" />
-                    </a>
+                    </button>
                   ))}
                 </div>
                 {item.officialUrl && (
-                  <a
-                    href={item.officialUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                  <button
+                    type="button"
+                    onClick={() => void openExternalUrl(item.officialUrl!)}
                     className="ml-auto inline-flex items-center gap-1 rounded-lg border border-stone-200 px-2.5 py-1 text-xs font-medium text-stone-700 hover:border-brand-400 hover:text-brand-700 dark:border-stone-700 dark:text-stone-300"
                   >
                     <span>官方网站</span>
                     <ExternalLink className="h-3 w-3" />
-                  </a>
+                  </button>
                 )}
               </div>
             </article>

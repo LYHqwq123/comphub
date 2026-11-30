@@ -7,6 +7,7 @@ import {
   Compass,
   Moon,
   Radio,
+  RefreshCw,
   Search,
   Sun,
   X,
@@ -23,6 +24,8 @@ interface HeaderProps {
   favoriteCount: number;
   newCount: number;
   dark: boolean;
+  refreshing: boolean;
+  onRefresh: () => void;
   onToggleTheme: () => void;
   onOpenSubscribe: () => void;
   onOpenSources: () => void;
@@ -45,6 +48,8 @@ export function Header({
   favoriteCount,
   newCount,
   dark,
+  refreshing,
+  onRefresh,
   onToggleTheme,
   onOpenSubscribe,
   onOpenSources,
@@ -68,7 +73,7 @@ export function Header({
 
   return (
     <>
-      <header className="sticky top-0 z-30 border-b border-stone-200/80 bg-canvas-light/85 backdrop-blur-md dark:border-stone-800/80 dark:bg-canvas-dark/85">
+      <header className="pt-safe sticky top-0 z-30 border-b border-stone-200/80 bg-canvas-light/85 backdrop-blur-md dark:border-stone-800/80 dark:bg-canvas-dark/85">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="flex h-16 items-center justify-between gap-3">
             {/* Brand */}
@@ -162,6 +167,17 @@ export function Header({
                   </kbd>
                 )}
               </div>
+
+              <button
+                type="button"
+                onClick={onRefresh}
+                disabled={refreshing}
+                aria-label="刷新数据源"
+                title="立即同步校赛与省赛数据"
+                className="flex h-8 w-8 items-center justify-center rounded-xl border border-stone-200 bg-white text-stone-600 transition-colors hover:border-brand-400 hover:text-brand-700 disabled:opacity-50 dark:border-stone-700 dark:bg-canvas-darkSurface dark:text-stone-300 dark:hover:text-white"
+              >
+                <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />
+              </button>
 
               <button
                 type="button"

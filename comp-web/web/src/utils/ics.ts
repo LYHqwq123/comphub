@@ -1,5 +1,6 @@
 import type { CompetitionItem } from '../types/contract';
 import { CATEGORY_MAP, TIER_MAP } from '../constants/taxonomy';
+import { exportTextFile } from '../services/nativeBridge';
 import { addDaysIso, parseIsoParts } from './dates';
 
 function escapeIcsText(value: string): string {
@@ -77,13 +78,14 @@ export function buildIcsContent(
   for (const item of competitions) {
     const categoryText = item.categories.map((c) => CATEGORY_MAP[c]?.label ?? c).join(' / ');
     const tierText = TIER_MAP[item.tier]?.label ?? item.tier;
+    const hasRealUrl = Boolean(item.url && item.url !== 'https://comp.local/custom');
     const descParts = [
       `来源：${item.sourceName}`,
       item.organizer ? `主办方：${item.organizer}` : null,
       `参考级别：${tierText}${item.inNationalWhitelist ? '（高教学会白名单）' : ''}`,
       `学科类型：${categoryText}`,
       item.scheduleText,
-      `详情链接：${item.url}`,
+      hasRealUrl ? `详情链接：${item.url}` : null,
     ].filter(Boolean);
     const description = escapeIcsText(descParts.join('\n'));
     const uidBase = sanitizeUidToken(item.id);
@@ -101,7 +103,7 @@ export function buildIcsContent(
           `DTEND;VALUE=DATE:${dlEnd}`,
           `SUMMARY:${escapeIcsText(`[报名截止] ${item.title}`)}`,
           `DESCRIPTION:${description}`,
-          `URL:${item.url}`,
+          ...(hasRealUrl ? [`URL:${item.url}`] : []),
           'BEGIN:VALARM',
           'ACTION:DISPLAY',
           `DESCRIPTION:${escapeIcsText(`3 天后报名截止：${item.title}`)}`,
@@ -131,7 +133,7 @@ export function buildIcsContent(
           `DTEND;VALUE=DATE:${evEnd}`,
           `SUMMARY:${escapeIcsText(`[比赛] ${item.title}`)}`,
           `DESCRIPTION:${description}`,
-          `URL:${item.url}`,
+          ...(hasRealUrl ? [`URL:${item.url}`] : []),
           'END:VEVENT',
         );
       }
@@ -142,22 +144,19 @@ export function buildIcsContent(
   return rawLines.map(foldIcsLine).join('\r\n') + '\r\n';
 }
 
-export function downloadIcsFile(
+export async function downloadIcsFile(
   competitions: CompetitionItem[],
   filename = 'comphub-calendar.ics',
   calendarName = 'CompHub 高校竞赛日历',
-): boolean {
+): Promise<boolean> {
   const scheduled = competitions.filter((c) => Boolean(c.registrationDeadline || c.startDate));
   if (scheduled.length === 0) return false;
   const content = buildIcsContent(scheduled, calendarName);
-  const blob = new Blob([content], { type: 'text/calendar;charset=utf-8' });
-  const objectUrl = URL.createObjectURL(blob);
-  const anchor = document.createElement('a');
-  anchor.href = objectUrl;
-  anchor.download = filename;
-  document.body.appendChild(anchor);
-  anchor.click();
-  document.body.removeChild(anchor);
-  setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
-  return true;
+  const res = await exportTextFile(
+    filename,
+    content,
+    'text/calendar;charset=utf-8',
+    calendarName,
+  );
+  return res === 'exported';
 }

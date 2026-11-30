@@ -1,10 +1,67 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import type { CompetitionItem, CustomBookmark } from '../types/contract';
+import type {
+  AiConfig,
+  AiSummaryEntry,
+  CategoryId,
+  CompetitionItem,
+  CustomBookmark,
+  ParticipationRecord,
+  ParticipationStage,
+  ReminderConfig,
+  RemoteSourceConfig,
+  UserBackupPayload,
+} from '../types/contract';
+import { DEFAULT_AI_CONFIG } from '../services/aiSummarizer';
+import { DEFAULT_REMOTE_DATA_BASE } from '../services/dataLoader';
+import { inferStatus, shanghaiNowIso } from '../services/dateParser';
+import { DEFAULT_REMINDER_CONFIG } from '../services/notificationService';
+import { sanitizeHttpUrl } from '../utils/filters';
 
 const THEME_KEY = 'comphub:theme:v1';
 const FAVORITES_KEY = 'comphub:favorites:v1';
 const BOOKMARKS_KEY = 'comphub:bookmarks:v1';
 const SEEN_KEY = 'comphub:seen:v1';
+const PARTICIPATION_KEY = 'comphub:participation:v1';
+const FOCUS_CATS_KEY = 'comphub:focus-categories:v1';
+const FOCUS_AUTO_KEY = 'comphub:focus-auto:v1';
+const AI_CONFIG_KEY = 'comphub:ai-config:v1';
+const AI_CACHE_KEY = 'comphub:ai-cache:v1';
+const REMINDER_KEY = 'comphub:reminder-config:v1';
+const REMOTE_SOURCE_KEY = 'comphub:remote-source:v1';
+const DISMISSED_ANN_KEY = 'comphub:dismissed-announcements:v1';
+
+export const PARTICIPATION_STAGES: { id: ParticipationStage; label: string; badgeClass: string }[] = [
+  {
+    id: 'interested',
+    label: '有意向',
+    badgeClass: 'bg-stone-100 text-stone-700 dark:bg-stone-800 dark:text-stone-200',
+  },
+  {
+    id: 'preparing',
+    label: '备赛中',
+    badgeClass: 'bg-sky-100 text-sky-800 dark:bg-sky-500/20 dark:text-sky-200',
+  },
+  {
+    id: 'registered',
+    label: '已报名',
+    badgeClass: 'bg-brand-100 text-brand-800 dark:bg-brand-500/20 dark:text-brand-200',
+  },
+  {
+    id: 'submitted',
+    label: '已提交',
+    badgeClass: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-500/20 dark:text-indigo-200',
+  },
+  {
+    id: 'awarded',
+    label: '已获奖',
+    badgeClass: 'bg-amber-100 text-amber-900 dark:bg-amber-500/20 dark:text-amber-200',
+  },
+];
+
+export const DEFAULT_REMOTE_SOURCE_CONFIG: RemoteSourceConfig = {
+  primaryBaseUrl: DEFAULT_REMOTE_DATA_BASE,
+  mirrorBaseUrl: '',
+};
 
 function readStorageJson<T>(key: string, fallback: T): T {
   try {
@@ -13,6 +70,14 @@ function readStorageJson<T>(key: string, fallback: T): T {
     return JSON.parse(raw) as T;
   } catch {
     return fallback;
+  }
+}
+
+function writeStorageJson(key: string, value: unknown): void {
+  try {
+    window.localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Ignore storage write errors.
   }
 }
 
@@ -49,16 +114,18 @@ export function useFavorites() {
   const toggleFavorite = useCallback((id: string) => {
     setIds((prev) => {
       const next = prev.includes(id) ? prev.filter((item) => item !== id) : [id, ...prev];
-      try {
-        window.localStorage.setItem(FAVORITES_KEY, JSON.stringify(next));
-      } catch {
-        // Ignore storage write errors.
-      }
+      writeStorageJson(FAVORITES_KEY, next);
       return next;
     });
   }, []);
 
-  return { favoriteIds: favoriteSet, favoriteList: ids, toggleFavorite };
+  const replaceFavorites = useCallback((next: string[]) => {
+    const unique = Array.from(new Set(next.filter((x) => typeof x === 'string')));
+    setIds(unique);
+    writeStorageJson(FAVORITES_KEY, unique);
+  }, []);
+
+  return { favoriteIds: favoriteSet, favoriteList: ids, toggleFavorite, replaceFavorites };
 }
 
 export function useCustomBookmarks() {
@@ -68,11 +135,7 @@ export function useCustomBookmarks() {
 
   const persist = useCallback((next: CustomBookmark[]) => {
     setBookmarks(next);
-    try {
-      window.localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(next));
-    } catch {
-      // Ignore storage write errors.
-    }
+    writeStorageJson(BOOKMARKS_KEY, next);
   }, []);
 
   const addBookmark = useCallback(
@@ -82,19 +145,292 @@ export function useCustomBookmarks() {
         id: `bm_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
         createdAt: new Date().toISOString(),
       };
-      persist([next, ...bookmarks]);
+      setBookmarks((prev) => {
+        const updated = [next, ...prev];
+        writeStorageJson(BOOKMARKS_KEY, updated);
+        return updated;
+      });
     },
-    [bookmarks, persist],
+    [],
   );
 
-  const removeBookmark = useCallback(
-    (id: string) => {
-      persist(bookmarks.filter((item) => item.id !== id));
-    },
-    [bookmarks, persist],
+  const removeBookmark = useCallback((id: string) => {
+    setBookmarks((prev) => {
+      const updated = prev.filter((item) => item.id !== id);
+      writeStorageJson(BOOKMARKS_KEY, updated);
+      return updated;
+    });
+  }, []);
+
+  return { bookmarks, addBookmark, removeBookmark, replaceBookmarks: persist };
+}
+
+export function customBookmarksToCompetitions(
+  bookmarks: CustomBookmark[],
+  todayIso: string,
+): CompetitionItem[] {
+  const result: CompetitionItem[] = [];
+  for (const bm of bookmarks) {
+    const hasDates = Boolean(bm.registrationDeadline || bm.startDate || bm.endDate);
+    if (!hasDates) continue;
+    const safeUrl = sanitizeHttpUrl(bm.url) ?? 'https://comp.local/custom';
+    const status = inferStatus(
+      todayIso,
+      bm.startDate ?? null,
+      bm.endDate ?? bm.registrationDeadline ?? null,
+      '',
+    );
+    result.push({
+      id: `custom:${bm.id}`,
+      title: bm.name,
+      url: safeUrl,
+      sourceId: 'custom_local',
+      sourceName: '个人自建日程',
+      sourceCategory: 'custom',
+      organizer: bm.note ?? null,
+      year: Number((bm.startDate ?? bm.registrationDeadline ?? todayIso).slice(0, 4)),
+      status,
+      registrationDeadline: bm.registrationDeadline ?? null,
+      registrationDeadlineRaw: bm.registrationDeadline ?? null,
+      startDate: bm.startDate ?? null,
+      endDate: bm.endDate ?? null,
+      scheduleText:
+        bm.startDate && bm.endDate
+          ? `比赛时间：${bm.startDate} 至 ${bm.endDate}`
+          : bm.startDate
+            ? `比赛时间：${bm.startDate}`
+            : null,
+      categories: [bm.category],
+      tier: 'unclassified',
+      inNationalWhitelist: false,
+      catalogId: null,
+      firstSeenAt: bm.createdAt,
+    });
+  }
+  return result;
+}
+
+export function useParticipationMap() {
+  const [records, setRecords] = useState<Record<string, ParticipationRecord>>(() =>
+    readStorageJson<Record<string, ParticipationRecord>>(PARTICIPATION_KEY, {}),
   );
 
-  return { bookmarks, addBookmark, removeBookmark };
+  const updateRecord = useCallback(
+    (id: string, patch: Partial<Omit<ParticipationRecord, 'updatedAt'>>) => {
+      setRecords((prev) => {
+        const current = prev[id] ?? {
+          stage: 'interested' as ParticipationStage,
+          schoolRegistered: false,
+          provincialRegistered: false,
+          note: '',
+          updatedAt: shanghaiNowIso(),
+        };
+        const next = {
+          ...prev,
+          [id]: {
+            ...current,
+            ...patch,
+            updatedAt: shanghaiNowIso(),
+          },
+        };
+        writeStorageJson(PARTICIPATION_KEY, next);
+        return next;
+      });
+    },
+    [],
+  );
+
+  const replaceRecords = useCallback((next: Record<string, ParticipationRecord>) => {
+    setRecords(next);
+    writeStorageJson(PARTICIPATION_KEY, next);
+  }, []);
+
+  return { participation: records, updateParticipation: updateRecord, replaceParticipation: replaceRecords };
+}
+
+export function useFocusCategories() {
+  const [focusCategories, setFocusCategories] = useState<CategoryId[]>(() =>
+    readStorageJson<CategoryId[]>(FOCUS_CATS_KEY, []),
+  );
+  const [applyFocusOnStart, setApplyFocusOnStart] = useState<boolean>(() =>
+    readStorageJson<boolean>(FOCUS_AUTO_KEY, false),
+  );
+
+  const toggleFocusCategory = useCallback((cat: CategoryId) => {
+    setFocusCategories((prev) => {
+      const next = prev.includes(cat) ? prev.filter((c) => c !== cat) : [...prev, cat];
+      writeStorageJson(FOCUS_CATS_KEY, next);
+      return next;
+    });
+  }, []);
+
+  const setFocusList = useCallback((next: CategoryId[]) => {
+    setFocusCategories(next);
+    writeStorageJson(FOCUS_CATS_KEY, next);
+  }, []);
+
+  const updateApplyOnStart = useCallback((val: boolean) => {
+    setApplyFocusOnStart(val);
+    writeStorageJson(FOCUS_AUTO_KEY, val);
+  }, []);
+
+  return {
+    focusCategories,
+    applyFocusOnStart,
+    toggleFocusCategory,
+    setFocusList,
+    setApplyFocusOnStart: updateApplyOnStart,
+  };
+}
+
+export function useAiConfig() {
+  const [aiConfig, setAiConfigState] = useState<AiConfig>(() => ({
+    ...DEFAULT_AI_CONFIG,
+    ...readStorageJson<Partial<AiConfig>>(AI_CONFIG_KEY, {}),
+  }));
+
+  const setAiConfig = useCallback((next: AiConfig) => {
+    setAiConfigState(next);
+    writeStorageJson(AI_CONFIG_KEY, next);
+  }, []);
+
+  return { aiConfig, setAiConfig };
+}
+
+export function useAiSummaryCache() {
+  const [cache, setCache] = useState<Record<string, AiSummaryEntry>>(() =>
+    readStorageJson<Record<string, AiSummaryEntry>>(AI_CACHE_KEY, {}),
+  );
+
+  const saveSummary = useCallback((entry: AiSummaryEntry) => {
+    setCache((prev) => {
+      const next = { ...prev, [entry.key]: entry };
+      const entries = Object.entries(next).sort((a, b) =>
+        b[1].createdAt.localeCompare(a[1].createdAt),
+      );
+      const trimmed = Object.fromEntries(entries.slice(0, 60));
+      writeStorageJson(AI_CACHE_KEY, trimmed);
+      return trimmed;
+    });
+  }, []);
+
+  const clearSummaries = useCallback(() => {
+    setCache({});
+    writeStorageJson(AI_CACHE_KEY, {});
+  }, []);
+
+  return { summaryCache: cache, saveSummary, clearSummaries };
+}
+
+export function useReminderConfig() {
+  const [reminderConfig, setReminderState] = useState<ReminderConfig>(() => ({
+    ...DEFAULT_REMINDER_CONFIG,
+    ...readStorageJson<Partial<ReminderConfig>>(REMINDER_KEY, {}),
+  }));
+
+  const setReminderConfig = useCallback((next: ReminderConfig) => {
+    setReminderState(next);
+    writeStorageJson(REMINDER_KEY, next);
+  }, []);
+
+  return { reminderConfig, setReminderConfig };
+}
+
+export function useRemoteSourceConfig() {
+  const [remoteConfig, setRemoteState] = useState<RemoteSourceConfig>(() => ({
+    ...DEFAULT_REMOTE_SOURCE_CONFIG,
+    ...readStorageJson<Partial<RemoteSourceConfig>>(REMOTE_SOURCE_KEY, {}),
+  }));
+
+  const setRemoteConfig = useCallback((next: RemoteSourceConfig) => {
+    setRemoteState(next);
+    writeStorageJson(REMOTE_SOURCE_KEY, next);
+  }, []);
+
+  return { remoteConfig, setRemoteConfig };
+}
+
+export function useReadAnnouncements() {
+  const [dismissedIds, setDismissedIds] = useState<string[]>(() =>
+    readStorageJson<string[]>(DISMISSED_ANN_KEY, []),
+  );
+
+  const dismissedSet = useMemo(() => new Set(dismissedIds), [dismissedIds]);
+
+  const dismissAnnouncement = useCallback((id: string) => {
+    setDismissedIds((prev) => {
+      if (prev.includes(id)) return prev;
+      const next = [id, ...prev].slice(0, 50);
+      writeStorageJson(DISMISSED_ANN_KEY, next);
+      return next;
+    });
+  }, []);
+
+  return { dismissedAnnouncementIds: dismissedSet, dismissAnnouncement };
+}
+
+export function buildUserBackupPayload(input: {
+  favoriteList: string[];
+  participation: Record<string, ParticipationRecord>;
+  bookmarks: CustomBookmark[];
+  focusCategories: CategoryId[];
+  applyFocusOnStart: boolean;
+  reminderConfig: ReminderConfig;
+  remoteConfig: RemoteSourceConfig;
+  aiConfig: AiConfig;
+  includeApiKey: boolean;
+}): UserBackupPayload {
+  return {
+    schemaVersion: '1.0',
+    exportedAt: shanghaiNowIso(),
+    favoriteIds: input.favoriteList,
+    participation: input.participation,
+    bookmarks: input.bookmarks,
+    focusCategories: input.focusCategories,
+    applyFocusOnStart: input.applyFocusOnStart,
+    reminderConfig: input.reminderConfig,
+    remoteSourceConfig: input.remoteConfig,
+    aiConfig: input.includeApiKey
+      ? input.aiConfig
+      : { ...input.aiConfig, apiKey: '' },
+  };
+}
+
+export function parseUserBackupPayload(rawText: string): UserBackupPayload {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(rawText);
+  } catch {
+    throw new Error('备份文件不是有效的 JSON 格式');
+  }
+  if (!parsed || typeof parsed !== 'object') {
+    throw new Error('备份文件结构无效');
+  }
+  const obj = parsed as Partial<UserBackupPayload>;
+  if (!Array.isArray(obj.favoriteIds) || !Array.isArray(obj.bookmarks)) {
+    throw new Error('备份文件缺少收藏或书签字段');
+  }
+  return {
+    schemaVersion: typeof obj.schemaVersion === 'string' ? obj.schemaVersion : '1.0',
+    exportedAt: typeof obj.exportedAt === 'string' ? obj.exportedAt : shanghaiNowIso(),
+    favoriteIds: obj.favoriteIds.filter((x): x is string => typeof x === 'string'),
+    participation:
+      obj.participation && typeof obj.participation === 'object' ? obj.participation : {},
+    bookmarks: obj.bookmarks.filter(
+      (b): b is CustomBookmark => Boolean(b && typeof b === 'object' && typeof b.name === 'string'),
+    ),
+    focusCategories: Array.isArray(obj.focusCategories) ? obj.focusCategories : [],
+    applyFocusOnStart: Boolean(obj.applyFocusOnStart),
+    reminderConfig: {
+      ...DEFAULT_REMINDER_CONFIG,
+      ...(obj.reminderConfig ?? {}),
+    },
+    remoteSourceConfig: {
+      ...DEFAULT_REMOTE_SOURCE_CONFIG,
+      ...(obj.remoteSourceConfig ?? {}),
+    },
+    aiConfig: obj.aiConfig ? { ...DEFAULT_AI_CONFIG, ...obj.aiConfig } : undefined,
+  };
 }
 
 interface SeenRecord {
@@ -107,10 +443,6 @@ export function useSeenTracker(competitions: CompetitionItem[], generatedAt: str
     readStorageJson<SeenRecord | null>(SEEN_KEY, null),
   );
 
-  // Compute newly discovered competition IDs:
-  // - If user has a previous seen snapshot: any ID not in seen.ids is NEW.
-  // - On first-ever visit: treat bulk initial import as baseline (do not flood all 394 items
-  //   as NEW); only mark genuine incremental additions (<30% of list within 72h).
   const newIds = useMemo(() => {
     const result = new Set<string>();
     if (competitions.length === 0) return result;
@@ -137,18 +469,13 @@ export function useSeenTracker(competitions: CompetitionItem[], generatedAt: str
     return result;
   }, [competitions, generatedAt, seen]);
 
-  // Persist initial baseline automatically on first visit so subsequent visits detect real new items.
   useEffect(() => {
     if (seen || competitions.length === 0) return;
     const record: SeenRecord = {
       ids: competitions.map((c) => c.id),
       acknowledgedAt: new Date().toISOString(),
     };
-    try {
-      window.localStorage.setItem(SEEN_KEY, JSON.stringify(record));
-    } catch {
-      // Ignore storage write errors.
-    }
+    writeStorageJson(SEEN_KEY, record);
   }, [competitions, seen]);
 
   const markAllSeen = useCallback(() => {
@@ -157,11 +484,7 @@ export function useSeenTracker(competitions: CompetitionItem[], generatedAt: str
       acknowledgedAt: new Date().toISOString(),
     };
     setSeen(record);
-    try {
-      window.localStorage.setItem(SEEN_KEY, JSON.stringify(record));
-    } catch {
-      // Ignore storage write errors.
-    }
+    writeStorageJson(SEEN_KEY, record);
   }, [competitions]);
 
   return { newIds, markAllSeen };

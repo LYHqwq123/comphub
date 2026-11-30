@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">CompHub 竞赛日历</string>
+    <string name="title_activity_main">CompHub 竞赛日历</string>
+    <string name="package_name">cn.liaodongu.comphub</string>
+    <string name="custom_url_scheme">cn.liaodongu.comphub</string>
+</resources>

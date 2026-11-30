@@ -11,6 +11,8 @@ import {
   X,
 } from 'lucide-react';
 import type { CompetitionItem, MetaDocument, SourceHealthStatus } from '../types/contract';
+import { DEFAULT_REMOTE_DATA_BASE } from '../services/dataLoader';
+import { isNativeApp, openExternalUrl } from '../services/nativeBridge';
 import { formatTimestamp } from '../utils/dates';
 import { downloadIcsFile } from '../utils/ics';
 
@@ -71,17 +73,20 @@ export function IcsSubscribeModal({
   allCompetitions,
   filteredCompetitions,
   hasBackendIcs,
+  remoteBaseUrl,
 }: {
   open: boolean;
   onClose: () => void;
   allCompetitions: CompetitionItem[];
   filteredCompetitions: CompetitionItem[];
   hasBackendIcs: boolean;
+  remoteBaseUrl?: string;
 }) {
   const [copied, setCopied] = useState(false);
 
-  const icsUrl =
-    typeof window !== 'undefined'
+  const icsUrl = isNativeApp()
+    ? `${(remoteBaseUrl?.trim() || DEFAULT_REMOTE_DATA_BASE).replace(/\/+$/, '')}/calendar.ics`
+    : typeof window !== 'undefined'
       ? new URL('./data/calendar.ics', window.location.href).href
       : './data/calendar.ics';
 
@@ -113,7 +118,7 @@ export function IcsSubscribeModal({
         <div className="rounded-xl border border-stone-200 bg-canvas-light/80 p-3 dark:border-stone-700 dark:bg-canvas-darkSurface">
           <div className="mb-1.5 flex items-center justify-between">
             <span className="font-semibold text-stone-800 dark:text-stone-100">
-              在线订阅链接（自动更新）
+              在线订阅链接（云端校赛自动更新）
             </span>
             {!hasBackendIcs && (
               <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-medium text-amber-800 dark:bg-amber-500/20 dark:text-amber-200">
@@ -121,6 +126,11 @@ export function IcsSubscribeModal({
               </span>
             )}
           </div>
+          {isNativeApp() && (
+            <p className="mb-2 text-[11px] leading-relaxed text-amber-800 dark:text-amber-200">
+              提示：省赛由手机端实时抓取，在线订阅链接仅含云端校赛；如需把校赛+省赛一起导入手机日历，请直接使用下方「导出全部已发布」。
+            </p>
+          )}
           <div className="flex items-center gap-2">
             <input
               type="text"
@@ -145,7 +155,7 @@ export function IcsSubscribeModal({
             type="button"
             disabled={schedulableFiltered.length === 0}
             onClick={() =>
-              downloadIcsFile(
+              void downloadIcsFile(
                 schedulableFiltered,
                 'comphub-filtered.ics',
                 'CompHub 筛选竞赛日历',
@@ -161,7 +171,7 @@ export function IcsSubscribeModal({
             type="button"
             disabled={schedulableAll.length === 0}
             onClick={() =>
-              downloadIcsFile(schedulableAll, 'comphub-all.ics', 'CompHub 全部高校竞赛日历')
+              void downloadIcsFile(schedulableAll, 'comphub-all.ics', 'CompHub 全部高校竞赛日历')
             }
             className="flex items-center justify-center gap-1.5 rounded-xl bg-stone-900 px-3 py-2.5 text-xs font-semibold text-white hover:bg-stone-800 disabled:opacity-45 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-white"
           >
@@ -290,15 +300,14 @@ export function SourceStatusModal({
                 <p className="mt-1.5 text-stone-600 dark:text-stone-300">{src.message}</p>
                 <div className="mt-2 flex items-center justify-between text-[11px] text-stone-400">
                   <span>同步于 {formatTimestamp(src.fetchedAt)}</span>
-                  <a
-                    href={src.homeUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                  <button
+                    type="button"
+                    onClick={() => void openExternalUrl(src.homeUrl)}
                     className="inline-flex items-center gap-1 font-medium text-brand-700 hover:underline dark:text-brand-300"
                   >
                     <span>打开原平台</span>
                     <ExternalLink className="h-3 w-3" />
-                  </a>
+                  </button>
                 </div>
               </div>
             );

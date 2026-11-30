@@ -1,15 +1,19 @@
 import {
   Award,
   Bookmark,
+  Bot,
   Building2,
   CalendarClock,
   CalendarPlus,
   Clock,
   ExternalLink,
+  Share2,
   Sparkles,
 } from 'lucide-react';
-import type { CompetitionItem } from '../types/contract';
+import type { CompetitionItem, ParticipationRecord } from '../types/contract';
 import { CATEGORY_MAP, STATUS_MAP, TIER_MAP } from '../constants/taxonomy';
+import { PARTICIPATION_STAGES } from '../hooks/useLocalState';
+import { openExternalUrl } from '../services/nativeBridge';
 import { formatDeadlineCountdown, formatScheduleCountdown } from '../utils/dates';
 import { downloadIcsFile } from '../utils/ics';
 
@@ -19,6 +23,11 @@ interface CompetitionCardProps {
   isNew: boolean;
   isFavorite: boolean;
   onToggleFavorite: (id: string) => void;
+  participationRecord?: ParticipationRecord;
+  hasAiSummary?: boolean;
+  onSummarize?: (item: CompetitionItem) => void;
+  onShare?: (item: CompetitionItem) => void;
+  onNotifyToast?: (msg: string) => void;
   compact?: boolean;
 }
 
@@ -28,6 +37,11 @@ export function CompetitionCard({
   isNew,
   isFavorite,
   onToggleFavorite,
+  participationRecord,
+  hasAiSummary = false,
+  onSummarize,
+  onShare,
+  onNotifyToast,
   compact = false,
 }: CompetitionCardProps) {
   const tier = TIER_MAP[item.tier];
@@ -35,6 +49,11 @@ export function CompetitionCard({
   const deadlineBadge = formatDeadlineCountdown(item.registrationDeadline, todayIso);
   const scheduleBadge = formatScheduleCountdown(item.startDate, item.endDate, todayIso);
   const canExportIcs = Boolean(item.registrationDeadline || item.startDate);
+  const hasRealUrl = item.url !== 'https://comp.local/custom';
+
+  const stageMeta = participationRecord
+    ? PARTICIPATION_STAGES.find((s) => s.id === participationRecord.stage)
+    : undefined;
 
   const scheduleDisplay =
     item.scheduleText ??
@@ -46,9 +65,14 @@ export function CompetitionCard({
           ? `比赛结束：${item.endDate}`
           : null);
 
-  const handleExportSingle = () => {
+  const handleExportSingle = async () => {
     const safeSlug = item.id.replace(/[^a-zA-Z0-9_-]/g, '-');
-    downloadIcsFile([item], `comphub-${safeSlug}.ics`, item.title);
+    try {
+      const ok = await downloadIcsFile([item], `comphub-${safeSlug}.ics`, item.title);
+      if (ok && onNotifyToast) onNotifyToast('已生成日历文件，可导入系统日历');
+    } catch {
+      if (onNotifyToast) onNotifyToast('导出日历失败，请稍后重试');
+    }
   };
 
   return (
@@ -85,6 +109,13 @@ export function CompetitionCard({
                 NEW
               </span>
             )}
+            {stageMeta && (
+              <span className={`rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${stageMeta.badgeClass}`}>
+                {stageMeta.label}
+                {participationRecord?.schoolRegistered ? '·校✓' : ''}
+                {participationRecord?.provincialRegistered ? '·省✓' : ''}
+              </span>
+            )}
           </div>
 
           <button
@@ -104,14 +135,17 @@ export function CompetitionCard({
 
         {/* Title */}
         <h3 className={`${compact ? 'text-sm' : 'text-[15px]'} font-semibold leading-snug text-stone-900 dark:text-stone-50`}>
-          <a
-            href={item.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="transition-colors hover:text-brand-700 dark:hover:text-brand-300"
-          >
-            {item.title}
-          </a>
+          {hasRealUrl ? (
+            <button
+              type="button"
+              onClick={() => void openExternalUrl(item.url)}
+              className="text-left transition-colors hover:text-brand-700 dark:hover:text-brand-300"
+            >
+              {item.title}
+            </button>
+          ) : (
+            <span>{item.title}</span>
+          )}
         </h3>
 
         {/* Organizer & Source */}
@@ -139,7 +173,7 @@ export function CompetitionCard({
           ))}
         </div>
 
-        {/* Dates — strictly separating Registration Deadline vs Competition Schedule */}
+        {/* Dates */}
         <div className="mt-3 space-y-1.5 rounded-xl bg-canvas-light/80 p-2.5 text-xs dark:bg-canvas-darkSurface/75">
           {item.registrationDeadline ? (
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -190,27 +224,57 @@ export function CompetitionCard({
       </div>
 
       {/* Footer Actions */}
-      <div className="mt-3.5 flex items-center justify-between gap-2 border-t border-stone-100 pt-3 dark:border-stone-800/80">
-        <button
-          type="button"
-          onClick={handleExportSingle}
-          disabled={!canExportIcs}
-          title={canExportIcs ? '下载此赛事的 .ics 日历文件' : '该赛事暂无明确日期，无法导出日历'}
-          className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-stone-600 transition-colors hover:bg-canvas-surface hover:text-brand-700 disabled:cursor-not-allowed disabled:opacity-40 dark:text-stone-300 dark:hover:bg-canvas-darkSurface dark:hover:text-brand-300"
-        >
-          <CalendarPlus className="h-3.5 w-3.5" />
-          <span>加入日历</span>
-        </button>
+      <div className="mt-3.5 flex flex-wrap items-center justify-between gap-1.5 border-t border-stone-100 pt-3 dark:border-stone-800/80">
+        <div className="flex flex-wrap items-center gap-1">
+          <button
+            type="button"
+            onClick={() => void handleExportSingle()}
+            disabled={!canExportIcs}
+            title={canExportIcs ? '导出 .ics 到系统日历' : '该赛事暂无明确日期'}
+            className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-stone-600 transition-colors hover:bg-canvas-surface hover:text-brand-700 disabled:cursor-not-allowed disabled:opacity-40 dark:text-stone-300 dark:hover:bg-canvas-darkSurface dark:hover:text-brand-300"
+          >
+            <CalendarPlus className="h-3.5 w-3.5" />
+            <span>日历</span>
+          </button>
 
-        <a
-          href={item.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 rounded-lg bg-brand-50 px-3 py-1.5 text-xs font-semibold text-brand-800 transition-colors hover:bg-brand-600 hover:text-white dark:bg-brand-500/20 dark:text-brand-200 dark:hover:bg-brand-500 dark:hover:text-white"
-        >
-          <span>查看 / 报名</span>
-          <ExternalLink className="h-3.5 w-3.5" />
-        </a>
+          {onSummarize && item.sourceCategory !== 'custom' && (
+            <button
+              type="button"
+              onClick={() => onSummarize(item)}
+              className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium transition-colors ${
+                hasAiSummary
+                  ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-500/15 dark:text-emerald-300'
+                  : 'text-stone-600 hover:bg-canvas-surface hover:text-brand-700 dark:text-stone-300 dark:hover:bg-canvas-darkSurface'
+              }`}
+            >
+              <Bot className="h-3.5 w-3.5" />
+              <span>{hasAiSummary ? '已总结' : 'AI总结'}</span>
+            </button>
+          )}
+
+          {onShare && (
+            <button
+              type="button"
+              onClick={() => onShare(item)}
+              title="转发给队友"
+              className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-stone-600 transition-colors hover:bg-canvas-surface hover:text-brand-700 dark:text-stone-300 dark:hover:bg-canvas-darkSurface"
+            >
+              <Share2 className="h-3.5 w-3.5" />
+              <span>分享</span>
+            </button>
+          )}
+        </div>
+
+        {hasRealUrl && (
+          <button
+            type="button"
+            onClick={() => void openExternalUrl(item.url)}
+            className="inline-flex items-center gap-1 rounded-lg bg-brand-50 px-3 py-1.5 text-xs font-semibold text-brand-800 transition-colors hover:bg-brand-600 hover:text-white dark:bg-brand-500/20 dark:text-brand-200 dark:hover:bg-brand-500 dark:hover:text-white"
+          >
+            <span>查看 / 报名</span>
+            <ExternalLink className="h-3.5 w-3.5" />
+          </button>
+        )}
       </div>
     </article>
   );

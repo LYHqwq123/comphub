@@ -104,10 +104,36 @@ export interface CatalogDocument {
   items: CatalogItem[];
 }
 
+export type AnnouncementLevel = 'info' | 'important' | 'update';
+
+export interface AnnouncementItem {
+  id: string;
+  number: number | null;
+  title: string;
+  summary: string;
+  body: string;
+  level: AnnouncementLevel;
+  pinned: boolean;
+  linkUrl: string | null;
+  linkLabel: string | null;
+  issueUrl: string | null;
+  publishedAt: string;
+  updatedAt: string;
+}
+
+export interface AnnouncementsDocument {
+  schemaVersion: string;
+  generatedAt: string;
+  repo: string;
+  items: AnnouncementItem[];
+}
+
 export interface CompHubDataset {
   meta: MetaDocument;
   competitions: CompetitionsDocument;
   catalog: CatalogDocument;
+  announcements: AnnouncementsDocument;
+  dataMode: 'web' | 'native';
   isMockFallback: boolean;
   hasBackendIcs: boolean;
   fallbackReason?: string;
@@ -119,7 +145,86 @@ export interface CustomBookmark {
   url: string;
   category: CategoryId;
   note?: string;
+  registrationDeadline?: string | null;
+  startDate?: string | null;
+  endDate?: string | null;
   createdAt: string;
+}
+
+export type ParticipationStage =
+  | 'interested'
+  | 'preparing'
+  | 'registered'
+  | 'submitted'
+  | 'awarded';
+
+export interface ParticipationRecord {
+  stage: ParticipationStage;
+  schoolRegistered: boolean;
+  provincialRegistered: boolean;
+  note: string;
+  updatedAt: string;
+}
+
+export type AiProviderPresetId =
+  | 'deepseek'
+  | 'siliconflow'
+  | 'qwen'
+  | 'zhipu'
+  | 'kimi'
+  | 'openai'
+  | 'custom';
+
+export interface AiConfig {
+  presetId: AiProviderPresetId;
+  baseUrl: string;
+  apiKey: string;
+  model: string;
+  temperature: number;
+}
+
+export interface AiSummaryEntry {
+  key: string;
+  title: string;
+  summaryMarkdown: string;
+  model: string;
+  createdAt: string;
+  sourceExcerptLength: number;
+}
+
+export interface ReminderConfig {
+  enabled: boolean;
+  leadDays: number[];
+  notifyHour: number;
+}
+
+export interface RemoteSourceConfig {
+  primaryBaseUrl: string;
+  mirrorBaseUrl: string;
+}
+
+export interface UpdateCheckResult {
+  hasUpdate: boolean;
+  currentVersion: string;
+  latestVersion: string;
+  releaseName: string;
+  notes: string;
+  apkDownloadUrl: string | null;
+  releasePageUrl: string;
+  publishedAt: string | null;
+}
+
+export interface UserBackupPayload {
+  schemaVersion: string;
+  exportedAt: string;
+  favoriteIds: string[];
+  participation: Record<string, ParticipationRecord>;
+  bookmarks: CustomBookmark[];
+  focusCategories: CategoryId[];
+  applyFocusOnStart: boolean;
+  reminderConfig: ReminderConfig;
+  remoteSourceConfig: RemoteSourceConfig;
+  aiConfig?: AiConfig;
 }
 
 export type ActiveTab = 'overview' | 'calendar' | 'catalog' | 'my';
@@ -138,5 +243,6 @@ export interface FilterState {
   hideEnded: boolean;
   onlyNew: boolean;
   onlyFavorites: boolean;
+  onlyMyCategories: boolean;
   sort: SortMode;
 }

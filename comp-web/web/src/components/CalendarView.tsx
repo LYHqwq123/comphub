@@ -10,8 +10,9 @@ import {
   ListTree,
   Sparkles,
 } from 'lucide-react';
-import type { CatalogItem, CompetitionItem, FilterState } from '../types/contract';
+import type { CatalogItem, CategoryId, CompetitionItem, FilterState } from '../types/contract';
 import { CATEGORY_MAP, OFFICIAL_DISCLAIMER, TIER_MAP } from '../constants/taxonomy';
+import { openExternalUrl } from '../services/nativeBridge';
 import {
   buildMonthGrid,
   competitionAnchorMonths,
@@ -32,13 +33,26 @@ interface CalendarViewProps {
   todayIso: string;
   newIds: Set<string>;
   favoriteIds: Set<string>;
+  focusCategories: CategoryId[];
   onToggleFavorite: (id: string) => void;
+  onSummarize?: (item: CompetitionItem) => void;
+  onShare?: (item: CompetitionItem) => void;
+  onNotifyToast?: (msg: string) => void;
 }
 
 const WEEKDAYS = ['一', '二', '三', '四', '五', '六', '日'];
 const MONTHS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 
-function catalogMatchesFilters(item: CatalogItem, filters: FilterState): boolean {
+function catalogMatchesFilters(
+  item: CatalogItem,
+  filters: FilterState,
+  focusCategories: CategoryId[],
+): boolean {
+  if (filters.onlyMyCategories && focusCategories.length > 0) {
+    if (!item.categories.some((c) => focusCategories.includes(c))) {
+      return false;
+    }
+  }
   if (filters.category !== 'all' && !item.categories.includes(filters.category)) {
     return false;
   }
@@ -71,7 +85,11 @@ export function CalendarView({
   todayIso,
   newIds,
   favoriteIds,
+  focusCategories,
   onToggleFavorite,
+  onSummarize,
+  onShare,
+  onNotifyToast,
 }: CalendarViewProps) {
   const todayParts = parseIsoParts(todayIso) ?? { y: 2026, m: 11, d: 29 };
   const [viewMode, setViewMode] = useState<'month' | 'timeline'>('month');
@@ -81,8 +99,8 @@ export function CalendarView({
   const [showPrepReference, setShowPrepReference] = useState<boolean>(true);
 
   const filteredCatalog = useMemo(
-    () => catalogItems.filter((item) => catalogMatchesFilters(item, filters)),
-    [catalogItems, filters],
+    () => catalogItems.filter((item) => catalogMatchesFilters(item, filters, focusCategories)),
+    [catalogItems, filters, focusCategories],
   );
 
   const gridCells = useMemo(() => buildMonthGrid(year, month, todayIso), [year, month, todayIso]);
@@ -175,6 +193,7 @@ export function CalendarView({
         filters={filters}
         onChange={onFiltersChange}
         showSourceAndSort={false}
+        focusCategoryCount={focusCategories.length}
         extraRightSlot={
           <div className="flex flex-wrap items-center gap-2">
             <label className="inline-flex cursor-pointer select-none items-center gap-1.5 rounded-lg border border-amber-300/80 bg-amber-50/70 px-2.5 py-1 text-xs font-medium text-amber-900 dark:border-amber-500/35 dark:bg-amber-500/10 dark:text-amber-200">
@@ -410,6 +429,9 @@ export function CalendarView({
                       isNew={newIds.has(item.id)}
                       isFavorite={favoriteIds.has(item.id)}
                       onToggleFavorite={onToggleFavorite}
+                      onSummarize={onSummarize}
+                      onShare={onShare}
+                      onNotifyToast={onNotifyToast}
                       compact
                     />
                   ))}
@@ -500,6 +522,9 @@ export function CalendarView({
                     isNew={newIds.has(item.id)}
                     isFavorite={favoriteIds.has(item.id)}
                     onToggleFavorite={onToggleFavorite}
+                    onSummarize={onSummarize}
+                    onShare={onShare}
+                    onNotifyToast={onNotifyToast}
                     compact
                   />
                 ))}
@@ -557,6 +582,9 @@ export function CalendarView({
                               isNew={newIds.has(item.id)}
                               isFavorite={favoriteIds.has(item.id)}
                               onToggleFavorite={onToggleFavorite}
+                              onSummarize={onSummarize}
+                              onShare={onShare}
+                              onNotifyToast={onNotifyToast}
                               compact
                             />
                           ))}
@@ -653,27 +681,25 @@ function CatalogPrepMiniCard({
 
         <div className="flex flex-wrap items-center gap-1.5">
           {matchedReal.slice(0, 2).map((comp) => (
-            <a
+            <button
               key={comp.id}
-              href={comp.url}
-              target="_blank"
-              rel="noopener noreferrer"
+              type="button"
+              onClick={() => void openExternalUrl(comp.url)}
               className="inline-flex items-center gap-0.5 rounded-md bg-brand-600 px-2 py-0.5 text-[11px] font-semibold text-white hover:bg-brand-700"
             >
               <span>{comp.sourceCategory === 'school' ? '去校赛' : comp.sourceCategory === 'provincial' ? '去省赛' : '去通知'}</span>
               <ExternalLink className="h-2.5 w-2.5" />
-            </a>
+            </button>
           ))}
           {entry.officialUrl && (
-            <a
-              href={entry.officialUrl}
-              target="_blank"
-              rel="noopener noreferrer"
+            <button
+              type="button"
+              onClick={() => void openExternalUrl(entry.officialUrl!)}
               className="inline-flex items-center gap-0.5 rounded-md border border-stone-200 px-2 py-0.5 text-[11px] font-medium text-stone-600 hover:border-brand-400 hover:text-brand-700 dark:border-stone-700 dark:text-stone-300"
             >
               <Award className="h-2.5 w-2.5" />
               <span>官网</span>
-            </a>
+            </button>
           )}
         </div>
       </div>

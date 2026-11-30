@@ -1,4 +1,4 @@
-import type { CatalogItem, CompetitionItem, FilterState } from '../types/contract';
+import type { CatalogItem, CategoryId, CompetitionItem, FilterState } from '../types/contract';
 import { CATEGORY_MAP, TIER_MAP } from '../constants/taxonomy';
 import { daysUntil } from './dates';
 
@@ -10,6 +10,7 @@ export const DEFAULT_FILTERS: FilterState = {
   hideEnded: false,
   onlyNew: false,
   onlyFavorites: false,
+  onlyMyCategories: false,
   sort: 'smart',
 };
 
@@ -34,7 +35,14 @@ export function matchesCompetitionFilters(
   newIds: Set<string>,
   favoriteIds: Set<string>,
   catalogById: Map<string, CatalogItem>,
+  focusCategories: CategoryId[] = [],
 ): boolean {
+  if (filters.onlyMyCategories && focusCategories.length > 0) {
+    if (!item.categories.some((c) => focusCategories.includes(c))) {
+      return false;
+    }
+  }
+
   if (filters.category !== 'all' && !item.categories.includes(filters.category)) {
     return false;
   }
@@ -133,7 +141,6 @@ export function sortCompetitions(
       if (stCmp !== 0) return stCmp;
     }
 
-    // Default smart ordering: active first -> soonest real deadline -> soonest start -> whitelist/A-tier -> newest
     const sr = statusRank(a.status) - statusRank(b.status);
     if (sr !== 0) return sr;
 
