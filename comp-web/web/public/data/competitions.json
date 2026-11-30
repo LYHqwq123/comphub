@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0",
-  "generatedAt": "2026-11-29T22:42:53+08:00",
+  "generatedAt": "2026-11-30T14:28:11+08:00",
   "competitions": [
     {
       "id": "provincial:021f243a5292d2bdd9cef31f2ba915a3",
@@ -8976,7 +8976,7 @@
       "sourceCategory": "school",
       "organizer": "招生与就业处、创新创业教育学院",
       "year": 2026,
-      "status": "ongoing",
+      "status": "ended",
       "registrationDeadline": null,
       "registrationDeadlineRaw": null,
       "startDate": "2026-10-19",
