@@ -1,4 +1,4 @@
-import type { CategoryId, SourceCategory, StatusId, TierFilter, TierId } from '../types/contract';
+import type { AwardLevel, CategoryId, SourceCategory, StatusId, TierFilter, TierId } from '../types/contract';
 
 export interface CategoryMeta {
   id: CategoryId;
@@ -110,3 +110,62 @@ export const STATUS_MAP: Record<StatusId, { label: string; dotClass: string; bad
 
 export const OFFICIAL_DISCLAIMER =
   '国内 A/B 类为基于中国高等教育学会全国高校竞赛目录的通用参考分级，具体保研加分与创新学分认定请以本校教务处最新目录为准；备赛月份为往年惯例参考，不代表当年正式通知。';
+
+export interface AwardLevelMeta {
+  id: AwardLevel;
+  label: string;
+  group: 'national' | 'provincial' | 'school' | 'other';
+}
+
+export const AWARD_LEVEL_OPTIONS: AwardLevelMeta[] = [
+  { id: 'national_1', label: '国家级一等奖', group: 'national' },
+  { id: 'national_2', label: '国家级二等奖', group: 'national' },
+  { id: 'national_3', label: '国家级三等奖', group: 'national' },
+  { id: 'provincial_1', label: '省级一等奖', group: 'provincial' },
+  { id: 'provincial_2', label: '省级二等奖', group: 'provincial' },
+  { id: 'provincial_3', label: '省级三等奖', group: 'provincial' },
+  { id: 'school_1', label: '校级一等奖', group: 'school' },
+  { id: 'school_2', label: '校级二等奖', group: 'school' },
+  { id: 'school_3', label: '校级三等奖', group: 'school' },
+  { id: 'excellence', label: '优秀奖 / 成功参赛奖', group: 'other' },
+  { id: 'other', label: '其他奖项', group: 'other' },
+];
+
+export interface MajorPreset {
+  id: string;
+  label: string;
+  categories: CategoryId[];
+}
+
+export const MAJOR_PRESETS: MajorPreset[] = [
+  {
+    id: 'cs_software',
+    label: '计算机 / 软件工程',
+    categories: ['software_algo', 'math_modeling', 'innovation_startup'],
+  },
+  {
+    id: 'ee_auto',
+    label: '电子信息 / 自动化',
+    categories: ['electronics', 'robotics_mech', 'math_modeling'],
+  },
+  {
+    id: 'mech_robot',
+    label: '机械 / 智能制造',
+    categories: ['robotics_mech', 'electronics', 'innovation_startup'],
+  },
+  {
+    id: 'business_fin',
+    label: '经管 / 财会物流',
+    categories: ['business_lang', 'math_modeling', 'innovation_startup'],
+  },
+  {
+    id: 'lang_law',
+    label: '外语 / 人文法学',
+    categories: ['business_lang', 'innovation_startup'],
+  },
+  {
+    id: 'design_media',
+    label: '艺术设计 / 数字媒体',
+    categories: ['design_art', 'innovation_startup'],
+  },
+];

@@ -1,4 +1,5 @@
 import type { AiConfig, AiProviderPresetId, CompetitionItem } from '../types/contract';
+import { sanitizeHttpUrl } from '../utils/filters';
 import { nativeGetText, nativePostJson } from './nativeBridge';
 import { PROVINCIAL_DETAIL_ENDPOINT } from './provincialFetcher';
 
@@ -118,13 +119,101 @@ export function extractSchoolNoticeText(html: string): string {
   return stripHtmlToText(html);
 }
 
-export interface DetailFetchResult {
+export interface DetailAttachment {
+  label: string;
+  url: string;
+}
+
+export interface CompetitionDetailContent {
   status: 'ok' | 'insufficient_text';
-  text: string;
+  title: string;
+  host: string | null;
+  undertakeName: string | null;
+  coOrganizer: string | null;
+  paragraphs: string[];
+  attachments: DetailAttachment[];
+  plainText: string;
   charCount: number;
 }
 
-export async function fetchCompetitionDetailText(item: CompetitionItem): Promise<DetailFetchResult> {
+const detailMemoryCache = new Map<string, CompetitionDetailContent>();
+
+function resolveSafeAttachmentUrl(href: string, baseOrigin: string): string | null {
+  const trimmed = href.trim();
+  if (!trimmed || trimmed.startsWith('#') || /^javascript:/i.test(trimmed)) return null;
+  try {
+    const resolved = new URL(trimmed, baseOrigin).href;
+    return sanitizeHttpUrl(resolved);
+  } catch {
+    return null;
+  }
+}
+
+export function extractAttachmentsFromHtml(html: string, baseOrigin: string): DetailAttachment[] {
+  if (!html || typeof DOMParser === 'undefined') return [];
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const seen = new Set<string>();
+  const list: DetailAttachment[] = [];
+  for (const anchor of Array.from(doc.querySelectorAll('a[href]'))) {
+    const href = anchor.getAttribute('href') ?? '';
+    const safeUrl = resolveSafeAttachmentUrl(href, baseOrigin);
+    if (!safeUrl || seen.has(safeUrl)) continue;
+    const text = (anchor.textContent ?? '').replace(/\s+/g, ' ').trim();
+    const looksLikeAttachment =
+      /\.(pdf|docx?|xlsx?|pptx?|zip|rar|7z)(\?|$)/i.test(safeUrl) ||
+      /附件|下载|方案|通知|模板|指南|报名表/.test(text);
+    if (!looksLikeAttachment) continue;
+    seen.add(safeUrl);
+    list.push({
+      label: text || safeUrl.split('/').pop() || '下载附件',
+      url: safeUrl,
+    });
+  }
+  return list.slice(0, 12);
+}
+
+export function extractParagraphsFromHtml(html: string, isSchoolPage = false): string[] {
+  if (!html) return [];
+  if (typeof DOMParser === 'undefined') {
+    const plain = stripHtmlToText(html);
+    return plain ? [plain] : [];
+  }
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  for (const el of doc.querySelectorAll('script, style, nav, header, footer, aside, noscript')) {
+    el.remove();
+  }
+  let root: Element | null = doc.body;
+  if (isSchoolPage) {
+    root =
+      doc.querySelector('.comp-detail, .detail-content, .content, .article-content, main, article') ??
+      doc.body;
+  }
+  if (!root) return [];
+
+  const blocks: string[] = [];
+  const seen = new Set<string>();
+  const nodes = root.querySelectorAll('h1, h2, h3, h4, p, li, tr');
+  for (const node of Array.from(nodes)) {
+    if (node.querySelector('p, div, li, tr') && node.tagName.toLowerCase() === 'div') continue;
+    const text = (node.textContent ?? '').replace(/\s+/g, ' ').trim();
+    if (text.length < 2 || seen.has(text)) continue;
+    seen.add(text);
+    blocks.push(text);
+  }
+  if (blocks.length > 0) return blocks;
+  const fallback = (root.textContent ?? '').replace(/\s+/g, ' ').trim();
+  return fallback ? [fallback] : [];
+}
+
+export async function fetchCompetitionDetailReadable(
+  item: CompetitionItem,
+  forceRefresh = false,
+): Promise<CompetitionDetailContent> {
+  if (!forceRefresh) {
+    const cached = detailMemoryCache.get(item.id);
+    if (cached) return cached;
+  }
+
   if (item.sourceId === 'liaoning_provincial' && item.id.startsWith('provincial:')) {
     const rawId = item.id.slice('provincial:'.length);
     const url = `${PROVINCIAL_DETAIL_ENDPOINT}?${new URLSearchParams({ id: rawId }).toString()}`;
@@ -136,7 +225,6 @@ export async function fetchCompetitionDetailText(item: CompetitionItem): Promise
       success?: boolean;
       result?: {
         name?: string;
-        year?: string;
         synopsis?: string;
         host?: string;
         coOrganizer?: string;
@@ -148,7 +236,10 @@ export async function fetchCompetitionDetailText(item: CompetitionItem): Promise
     if (!parsed.success || !r) {
       throw new Error('省赛详情接口未返回正文数据');
     }
-    const detailPlain = stripHtmlToText(r.detail ?? '');
+    const detailHtml = r.detail ?? '';
+    const paragraphs = extractParagraphsFromHtml(detailHtml, false);
+    const detailPlain = paragraphs.join('\n\n') || stripHtmlToText(detailHtml);
+    const attachments = extractAttachmentsFromHtml(detailHtml, 'https://cxcy.upln.cn/');
     const metaLines = [
       `赛事名称：${r.name || item.title}`,
       r.host ? `主办单位：${r.host}` : null,
@@ -160,32 +251,68 @@ export async function fetchCompetitionDetailText(item: CompetitionItem): Promise
       .filter(Boolean)
       .join('\n');
 
-    const fullText = `${metaLines}\n\n通知正文：\n${detailPlain}`.trim();
-    if (detailPlain.length < 50) {
-      return { status: 'insufficient_text', text: fullText, charCount: detailPlain.length };
-    }
-    return { status: 'ok', text: fullText.slice(0, 9000), charCount: fullText.length };
+    const result: CompetitionDetailContent = {
+      status: detailPlain.length < 50 ? 'insufficient_text' : 'ok',
+      title: r.name || item.title,
+      host: r.host || item.organizer || null,
+      undertakeName: r.undertakeName || null,
+      coOrganizer: r.coOrganizer || null,
+      paragraphs,
+      attachments,
+      plainText: `${metaLines}\n\n通知正文：\n${detailPlain}`.trim(),
+      charCount: detailPlain.length,
+    };
+    detailMemoryCache.set(item.id, result);
+    return result;
   }
 
   const res = await nativeGetText(item.url, { timeoutMs: 15_000 });
   if (res.status < 200 || res.status >= 300) {
     throw new Error(`通知网页返回 HTTP ${res.status}`);
   }
-  const plain = extractSchoolNoticeText(res.text);
+  const paragraphs = extractParagraphsFromHtml(res.text, true);
+  const plain = paragraphs.join('\n\n') || extractSchoolNoticeText(res.text);
+  const attachments = extractAttachmentsFromHtml(res.text, item.url);
   const headerLines = [
     `赛事名称：${item.title}`,
     `来源：${item.sourceName}`,
     item.organizer ? `主办方：${item.organizer}` : null,
-    item.registrationDeadline ? `报名截止：${item.registrationDeadlineRaw || item.registrationDeadline}` : null,
+    item.registrationDeadline
+      ? `报名截止：${item.registrationDeadlineRaw || item.registrationDeadline}`
+      : null,
     item.scheduleText,
   ]
     .filter(Boolean)
     .join('\n');
-  const fullText = `${headerLines}\n\n网页正文：\n${plain}`.trim();
-  if (plain.length < 50) {
-    return { status: 'insufficient_text', text: fullText, charCount: plain.length };
-  }
-  return { status: 'ok', text: fullText.slice(0, 9000), charCount: fullText.length };
+
+  const result: CompetitionDetailContent = {
+    status: plain.length < 50 ? 'insufficient_text' : 'ok',
+    title: item.title,
+    host: item.organizer,
+    undertakeName: null,
+    coOrganizer: null,
+    paragraphs,
+    attachments,
+    plainText: `${headerLines}\n\n网页正文：\n${plain}`.trim(),
+    charCount: plain.length,
+  };
+  detailMemoryCache.set(item.id, result);
+  return result;
+}
+
+export interface DetailFetchResult {
+  status: 'ok' | 'insufficient_text';
+  text: string;
+  charCount: number;
+}
+
+export async function fetchCompetitionDetailText(item: CompetitionItem): Promise<DetailFetchResult> {
+  const readable = await fetchCompetitionDetailReadable(item);
+  return {
+    status: readable.status,
+    text: readable.status === 'ok' ? readable.plainText.slice(0, 9000) : readable.plainText,
+    charCount: readable.charCount,
+  };
 }
 
 function mapAiHttpError(status: number, body: string): string {

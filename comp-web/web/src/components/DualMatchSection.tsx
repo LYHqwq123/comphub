@@ -125,7 +125,7 @@ export function DualMatchSection({
               return (
                 <div
                   key={match.id}
-                  className="flex flex-col justify-between rounded-xl border border-brand-200/70 bg-white p-4 shadow-sm transition-all hover:border-brand-400 hover:shadow-md dark:border-brand-800/60 dark:bg-canvas-darkSurface/90"
+                  className="flex min-w-0 flex-col justify-between rounded-xl border border-brand-200/70 bg-white p-4 shadow-sm transition-all hover:border-brand-400 hover:shadow-md dark:border-brand-800/60 dark:bg-canvas-darkSurface/90"
                 >
                   <div>
                     <div className="mb-2 flex flex-wrap items-center gap-1.5">

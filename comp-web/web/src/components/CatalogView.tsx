@@ -145,7 +145,7 @@ export function CatalogView({ catalog, competitionsById, query, todayIso }: Cata
           return (
             <article
               key={item.id}
-              className="flex flex-col justify-between rounded-2xl border border-stone-200/90 bg-white p-4 shadow-card transition-all hover:border-brand-300 dark:border-stone-800 dark:bg-canvas-darkCard dark:hover:border-brand-700"
+              className="flex min-w-0 flex-col justify-between rounded-2xl border border-stone-200/90 bg-white p-4 shadow-card transition-all hover:border-brand-300 dark:border-stone-800 dark:bg-canvas-darkCard dark:hover:border-brand-700"
             >
               <div>
                 <div className="mb-2 flex flex-wrap items-center gap-1.5">

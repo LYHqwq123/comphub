@@ -1,10 +1,12 @@
 import { useRef, useState } from 'react';
 import {
+  Award,
   Bell,
   Bookmark,
   Bot,
   CalendarPlus,
   CheckCircle2,
+  Copy,
   Download,
   ExternalLink,
   Eye,
@@ -24,6 +26,7 @@ import {
 import type {
   AiConfig,
   AnnouncementItem,
+  AwardLevel,
   CategoryId,
   CompetitionItem,
   CustomBookmark,
@@ -34,7 +37,12 @@ import type {
   SourceMeta,
   UpdateCheckResult,
 } from '../types/contract';
-import { CATEGORIES, CATEGORY_MAP } from '../constants/taxonomy';
+import {
+  AWARD_LEVEL_OPTIONS,
+  CATEGORIES,
+  CATEGORY_MAP,
+  MAJOR_PRESETS,
+} from '../constants/taxonomy';
 import {
   DEFAULT_REMOTE_SOURCE_CONFIG,
   PARTICIPATION_STAGES,
@@ -45,6 +53,7 @@ import { AI_PRESETS, testAiConnection } from '../services/aiSummarizer';
 import { exportTextFile, isNativeApp, openExternalUrl } from '../services/nativeBridge';
 import { ensureNotificationPermission, sendTestNotification } from '../services/notificationService';
 import { checkAppUpdate, getAppVersion } from '../services/updateChecker';
+import { formatAwardsResumeMarkdown, summarizeAwardCounts } from '../utils/awards';
 import { sanitizeHttpUrl } from '../utils/filters';
 import { downloadIcsFile } from '../utils/ics';
 import { CompetitionCard } from './CompetitionCard';
@@ -77,12 +86,14 @@ interface MyHubViewProps {
   onAddBookmark: (entry: Omit<CustomBookmark, 'id' | 'createdAt'>) => void;
   onRemoveBookmark: (id: string) => void;
   onToggleFocusCategory: (cat: CategoryId) => void;
+  onSetFocusCategories: (cats: CategoryId[]) => void;
   onChangeApplyFocusOnStart: (val: boolean) => void;
   onChangeAiConfig: (next: AiConfig) => void;
   onClearAiCache: () => void;
   onChangeReminderConfig: (next: ReminderConfig) => void;
   onChangeRemoteConfig: (next: RemoteSourceConfig) => void;
   onRestoreBackup: (payload: ReturnType<typeof parseUserBackupPayload>) => void;
+  onOpenDetail?: (item: CompetitionItem) => void;
   onSummarize: (item: CompetitionItem) => void;
   onShare: (item: CompetitionItem) => void;
   onOpenAnnouncements: () => void;
@@ -120,12 +131,14 @@ export function MyHubView({
   onAddBookmark,
   onRemoveBookmark,
   onToggleFocusCategory,
+  onSetFocusCategories,
   onChangeApplyFocusOnStart,
   onChangeAiConfig,
   onClearAiCache,
   onChangeReminderConfig,
   onChangeRemoteConfig,
   onRestoreBackup,
+  onOpenDetail,
   onSummarize,
   onShare,
   onOpenAnnouncements,
@@ -153,6 +166,33 @@ export function MyHubView({
   const exportableFavorites = favoriteCompetitions.filter((c) =>
     Boolean(c.registrationDeadline || c.startDate),
   );
+  const awardedItems = favoriteCompetitions.filter(
+    (c) => participation[c.id]?.stage === 'awarded',
+  );
+  const awardCounts = summarizeAwardCounts(awardedItems, participation);
+
+  const handleCopyAwardsResume = async () => {
+    if (awardedItems.length === 0) return;
+    const md = formatAwardsResumeMarkdown(awardedItems, participation, todayIso);
+    try {
+      await navigator.clipboard.writeText(md);
+      onNotifyToast('已复制获奖履历，可直接粘贴到综测或简历');
+    } catch {
+      onNotifyToast('复制失败，请使用右侧导出文件');
+    }
+  };
+
+  const handleExportAwardsResume = async () => {
+    if (awardedItems.length === 0) return;
+    const md = formatAwardsResumeMarkdown(awardedItems, participation, todayIso);
+    await exportTextFile(
+      `comphub-awards-${todayIso}.md`,
+      md,
+      'text/markdown;charset=utf-8',
+      '导出个人竞赛获奖履历',
+    );
+    onNotifyToast('已生成获奖履历文件 (.md)');
+  };
 
   const handleBookmarkSubmit = (event: React.FormEvent) => {
     event.preventDefault();
@@ -312,129 +352,217 @@ export function MyHubView({
 
       {/* Section 1: Favorites & Participation Tracking */}
       {section === 'tracking' && (
-        <section className="rounded-2xl border border-stone-200/80 bg-white p-4 shadow-card sm:p-5 dark:border-stone-800 dark:bg-canvas-darkCard">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <Bookmark className="h-5 w-5 text-amber-500" />
-              <div>
-                <h2 className="text-base font-bold text-stone-900 dark:text-stone-50">
-                  我收藏的比赛与参赛进度（{favoriteCompetitions.length}）
-                </h2>
-                <p className="text-xs text-stone-500 dark:text-stone-400">
-                  可标记备赛状态、单独勾选校/省双报进度并写队友备注，收藏赛事会自动加入截止提醒
-                </p>
+        <div className="space-y-4">
+          {awardCounts.total > 0 && (
+            <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300/80 bg-gradient-to-r from-amber-50/90 via-white to-canvas-light p-4 shadow-card dark:border-amber-500/35 dark:from-amber-950/25 dark:via-canvas-darkCard dark:to-canvas-darkCard">
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-500 text-white shadow-sm">
+                  <Award className="h-5 w-5" />
+                </span>
+                <div>
+                  <h2 className="text-sm font-bold text-stone-900 dark:text-stone-50">
+                    我的获奖档案（{awardCounts.total} 项）
+                  </h2>
+                  <p className="tabular-nums text-[11px] text-stone-600 dark:text-stone-300">
+                    国家级 {awardCounts.national} · 省级 {awardCounts.provincial} · 校级 {awardCounts.school} · 白名单命中 {awardCounts.whitelist}
+                  </p>
+                </div>
               </div>
-            </div>
-
-            <button
-              type="button"
-              disabled={exportableFavorites.length === 0}
-              onClick={() =>
-                void downloadIcsFile(
-                  exportableFavorites,
-                  'comphub-favorites.ics',
-                  'CompHub 我收藏的竞赛日程',
-                )
-              }
-              className="inline-flex items-center gap-1.5 rounded-xl bg-brand-600 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-45"
-            >
-              <CalendarPlus className="h-3.5 w-3.5" />
-              <span>导出收藏到日历 (.ics)</span>
-            </button>
-          </div>
-
-          {favoriteCompetitions.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-stone-200 bg-canvas-light/60 px-4 py-8 text-center text-xs text-stone-500 dark:border-stone-700 dark:bg-canvas-darkSurface/50 dark:text-stone-400">
-              还没有收藏任何比赛。点击任意赛事卡片右上角的书签图标即可加入这里跟进进度与接收截止提醒。
-            </div>
-          ) : (
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {favoriteCompetitions.map((item) => {
-                const rec = participation[item.id] ?? {
-                  stage: 'interested' as ParticipationStage,
-                  schoolRegistered: false,
-                  provincialRegistered: false,
-                  note: '',
-                  updatedAt: '',
-                };
-                return (
-                  <div key={item.id} className="flex flex-col gap-2">
-                    <CompetitionCard
-                      item={item}
-                      todayIso={todayIso}
-                      isNew={newIds.has(item.id)}
-                      isFavorite={favoriteIds.has(item.id)}
-                      participationRecord={participation[item.id]}
-                      onToggleFavorite={onToggleFavorite}
-                      onSummarize={onSummarize}
-                      onShare={onShare}
-                      onNotifyToast={onNotifyToast}
-                    />
-                    <div className="rounded-xl border border-stone-200/90 bg-canvas-light/70 p-3 text-xs dark:border-stone-700 dark:bg-canvas-darkSurface/75">
-                      <div className="flex flex-wrap items-center gap-1">
-                        {PARTICIPATION_STAGES.map((st) => (
-                          <button
-                            key={st.id}
-                            type="button"
-                            onClick={() =>
-                              onUpdateParticipation(item.id, { stage: st.id })
-                            }
-                            className={`rounded-md px-2 py-0.5 text-[11px] font-semibold transition-colors ${
-                              rec.stage === st.id
-                                ? 'bg-brand-600 text-white'
-                                : 'bg-white text-stone-600 hover:bg-stone-100 dark:bg-canvas-darkCard dark:text-stone-300'
-                            }`}
-                          >
-                            {st.label}
-                          </button>
-                        ))}
-                      </div>
-
-                      <div className="mt-2 flex flex-wrap items-center gap-3 text-[11px] text-stone-700 dark:text-stone-300">
-                        <label className="inline-flex cursor-pointer items-center gap-1">
-                          <input
-                            type="checkbox"
-                            checked={rec.schoolRegistered}
-                            onChange={(e) =>
-                              onUpdateParticipation(item.id, {
-                                schoolRegistered: e.target.checked,
-                              })
-                            }
-                            className="h-3.5 w-3.5 rounded accent-brand-600"
-                          />
-                          <span>校赛已报</span>
-                        </label>
-                        <label className="inline-flex cursor-pointer items-center gap-1">
-                          <input
-                            type="checkbox"
-                            checked={rec.provincialRegistered}
-                            onChange={(e) =>
-                              onUpdateParticipation(item.id, {
-                                provincialRegistered: e.target.checked,
-                              })
-                            }
-                            className="h-3.5 w-3.5 rounded accent-brand-600"
-                          />
-                          <span>省赛已报</span>
-                        </label>
-                      </div>
-
-                      <input
-                        type="text"
-                        value={rec.note}
-                        onChange={(e) =>
-                          onUpdateParticipation(item.id, { note: e.target.value })
-                        }
-                        placeholder="私人备忘（队友、指导教师、QQ群号…）"
-                        className="mt-2 w-full rounded-lg border border-stone-200 bg-white px-2.5 py-1 text-[11px] text-stone-800 placeholder:text-stone-400 focus:border-brand-500 focus:outline-none dark:border-stone-700 dark:bg-canvas-darkCard dark:text-stone-100"
-                      />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => void handleCopyAwardsResume()}
+                  className="inline-flex items-center gap-1 rounded-xl border border-amber-300 bg-white px-3 py-1.5 text-xs font-semibold text-amber-900 hover:bg-amber-50 dark:border-amber-700 dark:bg-canvas-darkSurface dark:text-amber-200"
+                >
+                  <Copy className="h-3.5 w-3.5" />
+                  <span>复制简历文本</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void handleExportAwardsResume()}
+                  className="inline-flex items-center gap-1 rounded-xl bg-amber-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-amber-700"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  <span>导出履历 (.md)</span>
+                </button>
+              </div>
+            </section>
           )}
-        </section>
+
+          <section className="rounded-2xl border border-stone-200/80 bg-white p-4 shadow-card sm:p-5 dark:border-stone-800 dark:bg-canvas-darkCard">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Bookmark className="h-5 w-5 text-amber-500" />
+                <div>
+                  <h2 className="text-base font-bold text-stone-900 dark:text-stone-50">
+                    我收藏的比赛与参赛进度（{favoriteCompetitions.length}）
+                  </h2>
+                  <p className="text-xs text-stone-500 dark:text-stone-400">
+                    可标记备赛状态、单独勾选校/省双报进度并写队友备注，标为「已获奖」可记录奖项并导出简历清单
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                disabled={exportableFavorites.length === 0}
+                onClick={() =>
+                  void downloadIcsFile(
+                    exportableFavorites,
+                    'comphub-favorites.ics',
+                    'CompHub 我收藏的竞赛日程',
+                  )
+                }
+                className="inline-flex items-center gap-1.5 rounded-xl bg-brand-600 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-45"
+              >
+                <CalendarPlus className="h-3.5 w-3.5" />
+                <span>导出收藏到日历 (.ics)</span>
+              </button>
+            </div>
+
+            {favoriteCompetitions.length === 0 ? (
+              <div className="rounded-xl border border-dashed border-stone-200 bg-canvas-light/60 px-4 py-8 text-center text-xs text-stone-500 dark:border-stone-700 dark:bg-canvas-darkSurface/50 dark:text-stone-400">
+                还没有收藏任何比赛。点击任意赛事卡片右上角的书签图标即可加入这里跟进进度与接收截止提醒。
+              </div>
+            ) : (
+              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                {favoriteCompetitions.map((item) => {
+                  const rec = participation[item.id] ?? {
+                    stage: 'interested' as ParticipationStage,
+                    schoolRegistered: false,
+                    provincialRegistered: false,
+                    note: '',
+                    updatedAt: '',
+                  };
+                  return (
+                    <div key={item.id} className="flex min-w-0 flex-col gap-2">
+                      <CompetitionCard
+                        item={item}
+                        todayIso={todayIso}
+                        isNew={newIds.has(item.id)}
+                        isFavorite={favoriteIds.has(item.id)}
+                        participationRecord={participation[item.id]}
+                        onToggleFavorite={onToggleFavorite}
+                        onOpenDetail={onOpenDetail}
+                        onSummarize={onSummarize}
+                        onShare={onShare}
+                        onNotifyToast={onNotifyToast}
+                      />
+                      <div className="rounded-xl border border-stone-200/90 bg-canvas-light/70 p-3 text-xs dark:border-stone-700 dark:bg-canvas-darkSurface/75">
+                        <div className="flex flex-wrap items-center gap-1">
+                          {PARTICIPATION_STAGES.map((st) => (
+                            <button
+                              key={st.id}
+                              type="button"
+                              onClick={() =>
+                                onUpdateParticipation(item.id, { stage: st.id })
+                              }
+                              className={`rounded-md px-2 py-0.5 text-[11px] font-semibold transition-colors ${
+                                rec.stage === st.id
+                                  ? 'bg-brand-600 text-white'
+                                  : 'bg-white text-stone-600 hover:bg-stone-100 dark:bg-canvas-darkCard dark:text-stone-300'
+                              }`}
+                            >
+                              {st.label}
+                            </button>
+                          ))}
+                        </div>
+
+                        <div className="mt-2 flex flex-wrap items-center gap-3 text-[11px] text-stone-700 dark:text-stone-300">
+                          <label className="inline-flex cursor-pointer items-center gap-1">
+                            <input
+                              type="checkbox"
+                              checked={rec.schoolRegistered}
+                              onChange={(e) =>
+                                onUpdateParticipation(item.id, {
+                                  schoolRegistered: e.target.checked,
+                                })
+                              }
+                              className="h-3.5 w-3.5 rounded accent-brand-600"
+                            />
+                            <span>校赛已报</span>
+                          </label>
+                          <label className="inline-flex cursor-pointer items-center gap-1">
+                            <input
+                              type="checkbox"
+                              checked={rec.provincialRegistered}
+                              onChange={(e) =>
+                                onUpdateParticipation(item.id, {
+                                  provincialRegistered: e.target.checked,
+                                })
+                              }
+                              className="h-3.5 w-3.5 rounded accent-brand-600"
+                            />
+                            <span>省赛已报</span>
+                          </label>
+                        </div>
+
+                        {rec.stage === 'awarded' && (
+                          <div className="mt-2.5 grid grid-cols-2 gap-1.5 rounded-lg border border-amber-200/80 bg-amber-50/70 p-2 dark:border-amber-500/30 dark:bg-amber-950/20">
+                            <select
+                              aria-label="获奖等级"
+                              value={rec.awardLevel ?? ''}
+                              onChange={(e) =>
+                                onUpdateParticipation(item.id, {
+                                  awardLevel: e.target.value as AwardLevel | '',
+                                })
+                              }
+                              className="col-span-1 rounded-md border border-amber-200 bg-white px-2 py-1 text-[11px] text-stone-800 dark:border-amber-700 dark:bg-canvas-darkCard dark:text-stone-100"
+                            >
+                              <option value="">选择获奖等级</option>
+                              {AWARD_LEVEL_OPTIONS.map((opt) => (
+                                <option key={opt.id} value={opt.id}>
+                                  {opt.label}
+                                </option>
+                              ))}
+                            </select>
+                            <input
+                              type="date"
+                              aria-label="获奖日期"
+                              value={rec.awardDate ?? ''}
+                              onChange={(e) =>
+                                onUpdateParticipation(item.id, { awardDate: e.target.value })
+                              }
+                              className="col-span-1 rounded-md border border-amber-200 bg-white px-2 py-1 text-[11px] text-stone-800 dark:border-amber-700 dark:bg-canvas-darkCard dark:text-stone-100"
+                            />
+                            <input
+                              type="text"
+                              value={rec.teamRole ?? ''}
+                              onChange={(e) =>
+                                onUpdateParticipation(item.id, { teamRole: e.target.value })
+                              }
+                              placeholder="角色（如队长/算法）"
+                              className="col-span-1 rounded-md border border-amber-200 bg-white px-2 py-1 text-[11px] text-stone-800 placeholder:text-stone-400 dark:border-amber-700 dark:bg-canvas-darkCard dark:text-stone-100"
+                            />
+                            <input
+                              type="text"
+                              value={rec.advisor ?? ''}
+                              onChange={(e) =>
+                                onUpdateParticipation(item.id, { advisor: e.target.value })
+                              }
+                              placeholder="指导教师"
+                              className="col-span-1 rounded-md border border-amber-200 bg-white px-2 py-1 text-[11px] text-stone-800 placeholder:text-stone-400 dark:border-amber-700 dark:bg-canvas-darkCard dark:text-stone-100"
+                            />
+                          </div>
+                        )}
+
+                        <input
+                          type="text"
+                          value={rec.note}
+                          onChange={(e) =>
+                            onUpdateParticipation(item.id, { note: e.target.value })
+                          }
+                          placeholder="私人备忘（队友、指导教师、QQ群号…）"
+                          className="mt-2 w-full rounded-lg border border-stone-200 bg-white px-2.5 py-1 text-[11px] text-stone-800 placeholder:text-stone-400 focus:border-brand-500 focus:outline-none dark:border-stone-700 dark:bg-canvas-darkCard dark:text-stone-100"
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+        </div>
       )}
 
       {/* Section 2: Quick Portals & Custom Scheduled Bookmarks */}
@@ -568,7 +696,7 @@ export function MyHubView({
                 {bookmarks.map((bm) => (
                   <div
                     key={bm.id}
-                    className="flex items-start justify-between gap-2 rounded-xl border border-stone-200/80 bg-canvas-light/60 p-3 dark:border-stone-700 dark:bg-canvas-darkSurface/60"
+                    className="flex min-w-0 items-start justify-between gap-2 rounded-xl border border-stone-200/80 bg-canvas-light/60 p-3 dark:border-stone-700 dark:bg-canvas-darkSurface/60"
                   >
                     <div className="min-w-0 flex-1">
                       <div className="mb-1 flex flex-wrap items-center gap-1.5">
@@ -625,7 +753,7 @@ export function MyHubView({
       {section === 'settings' && (
         <div className="grid gap-5 lg:grid-cols-2">
           {/* AI API Config */}
-          <section className="rounded-2xl border border-stone-200/80 bg-white p-4 shadow-card sm:p-5 dark:border-stone-800 dark:bg-canvas-darkCard">
+          <section className="min-w-0 rounded-2xl border border-stone-200/80 bg-white p-4 shadow-card sm:p-5 dark:border-stone-800 dark:bg-canvas-darkCard">
             <div className="mb-3 flex items-center gap-2">
               <Bot className="h-5 w-5 text-brand-600 dark:text-brand-400" />
               <div>
@@ -752,7 +880,7 @@ export function MyHubView({
           </section>
 
           {/* Local Notifications & Focus Categories */}
-          <div className="space-y-5">
+          <div className="min-w-0 space-y-5">
             <section className="rounded-2xl border border-stone-200/80 bg-white p-4 shadow-card sm:p-5 dark:border-stone-800 dark:bg-canvas-darkCard">
               <div className="mb-3 flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
@@ -847,6 +975,27 @@ export function MyHubView({
                 </div>
               </div>
 
+              <div className="mb-3">
+                <p className="mb-1.5 text-[11px] font-semibold text-stone-500 dark:text-stone-400">
+                  院系 / 专业一键配置模板
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  {MAJOR_PRESETS.map((preset) => (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      onClick={() => {
+                        onSetFocusCategories(preset.categories);
+                        onNotifyToast(`已应用「${preset.label}」学科关注模板`);
+                      }}
+                      className="rounded-lg border border-brand-200 bg-brand-50/70 px-2.5 py-1 text-[11px] font-semibold text-brand-800 hover:bg-brand-100 dark:border-brand-700/60 dark:bg-brand-500/15 dark:text-brand-200"
+                    >
+                      {preset.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
               <div className="flex flex-wrap gap-1.5">
                 {CATEGORIES.filter((c) => c.id !== 'other').map((cat) => {
                   const active = focusCategories.includes(cat.id);
@@ -880,7 +1029,7 @@ export function MyHubView({
           </div>
 
           {/* Backup & Restore */}
-          <section className="rounded-2xl border border-stone-200/80 bg-white p-4 shadow-card sm:p-5 dark:border-stone-800 dark:bg-canvas-darkCard">
+          <section className="min-w-0 rounded-2xl border border-stone-200/80 bg-white p-4 shadow-card sm:p-5 dark:border-stone-800 dark:bg-canvas-darkCard">
             <div className="mb-3 flex items-center gap-2">
               <ShieldCheck className="h-5 w-5 text-brand-600 dark:text-brand-400" />
               <div>
@@ -933,7 +1082,7 @@ export function MyHubView({
           </section>
 
           {/* Remote School Source & App Update */}
-          <section className="rounded-2xl border border-stone-200/80 bg-white p-4 shadow-card sm:p-5 dark:border-stone-800 dark:bg-canvas-darkCard">
+          <section className="min-w-0 rounded-2xl border border-stone-200/80 bg-white p-4 shadow-card sm:p-5 dark:border-stone-800 dark:bg-canvas-darkCard">
             <div className="mb-3 flex items-center gap-2">
               <Server className="h-5 w-5 text-brand-600 dark:text-brand-400" />
               <div>

@@ -66,6 +66,8 @@ import { IcsSubscribeModal, SourceStatusModal } from './components/Modals';
 import { AnnouncementBar, AnnouncementModal } from './components/AnnouncementBar';
 import { UrgentStrip } from './components/UrgentStrip';
 import { AiSummaryModal, type AiModalState } from './components/AiSummaryModal';
+import { CompetitionDetailModal } from './components/CompetitionDetailModal';
+import { DailyBriefCard } from './components/DailyBriefCard';
 import { PullToRefresh } from './components/PullToRefresh';
 import { Toast } from './components/Toast';
 
@@ -117,6 +119,8 @@ export default function App() {
   const [showSources, setShowSources] = useState(false);
   const [showAnnouncements, setShowAnnouncements] = useState(false);
   const [selectedAnnId, setSelectedAnnId] = useState<string | null>(null);
+  const [detailItem, setDetailItem] = useState<CompetitionItem | null>(null);
+  const [calendarDaySheetOpen, setCalendarDaySheetOpen] = useState(false);
   const [aiModal, setAiModal] = useState<AiModalState>(INITIAL_AI_MODAL);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
@@ -173,6 +177,14 @@ export default function App() {
           setAiModal((prev) => ({ ...prev, open: false }));
           return true;
         }
+        if (detailItem) {
+          setDetailItem(null);
+          return true;
+        }
+        if (calendarDaySheetOpen && activeTab === 'calendar') {
+          setCalendarDaySheetOpen(false);
+          return true;
+        }
         if (showAnnouncements) {
           setShowAnnouncements(false);
           return true;
@@ -193,7 +205,16 @@ export default function App() {
       },
       () => showToast('再按一次返回键退出应用'),
     );
-  }, [activeTab, aiModal.open, showAnnouncements, showSources, showSubscribe, showToast]);
+  }, [
+    activeTab,
+    aiModal.open,
+    calendarDaySheetOpen,
+    detailItem,
+    showAnnouncements,
+    showSources,
+    showSubscribe,
+    showToast,
+  ]);
 
   const allCompetitions = dataset?.competitions.competitions ?? [];
   const allDualMatches = dataset?.competitions.dualMatches ?? [];
@@ -557,6 +578,29 @@ export default function App() {
           {/* Overview Tab */}
           {activeTab === 'overview' && (
             <>
+              <DailyBriefCard
+                competitions={allCompetitions}
+                favoriteCompetitions={favoriteCompetitions}
+                catalogItems={catalogItems}
+                newIds={newIds}
+                focusCategories={focusCategories}
+                todayIso={todayIso}
+                onFilterEndingSoon={() =>
+                  setFilters({ ...DEFAULT_FILTERS, hideEnded: true, sort: 'deadline' })
+                }
+                onFilterActive={() =>
+                  setFilters({ ...DEFAULT_FILTERS, hideEnded: true })
+                }
+                onFilterNew={() =>
+                  setFilters({ ...DEFAULT_FILTERS, onlyNew: true })
+                }
+                onOpenMyTracking={() => {
+                  setActiveTab('my');
+                  setMyHubSection('tracking');
+                }}
+                onOpenCalendar={() => setActiveTab('calendar')}
+              />
+
               <section className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3.5">
                 <KpiTile
                   icon={Layers}
@@ -594,6 +638,7 @@ export default function App() {
               <UrgentStrip
                 competitions={allCompetitions}
                 todayIso={todayIso}
+                onOpenDetail={setDetailItem}
                 onSummarize={handleSummarizeSingle}
                 onFilterActive={() => setFilters((prev) => ({ ...prev, hideEnded: true }))}
               />
@@ -697,6 +742,7 @@ export default function App() {
                         participationRecord={participation[item.id]}
                         hasAiSummary={Boolean(summaryCache[item.id])}
                         onToggleFavorite={toggleFavorite}
+                        onOpenDetail={setDetailItem}
                         onSummarize={handleSummarizeSingle}
                         onShare={(comp) => void handleShareCompetition(comp)}
                         onNotifyToast={showToast}
@@ -734,9 +780,12 @@ export default function App() {
               favoriteIds={favoriteIds}
               focusCategories={focusCategories}
               onToggleFavorite={toggleFavorite}
+              onOpenDetail={setDetailItem}
               onSummarize={handleSummarizeSingle}
               onShare={(comp) => void handleShareCompetition(comp)}
               onNotifyToast={showToast}
+              daySheetOpen={calendarDaySheetOpen}
+              onDaySheetOpenChange={setCalendarDaySheetOpen}
             />
           )}
 
@@ -775,6 +824,7 @@ export default function App() {
               onAddBookmark={addBookmark}
               onRemoveBookmark={removeBookmark}
               onToggleFocusCategory={toggleFocusCategory}
+              onSetFocusCategories={setFocusList}
               onChangeApplyFocusOnStart={setApplyFocusOnStart}
               onChangeAiConfig={setAiConfig}
               onClearAiCache={clearSummaries}
@@ -790,6 +840,7 @@ export default function App() {
                 setRemoteConfig(payload.remoteSourceConfig);
                 if (payload.aiConfig) setAiConfig(payload.aiConfig);
               }}
+              onOpenDetail={setDetailItem}
               onSummarize={handleSummarizeSingle}
               onShare={(comp) => void handleShareCompetition(comp)}
               onOpenAnnouncements={() => {
@@ -837,6 +888,15 @@ export default function App() {
         onClose={() => setShowAnnouncements(false)}
         items={announcements}
         selectedId={selectedAnnId}
+      />
+
+      <CompetitionDetailModal
+        item={detailItem}
+        isFavorite={detailItem ? favoriteIds.has(detailItem.id) : false}
+        onClose={() => setDetailItem(null)}
+        onToggleFavorite={toggleFavorite}
+        onSummarize={handleSummarizeSingle}
+        onShare={(comp) => void handleShareCompetition(comp)}
       />
 
       <AiSummaryModal

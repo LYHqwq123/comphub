@@ -158,11 +158,28 @@ export type ParticipationStage =
   | 'submitted'
   | 'awarded';
 
+export type AwardLevel =
+  | 'national_1'
+  | 'national_2'
+  | 'national_3'
+  | 'provincial_1'
+  | 'provincial_2'
+  | 'provincial_3'
+  | 'school_1'
+  | 'school_2'
+  | 'school_3'
+  | 'excellence'
+  | 'other';
+
 export interface ParticipationRecord {
   stage: ParticipationStage;
   schoolRegistered: boolean;
   provincialRegistered: boolean;
   note: string;
+  awardLevel?: AwardLevel | '';
+  awardDate?: string;
+  teamRole?: string;
+  advisor?: string;
   updatedAt: string;
 }
 

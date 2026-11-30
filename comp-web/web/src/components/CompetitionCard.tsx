@@ -25,6 +25,7 @@ interface CompetitionCardProps {
   onToggleFavorite: (id: string) => void;
   participationRecord?: ParticipationRecord;
   hasAiSummary?: boolean;
+  onOpenDetail?: (item: CompetitionItem) => void;
   onSummarize?: (item: CompetitionItem) => void;
   onShare?: (item: CompetitionItem) => void;
   onNotifyToast?: (msg: string) => void;
@@ -39,6 +40,7 @@ export function CompetitionCard({
   onToggleFavorite,
   participationRecord,
   hasAiSummary = false,
+  onOpenDetail,
   onSummarize,
   onShare,
   onNotifyToast,
@@ -77,7 +79,7 @@ export function CompetitionCard({
 
   return (
     <article
-      className={`group flex flex-col justify-between rounded-2xl border bg-white transition-all hover:shadow-card-hover dark:bg-canvas-darkCard ${
+      className={`group flex min-w-0 flex-col justify-between rounded-2xl border bg-white transition-all hover:shadow-card-hover dark:bg-canvas-darkCard ${
         item.status === 'ended'
           ? 'border-stone-200/70 opacity-85 hover:opacity-100 dark:border-stone-800/80'
           : 'border-stone-200/90 hover:border-brand-300 dark:border-stone-800 dark:hover:border-brand-700'
@@ -135,7 +137,15 @@ export function CompetitionCard({
 
         {/* Title */}
         <h3 className={`${compact ? 'text-sm' : 'text-[15px]'} font-semibold leading-snug text-stone-900 dark:text-stone-50`}>
-          {hasRealUrl ? (
+          {onOpenDetail && item.sourceCategory !== 'custom' ? (
+            <button
+              type="button"
+              onClick={() => onOpenDetail(item)}
+              className="text-left transition-colors hover:text-brand-700 dark:hover:text-brand-300"
+            >
+              {item.title}
+            </button>
+          ) : hasRealUrl ? (
             <button
               type="button"
               onClick={() => void openExternalUrl(item.url)}
@@ -266,14 +276,25 @@ export function CompetitionCard({
         </div>
 
         {hasRealUrl && (
-          <button
-            type="button"
-            onClick={() => void openExternalUrl(item.url)}
-            className="inline-flex items-center gap-1 rounded-lg bg-brand-50 px-3 py-1.5 text-xs font-semibold text-brand-800 transition-colors hover:bg-brand-600 hover:text-white dark:bg-brand-500/20 dark:text-brand-200 dark:hover:bg-brand-500 dark:hover:text-white"
-          >
-            <span>查看 / 报名</span>
-            <ExternalLink className="h-3.5 w-3.5" />
-          </button>
+          <div className="flex items-center gap-1.5">
+            {onOpenDetail && item.sourceCategory !== 'custom' && (
+              <button
+                type="button"
+                onClick={() => onOpenDetail(item)}
+                className="rounded-lg border border-stone-200 px-2.5 py-1.5 text-xs font-medium text-stone-700 transition-colors hover:border-brand-400 hover:text-brand-700 dark:border-stone-700 dark:text-stone-200"
+              >
+                正文
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => void openExternalUrl(item.url)}
+              className="inline-flex items-center gap-1 rounded-lg bg-brand-50 px-3 py-1.5 text-xs font-semibold text-brand-800 transition-colors hover:bg-brand-600 hover:text-white dark:bg-brand-500/20 dark:text-brand-200 dark:hover:bg-brand-500 dark:hover:text-white"
+            >
+              <span>报名</span>
+              <ExternalLink className="h-3.5 w-3.5" />
+            </button>
+          </div>
         )}
       </div>
     </article>

@@ -75,7 +75,7 @@ export function Header({
     <>
       <header className="pt-safe sticky top-0 z-30 border-b border-stone-200/80 bg-canvas-light/85 backdrop-blur-md dark:border-stone-800/80 dark:bg-canvas-dark/85">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="flex h-16 items-center justify-between gap-3">
+          <div className="flex h-14 items-center justify-between gap-3 md:h-16">
             {/* Brand */}
             <button
               type="button"
@@ -216,29 +216,31 @@ export function Header({
             </div>
           </div>
 
-          {/* Mobile / Tablet compact search bar */}
-          <div className="pb-3 lg:hidden">
-            <div className="relative">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
-              <input
-                type="search"
-                value={query}
-                onChange={(e) => onQueryChange(e.target.value)}
-                placeholder="搜索赛事名称、主办方、简称（如数模、电赛、互联网+）…"
-                className="w-full rounded-xl border border-stone-200 bg-white py-2 pl-9 pr-9 text-sm text-stone-800 placeholder:text-stone-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:border-stone-700 dark:bg-canvas-darkSurface dark:text-stone-100"
-              />
-              {query && (
-                <button
-                  type="button"
-                  onClick={() => onQueryChange('')}
-                  aria-label="清空搜索"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              )}
+          {/* Mobile / Tablet compact search bar (shown on search-heavy tabs) */}
+          {(activeTab === 'overview' || activeTab === 'catalog') && (
+            <div className="pb-2.5 lg:hidden">
+              <div className="relative">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
+                <input
+                  type="search"
+                  value={query}
+                  onChange={(e) => onQueryChange(e.target.value)}
+                  placeholder="搜索赛事名称、主办方、简称（如数模、电赛、互联网+）…"
+                  className="w-full rounded-xl border border-stone-200 bg-white py-1.5 pl-9 pr-9 text-sm text-stone-800 placeholder:text-stone-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:border-stone-700 dark:bg-canvas-darkSurface dark:text-stone-100"
+                />
+                {query && (
+                  <button
+                    type="button"
+                    onClick={() => onQueryChange('')}
+                    aria-label="清空搜索"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                )}
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </header>
 

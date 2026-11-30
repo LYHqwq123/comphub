@@ -7,11 +7,13 @@ import { daysUntil } from '../utils/dates';
 export function UrgentStrip({
   competitions,
   todayIso,
+  onOpenDetail,
   onSummarize,
   onFilterActive,
 }: {
   competitions: CompetitionItem[];
   todayIso: string;
+  onOpenDetail?: (item: CompetitionItem) => void;
   onSummarize: (item: CompetitionItem) => void;
   onFilterActive: () => void;
 }) {
@@ -98,7 +100,7 @@ export function UrgentStrip({
               </div>
               <button
                 type="button"
-                onClick={() => void openExternalUrl(item.url)}
+                onClick={() => (onOpenDetail ? onOpenDetail(item) : void openExternalUrl(item.url))}
                 className="line-clamp-2 text-left text-xs font-semibold leading-snug text-stone-900 hover:text-brand-700 dark:text-stone-100 dark:hover:text-brand-300"
               >
                 {item.title}

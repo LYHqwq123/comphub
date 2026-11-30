@@ -3,13 +3,16 @@
 @tailwind utilities;
 
 @layer base {
+  html,
+  body {
+    max-width: 100%;
+    overflow-x: clip;
+    touch-action: manipulation;
+  }
+
   html {
     scroll-behavior: smooth;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-  }
-
-  body {
-    overflow-x: hidden;
   }
 }
 

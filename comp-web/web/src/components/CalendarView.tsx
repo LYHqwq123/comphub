@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Award,
   Calendar as CalendarIcon,
@@ -8,7 +8,9 @@ import {
   Clock,
   ExternalLink,
   ListTree,
+  SlidersHorizontal,
   Sparkles,
+  X,
 } from 'lucide-react';
 import type { CatalogItem, CategoryId, CompetitionItem, FilterState } from '../types/contract';
 import { CATEGORY_MAP, OFFICIAL_DISCLAIMER, TIER_MAP } from '../constants/taxonomy';
@@ -35,9 +37,12 @@ interface CalendarViewProps {
   favoriteIds: Set<string>;
   focusCategories: CategoryId[];
   onToggleFavorite: (id: string) => void;
+  onOpenDetail?: (item: CompetitionItem) => void;
   onSummarize?: (item: CompetitionItem) => void;
   onShare?: (item: CompetitionItem) => void;
   onNotifyToast?: (msg: string) => void;
+  daySheetOpen?: boolean;
+  onDaySheetOpenChange?: (open: boolean) => void;
 }
 
 const WEEKDAYS = ['一', '二', '三', '四', '五', '六', '日'];
@@ -87,16 +92,44 @@ export function CalendarView({
   favoriteIds,
   focusCategories,
   onToggleFavorite,
+  onOpenDetail,
   onSummarize,
   onShare,
   onNotifyToast,
+  daySheetOpen: controlledSheetOpen,
+  onDaySheetOpenChange,
 }: CalendarViewProps) {
   const todayParts = parseIsoParts(todayIso) ?? { y: 2026, m: 11, d: 29 };
   const [viewMode, setViewMode] = useState<'month' | 'timeline'>('month');
   const [year, setYear] = useState<number>(todayParts.y);
   const [month, setMonth] = useState<number>(todayParts.m);
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
+  const [internalSheetOpen, setInternalSheetOpen] = useState<boolean>(false);
   const [showPrepReference, setShowPrepReference] = useState<boolean>(true);
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState<boolean>(false);
+  const swipeStartRef = useRef<{ x: number; y: number } | null>(null);
+
+  const daySheetOpen = controlledSheetOpen ?? internalSheetOpen;
+  const setDaySheetOpen = (open: boolean) => {
+    setInternalSheetOpen(open);
+    onDaySheetOpenChange?.(open);
+  };
+
+  useEffect(() => {
+    if (!daySheetOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setDaySheetOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+
+  const activeFilterCount =
+    (filters.category !== 'all' ? 1 : 0) +
+    (filters.tier !== 'all' ? 1 : 0) +
+    (filters.hideEnded ? 1 : 0) +
+    (filters.onlyMyCategories ? 1 : 0) +
+    (filters.query.trim() ? 1 : 0);
 
   const filteredCatalog = useMemo(
     () => catalogItems.filter((item) => catalogMatchesFilters(item, filters, focusCategories)),
@@ -168,6 +201,7 @@ export function CalendarView({
 
   const shiftMonth = (delta: number) => {
     setSelectedDay(null);
+    setDaySheetOpen(false);
     let nextMonth = month + delta;
     let nextYear = year;
     if (nextMonth > 12) {
@@ -185,92 +219,188 @@ export function CalendarView({
     setYear(todayParts.y);
     setMonth(todayParts.m);
     setSelectedDay(null);
+    setDaySheetOpen(false);
+  };
+
+  const handleDaySelect = (iso: string) => {
+    const isSame = selectedDay === iso;
+    if (isSame && daySheetOpen) {
+      setSelectedDay(null);
+      setDaySheetOpen(false);
+      return;
+    }
+    setSelectedDay(iso);
+    if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+      setDaySheetOpen(true);
+    }
+  };
+
+  const handleMonthTouchStart = (e: React.TouchEvent) => {
+    const t = e.touches[0];
+    if (!t) return;
+    swipeStartRef.current = { x: t.clientX, y: t.clientY };
+  };
+
+  const handleMonthTouchEnd = (e: React.TouchEvent) => {
+    const start = swipeStartRef.current;
+    swipeStartRef.current = null;
+    if (!start) return;
+    const t = e.changedTouches[0];
+    if (!t) return;
+    const dx = t.clientX - start.x;
+    const dy = t.clientY - start.y;
+    if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      shiftMonth(dx < 0 ? 1 : -1);
+    }
   };
 
   return (
-    <div className="space-y-4">
-      <FilterBar
-        filters={filters}
-        onChange={onFiltersChange}
-        showSourceAndSort={false}
-        focusCategoryCount={focusCategories.length}
-        extraRightSlot={
-          <div className="flex flex-wrap items-center gap-2">
-            <label className="inline-flex cursor-pointer select-none items-center gap-1.5 rounded-lg border border-amber-300/80 bg-amber-50/70 px-2.5 py-1 text-xs font-medium text-amber-900 dark:border-amber-500/35 dark:bg-amber-500/10 dark:text-amber-200">
-              <input
-                type="checkbox"
-                checked={showPrepReference}
-                onChange={(e) => setShowPrepReference(e.target.checked)}
-                className="h-3.5 w-3.5 rounded accent-amber-600"
-              />
-              <span>显示白名单备赛参考</span>
-            </label>
+    <div className="space-y-3 sm:space-y-4">
+      {/* Compact single-row mobile toolbar (equal width with calendar card) */}
+      <div className="flex items-center justify-between gap-2 rounded-2xl border border-stone-200/80 bg-white px-3 py-2 shadow-card lg:hidden dark:border-stone-800 dark:bg-canvas-darkCard">
+        <div className="inline-flex shrink-0 rounded-lg bg-canvas-surface p-0.5 dark:bg-canvas-darkSurface">
+          <button
+            type="button"
+            onClick={() => setViewMode('month')}
+            className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${
+              viewMode === 'month'
+                ? 'bg-white text-brand-700 shadow-sm dark:bg-canvas-darkCard dark:text-brand-300'
+                : 'text-stone-600 dark:text-stone-400'
+            }`}
+          >
+            <CalendarIcon className="h-3.5 w-3.5" />
+            <span>月历</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setViewMode('timeline')}
+            className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${
+              viewMode === 'timeline'
+                ? 'bg-white text-brand-700 shadow-sm dark:bg-canvas-darkCard dark:text-brand-300'
+                : 'text-stone-600 dark:text-stone-400'
+            }`}
+          >
+            <ListTree className="h-3.5 w-3.5" />
+            <span>时间轴</span>
+          </button>
+        </div>
 
-            <div className="inline-flex rounded-lg bg-canvas-surface p-0.5 dark:bg-canvas-darkSurface">
-              <button
-                type="button"
-                onClick={() => setViewMode('month')}
-                className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${
-                  viewMode === 'month'
-                    ? 'bg-white text-brand-700 shadow-sm dark:bg-canvas-darkCard dark:text-brand-300'
-                    : 'text-stone-600 hover:text-stone-900 dark:text-stone-400'
-                }`}
-              >
-                <CalendarIcon className="h-3.5 w-3.5" />
-                月历视图
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewMode('timeline')}
-                className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${
-                  viewMode === 'timeline'
-                    ? 'bg-white text-brand-700 shadow-sm dark:bg-canvas-darkCard dark:text-brand-300'
-                    : 'text-stone-600 hover:text-stone-900 dark:text-stone-400'
-                }`}
-              >
-                <ListTree className="h-3.5 w-3.5" />
-                年度时间轴
-              </button>
+        <div className="flex items-center gap-1.5">
+          <label className="inline-flex cursor-pointer select-none items-center gap-1 rounded-lg border border-amber-300/80 bg-amber-50/70 px-2 py-1 text-[11px] font-medium text-amber-900 dark:border-amber-500/35 dark:bg-amber-500/10 dark:text-amber-200">
+            <input
+              type="checkbox"
+              checked={showPrepReference}
+              onChange={(e) => setShowPrepReference(e.target.checked)}
+              className="h-3 w-3 rounded accent-amber-600"
+            />
+            <span>备赛</span>
+          </label>
+
+          <button
+            type="button"
+            onClick={() => setMobileFiltersOpen((v) => !v)}
+            className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors ${
+              mobileFiltersOpen || activeFilterCount > 0
+                ? 'border-brand-500 bg-brand-50 text-brand-800 dark:border-brand-600 dark:bg-brand-500/20 dark:text-brand-200'
+                : 'border-stone-200 bg-white text-stone-700 dark:border-stone-700 dark:bg-canvas-darkSurface dark:text-stone-200'
+            }`}
+          >
+            <SlidersHorizontal className="h-3.5 w-3.5" />
+            <span>筛选</span>
+            {activeFilterCount > 0 && (
+              <span className="tabular-nums rounded-full bg-brand-600 px-1.5 text-[10px] font-bold text-white">
+                {activeFilterCount}
+              </span>
+            )}
+          </button>
+        </div>
+      </div>
+
+      {/* Full FilterBar: collapsible on mobile, always shown on lg+ */}
+      <div className={mobileFiltersOpen ? 'block' : 'hidden lg:block'}>
+        <FilterBar
+          filters={filters}
+          onChange={onFiltersChange}
+          showSourceAndSort={false}
+          focusCategoryCount={focusCategories.length}
+          extraRightSlot={
+            <div className="hidden flex-wrap items-center gap-2 lg:flex">
+              <label className="inline-flex cursor-pointer select-none items-center gap-1.5 rounded-lg border border-amber-300/80 bg-amber-50/70 px-2.5 py-1 text-xs font-medium text-amber-900 dark:border-amber-500/35 dark:bg-amber-500/10 dark:text-amber-200">
+                <input
+                  type="checkbox"
+                  checked={showPrepReference}
+                  onChange={(e) => setShowPrepReference(e.target.checked)}
+                  className="h-3.5 w-3.5 rounded accent-amber-600"
+                />
+                <span>显示白名单备赛参考</span>
+              </label>
+
+              <div className="inline-flex rounded-lg bg-canvas-surface p-0.5 dark:bg-canvas-darkSurface">
+                <button
+                  type="button"
+                  onClick={() => setViewMode('month')}
+                  className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${
+                    viewMode === 'month'
+                      ? 'bg-white text-brand-700 shadow-sm dark:bg-canvas-darkCard dark:text-brand-300'
+                      : 'text-stone-600 hover:text-stone-900 dark:text-stone-400'
+                  }`}
+                >
+                  <CalendarIcon className="h-3.5 w-3.5" />
+                  月历视图
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewMode('timeline')}
+                  className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${
+                    viewMode === 'timeline'
+                      ? 'bg-white text-brand-700 shadow-sm dark:bg-canvas-darkCard dark:text-brand-300'
+                      : 'text-stone-600 hover:text-stone-900 dark:text-stone-400'
+                  }`}
+                >
+                  <ListTree className="h-3.5 w-3.5" />
+                  年度时间轴
+                </button>
+              </div>
             </div>
-          </div>
-        }
-      />
+          }
+        />
+      </div>
 
       {viewMode === 'month' ? (
-        <div className="grid gap-4 lg:grid-cols-12">
+        <div className="grid gap-3.5 sm:gap-4 lg:grid-cols-12">
           {/* Month Grid Panel */}
-          <div className="rounded-2xl border border-stone-200/80 bg-white p-4 shadow-card sm:p-5 lg:col-span-7 dark:border-stone-800 dark:bg-canvas-darkCard">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
+          <div className="min-w-0 rounded-2xl border border-stone-200/80 bg-white p-3 shadow-card sm:p-5 lg:col-span-7 dark:border-stone-800 dark:bg-canvas-darkCard">
+            <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 sm:mb-3">
+              <div className="flex items-center gap-1.5 sm:gap-2">
                 <button
                   type="button"
                   onClick={() => shiftMonth(-1)}
                   aria-label="上一个月"
-                  className="rounded-lg border border-stone-200 p-1.5 text-stone-600 hover:bg-canvas-surface dark:border-stone-700 dark:text-stone-300 dark:hover:bg-canvas-darkSurface"
+                  className="rounded-lg border border-stone-200 p-1 text-stone-600 hover:bg-canvas-surface sm:p-1.5 dark:border-stone-700 dark:text-stone-300 dark:hover:bg-canvas-darkSurface"
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </button>
-                <h2 className="tabular-nums min-w-[7.5rem] text-center text-base font-bold text-stone-900 dark:text-stone-50">
+                <h2 className="tabular-nums min-w-[6.5rem] text-center text-sm font-bold text-stone-900 sm:min-w-[7.5rem] sm:text-base dark:text-stone-50">
                   {year} 年 {month} 月
                 </h2>
                 <button
                   type="button"
                   onClick={() => shiftMonth(1)}
                   aria-label="下一个月"
-                  className="rounded-lg border border-stone-200 p-1.5 text-stone-600 hover:bg-canvas-surface dark:border-stone-700 dark:text-stone-300 dark:hover:bg-canvas-darkSurface"
+                  className="rounded-lg border border-stone-200 p-1 text-stone-600 hover:bg-canvas-surface sm:p-1.5 dark:border-stone-700 dark:text-stone-300 dark:hover:bg-canvas-darkSurface"
                 >
                   <ChevronRight className="h-4 w-4" />
                 </button>
                 <button
                   type="button"
                   onClick={jumpToday}
-                  className="rounded-lg bg-brand-50 px-2.5 py-1 text-xs font-semibold text-brand-700 hover:bg-brand-100 dark:bg-brand-500/20 dark:text-brand-200"
+                  className="rounded-lg bg-brand-50 px-2 py-1 text-[11px] font-semibold text-brand-700 hover:bg-brand-100 sm:px-2.5 sm:text-xs dark:bg-brand-500/20 dark:text-brand-200"
                 >
                   本月
                 </button>
               </div>
 
-              <div className="flex items-center gap-3 text-[11px] text-stone-500 dark:text-stone-400">
+              <div className="flex items-center gap-2.5 text-[10px] text-stone-500 sm:gap-3 sm:text-[11px] dark:text-stone-400">
                 <span className="inline-flex items-center gap-1">
                   <span className="h-2 w-2 rounded-full bg-rose-500" />
                   报名截止
@@ -283,7 +413,10 @@ export function CalendarView({
             </div>
 
             {/* Quick 12-month bar */}
-            <div className="mb-3 flex gap-1 overflow-x-auto pb-1 no-scrollbar">
+            <div
+              onTouchStart={(e) => e.stopPropagation()}
+              className="mb-2.5 flex gap-1 overflow-x-auto pb-1 no-scrollbar sm:mb-3"
+            >
               {MONTHS.map((m) => {
                 const active = m === month;
                 const hasReal = competitions.some((c) => competitionMatchesMonth(c, year, m));
@@ -300,7 +433,7 @@ export function CalendarView({
                       setMonth(m);
                       setSelectedDay(null);
                     }}
-                    className={`tabular-nums relative flex shrink-0 flex-col items-center rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
+                    className={`tabular-nums relative flex shrink-0 flex-col items-center rounded-lg px-2 py-1 text-[11px] font-medium transition-colors sm:px-2.5 sm:text-xs ${
                       active
                         ? 'bg-brand-600 text-white'
                         : 'bg-canvas-surface text-stone-600 hover:bg-brand-100/70 dark:bg-canvas-darkSurface dark:text-stone-300'
@@ -325,16 +458,21 @@ export function CalendarView({
             </div>
 
             {/* Weekday header */}
-            <div className="mb-1.5 grid grid-cols-7 text-center text-xs font-semibold text-stone-400 dark:text-stone-500">
+            <div className="mb-1 grid grid-cols-7 text-center text-[11px] font-semibold text-stone-400 sm:mb-1.5 sm:text-xs dark:text-stone-500">
               {WEEKDAYS.map((w) => (
-                <div key={w} className="py-1">
-                  周{w}
+                <div key={w} className="py-0.5 sm:py-1">
+                  <span className="sm:hidden">{w}</span>
+                  <span className="hidden sm:inline">周{w}</span>
                 </div>
               ))}
             </div>
 
-            {/* Calendar Cells */}
-            <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
+            {/* Calendar Cells (swipe left/right to switch months) */}
+            <div
+              onTouchStart={handleMonthTouchStart}
+              onTouchEnd={handleMonthTouchEnd}
+              className="grid grid-cols-7 gap-1 sm:gap-1.5"
+            >
               {gridCells.map((cell) => {
                 const stats = dayStats.get(cell.iso);
                 const selected = selectedDay === cell.iso;
@@ -342,8 +480,8 @@ export function CalendarView({
                   <button
                     key={cell.iso}
                     type="button"
-                    onClick={() => setSelectedDay(selected ? null : cell.iso)}
-                    className={`flex min-h-[3.3rem] flex-col items-center justify-between rounded-xl border p-1.5 text-center transition-all sm:min-h-[4.2rem] sm:p-2 ${
+                    onClick={() => handleDaySelect(cell.iso)}
+                    className={`flex min-h-[2.75rem] flex-col items-center justify-between rounded-lg border p-1 text-center transition-all sm:min-h-[4.2rem] sm:rounded-xl sm:p-2 ${
                       selected
                         ? 'border-brand-600 bg-brand-600 text-white shadow-sm'
                         : cell.isToday
@@ -353,32 +491,32 @@ export function CalendarView({
                             : 'border-transparent bg-transparent text-stone-300 dark:text-stone-600'
                     }`}
                   >
-                    <span className="tabular-nums text-xs font-semibold sm:text-sm">{cell.day}</span>
-                    <div className="flex flex-wrap items-center justify-center gap-1">
+                    <span className="tabular-nums text-[11px] font-semibold sm:text-sm">{cell.day}</span>
+                    <div className="flex flex-wrap items-center justify-center gap-0.5 sm:gap-1">
                       {stats && stats.deadlines > 0 && (
                         <span
                           title={`${stats.deadlines} 项报名截止`}
-                          className={`tabular-nums inline-flex items-center gap-0.5 rounded px-1 text-[9px] font-bold leading-4 ${
+                          className={`tabular-nums inline-flex items-center gap-0.5 rounded px-1 text-[9px] font-bold leading-3.5 sm:leading-4 ${
                             selected
                               ? 'bg-white/25 text-white'
                               : 'bg-rose-100 text-rose-700 dark:bg-rose-500/25 dark:text-rose-200'
                           }`}
                         >
-                          <span className="h-1.5 w-1.5 rounded-full bg-rose-500" />
+                          <span className="h-1 w-1 rounded-full bg-rose-500 sm:h-1.5 sm:w-1.5" />
                           {stats.deadlines}
                         </span>
                       )}
                       {stats && stats.events > 0 && (
                         <span
                           title={`${stats.events} 项赛事日程`}
-                          className={`tabular-nums inline-flex items-center gap-0.5 rounded px-1 text-[9px] font-semibold leading-4 ${
+                          className={`tabular-nums inline-flex items-center gap-0.5 rounded px-1 text-[9px] font-semibold leading-3.5 sm:leading-4 ${
                             selected
                               ? 'bg-white/20 text-white'
                               : 'bg-brand-100/90 text-brand-800 dark:bg-brand-500/25 dark:text-brand-200'
                           }`}
                         >
                           <span
-                            className={`h-1.5 w-1.5 rounded-full ${
+                            className={`h-1 w-1 rounded-full sm:h-1.5 sm:w-1.5 ${
                               selected ? 'bg-emerald-200' : 'bg-brand-500'
                             }`}
                           />
@@ -393,7 +531,7 @@ export function CalendarView({
           </div>
 
           {/* Side Detail Panel */}
-          <div className="space-y-4 lg:col-span-5">
+          <div className="min-w-0 space-y-4 lg:col-span-5">
             <div className="rounded-2xl border border-stone-200/80 bg-white p-4 shadow-card sm:p-5 dark:border-stone-800 dark:bg-canvas-darkCard">
               <div className="mb-3 flex items-center justify-between gap-2">
                 <div>
@@ -429,6 +567,7 @@ export function CalendarView({
                       isNew={newIds.has(item.id)}
                       isFavorite={favoriteIds.has(item.id)}
                       onToggleFavorite={onToggleFavorite}
+                      onOpenDetail={onOpenDetail}
                       onSummarize={onSummarize}
                       onShare={onShare}
                       onNotifyToast={onNotifyToast}
@@ -607,6 +746,64 @@ export function CalendarView({
                 </div>
               );
             })}
+          </div>
+        </div>
+      )}
+      {/* Mobile Day Detail Bottom Sheet */}
+      {viewMode === 'month' && daySheetOpen && selectedDay && (
+        <div
+          className="fixed inset-0 z-40 flex items-end bg-black/45 backdrop-blur-[1px] lg:hidden"
+          onClick={() => setDaySheetOpen(false)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${selectedDay} 当日赛事`}
+            onClick={(e) => e.stopPropagation()}
+            className="pb-safe flex max-h-[76vh] w-full flex-col rounded-t-2xl border-t border-stone-200 bg-white shadow-2xl dark:border-stone-700 dark:bg-canvas-darkCard"
+          >
+            <div className="flex items-center justify-between border-b border-stone-100 px-4 py-3 dark:border-stone-800">
+              <div>
+                <h3 className="tabular-nums text-sm font-bold text-stone-900 dark:text-stone-50">
+                  {selectedDay} 当日赛事（{visibleRealCompetitions.length}）
+                </h3>
+                <p className="text-[11px] text-stone-500 dark:text-stone-400">
+                  左右滑动月历网格可快速切换上/下月
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDaySheetOpen(false)}
+                aria-label="关闭当日抽屉"
+                className="rounded-lg p-1.5 text-stone-400 hover:bg-stone-100 hover:text-stone-700 dark:hover:bg-stone-800"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="flex-1 space-y-2.5 overflow-y-auto p-3.5">
+              {visibleRealCompetitions.length === 0 ? (
+                <div className="rounded-xl border border-dashed border-stone-200 bg-canvas-light/60 px-4 py-8 text-center text-xs text-stone-500 dark:border-stone-700 dark:bg-canvas-darkSurface/50 dark:text-stone-400">
+                  该日期暂无已抓取的正式赛事日程
+                </div>
+              ) : (
+                visibleRealCompetitions.map((item) => (
+                  <CompetitionCard
+                    key={item.id}
+                    item={item}
+                    todayIso={todayIso}
+                    isNew={newIds.has(item.id)}
+                    isFavorite={favoriteIds.has(item.id)}
+                    onToggleFavorite={onToggleFavorite}
+                    onOpenDetail={onOpenDetail}
+                    onSummarize={onSummarize}
+                    onShare={onShare}
+                    onNotifyToast={onNotifyToast}
+                    compact
+                  />
+                ))
+              )}
+            </div>
           </div>
         </div>
       )}
