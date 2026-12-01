@@ -4,13 +4,13 @@ on:
   workflow_dispatch:
     inputs:
       build_type:
-        description: Build type (debug installs directly without keystore; release requires signing secrets or falls back to debug)
+        description: Release requires the permanent signing secrets; debug installs as a separate test app
         required: true
-        default: debug
+        default: release
         type: choice
         options:
-          - debug
           - release
+          - debug
   push:
     tags:
       - "v*"
@@ -26,6 +26,40 @@ jobs:
         working-directory: comp-web/web
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Validate signing configuration
+        id: signing
+        env:
+          REQUESTED_BUILD_TYPE: ${{ inputs.build_type || 'release' }}
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          BUILD_KIND="$REQUESTED_BUILD_TYPE"
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            BUILD_KIND="release"
+          fi
+          if [[ "$BUILD_KIND" != "release" && "$BUILD_KIND" != "debug" ]]; then
+            echo "::error::Unknown build type: $BUILD_KIND"
+            exit 1
+          fi
+          if [[ "$BUILD_KIND" == "release" ]]; then
+            missing=()
+            for name in KEYSTORE_B64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+              if [[ -z "${!name}" ]]; then
+                missing+=("$name")
+              fi
+            done
+            if [[ ${#missing[@]} -gt 0 ]]; then
+              echo "::error::Missing permanent signing configuration: ${missing[*]}. Configure ANDROID_KEYSTORE_BASE64 and the matching signing secrets; release builds never fall back to a debug key."
+              exit 1
+            fi
+            umask 077
+            printf '%s' "$KEYSTORE_B64" | base64 --decode > "${RUNNER_TEMP}/comphub-release.keystore"
+            echo "ANDROID_KEYSTORE_PATH=${RUNNER_TEMP}/comphub-release.keystore" >> "$GITHUB_ENV"
+          fi
+          echo "build_kind=$BUILD_KIND" >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -56,25 +90,23 @@ jobs:
         id: gradle
         working-directory: comp-web/web/android
         env:
-          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          BUILD_KIND: ${{ steps.signing.outputs.build_kind }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           chmod +x ./gradlew
           VERSION=$(node -e "console.log(require('../package.json').version)")
-          REQUESTED="${{ github.event.inputs.build_type || 'release' }}"
-          if [[ "$REQUESTED" == "release" && -n "$KEYSTORE_B64" && -n "$ANDROID_KEYSTORE_PASSWORD" && -n "$ANDROID_KEY_ALIAS" && -n "$ANDROID_KEY_PASSWORD" ]]; then
-            echo "$KEYSTORE_B64" | base64 -d > "${RUNNER_TEMP}/release.keystore"
-            export ANDROID_KEYSTORE_PATH="${RUNNER_TEMP}/release.keystore"
+          if [[ "$BUILD_KIND" == "release" ]]; then
+            keytool -list -keystore "$ANDROID_KEYSTORE_PATH" -storepass:env ANDROID_KEYSTORE_PASSWORD -alias "$ANDROID_KEY_ALIAS" > /dev/null
             ./gradlew assembleRelease
             APK_SRC="app/build/outputs/apk/release/app-release.apk"
-            BUILD_KIND="release"
           else
             ./gradlew assembleDebug
             APK_SRC="app/build/outputs/apk/debug/app-debug.apk"
-            BUILD_KIND="debug"
           fi
+          APK_SIGNER=$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)
+          "$APK_SIGNER" verify --verbose --print-certs "$APK_SRC"
           APK_NAME="CompHub-v${VERSION}-${BUILD_KIND}.apk"
           cp "$APK_SRC" "${RUNNER_TEMP}/${APK_NAME}"
           echo "apk_path=${RUNNER_TEMP}/${APK_NAME}" >> "$GITHUB_OUTPUT"
@@ -88,16 +120,27 @@ jobs:
           retention-days: 30
 
       - name: Publish GitHub Release on tag push
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: startsWith(github.ref, 'refs/tags/v') && steps.signing.outputs.build_kind == 'release'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="${GITHUB_REF_NAME}"
           APK_PATH="${{ steps.gradle.outputs.apk_path }}"
           if gh release view "$TAG" >/dev/null 2>&1; then
+            EXISTING_APKS=$(gh release view "$TAG" --json assets --jq '.assets[] | select(.name | endswith(".apk")) | .name')
+            while IFS= read -r asset; do
+              if [[ -n "$asset" && "$asset" != "${{ steps.gradle.outputs.apk_name }}" ]]; then
+                echo "::error::This release already contains another APK ($asset). Publish a new version tag so the updater cannot select an old debug APK."
+                exit 1
+              fi
+            done <<< "$EXISTING_APKS"
             gh release upload "$TAG" "$APK_PATH" --clobber
           else
             gh release create "$TAG" "$APK_PATH" \
               --title "CompHub $TAG" \
               --generate-notes
           fi
+
+      - name: Remove temporary signing material
+        if: always()
+        run: rm -f -- "${RUNNER_TEMP}/comphub-release.keystore"

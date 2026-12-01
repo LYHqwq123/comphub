@@ -102,8 +102,12 @@ export function buildImportableTrackingAwards(
     let scope: ManualAwardScope;
     if (rawLevel.startsWith('national_')) {
       scope = 'national';
+    } else if (rawLevel.startsWith('provincial_')) {
+      scope = 'provincial';
     } else if (rawLevel.startsWith('school_')) {
       scope = 'school';
+    } else if (item.sourceCategory === 'provincial' || item.tier === 'provincial') {
+      scope = 'provincial';
     } else if (
       item.inNationalWhitelist ||
       item.tier === 'national_a_ref' ||
@@ -129,11 +133,9 @@ export function buildImportableTrackingAwards(
     ) {
       awardLevel = rawLevel;
     } else if (rawLevel === 'provincial_1' || rawLevel === 'provincial_2' || rawLevel === 'provincial_3') {
-      const rank = rawLevel.slice(-1);
-      awardLevel = `${scope}_${rank}` as AwardLevel;
-      awardLevelText = getAwardLabel(rawLevel);
+      awardLevel = rawLevel;
     } else {
-      awardLevel = scope === 'national' ? 'national_1' : 'school_1';
+      awardLevel = 'other';
       awardLevelText = '已获奖';
     }
 

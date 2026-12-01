@@ -34,6 +34,10 @@ comp-web/
 
 打开手机端「我的 → AI 与 App 设置」，选择预设平台（DeepSeek、硅基流动、通义千问、智谱、Kimi、OpenAI 或自定义兼容地址）并填入你自己的 `API Key`（仅保存在手机本地，不上传任何第三方服务器）。点击任意赛事卡片的「AI总结」或双报专区的「AI 对比总结」，软件会按需抓取官网正文并生成结构化参赛指南。
 
+## 个人获奖记录
+
+国赛、省赛、校赛获奖统一由本人手动填写，支持编辑、删除、从「参赛跟进」导入及分享海报。旧版已同步的省赛记录会保留，可转为手动记录继续维护。省赛公开赛事列表仍按原有方式更新。
+
 ## 本地运行与构建
 
 ### 1. 数据管线与测试（Python 3.11+）
@@ -58,5 +62,28 @@ npx cap sync android
 
 ### 3. 云端构建 Android APK
 
-- 在 GitHub 仓库 **Actions → Build CompHub Android APK → Run workflow** 点击运行即可下载调试版 `.apk`（无需本机安装 Android Studio）。
-- 推送 `v*` 标签（如 `v1.0.0`）会自动打包并在 GitHub Releases 发布 APK，供 App 内「检查 APK 更新」识别下载；若需正式签名包，可在仓库 Secrets 配置 `ANDROID_KEYSTORE_BASE64`、`ANDROID_KEYSTORE_PASSWORD`、`ANDROID_KEY_ALIAS`、`ANDROID_KEY_PASSWORD`。
+- 在 GitHub 仓库 **Actions → Build CompHub Android APK → Run workflow** 选择 `release`，使用固定签名构建正式 APK；选择 `debug` 则生成包名为 `cn.liaodongu.comphub.debug` 的独立测试 App。
+- 推送新的 `v*` 标签会构建并发布正式 APK，供 App 内「检查 APK 更新」识别下载。正式构建缺少签名配置时会立即失败，不再自动发布随机调试签名包。
+
+#### 首次配置固定发布签名
+
+创建并妥善备份一份长期使用的 keystore。在仓库 **Settings → Secrets and variables → Actions** 配置以下四项 Repository secrets，后续版本始终使用同一份密钥：
+
+| Secret | 内容 |
+| --- | --- |
+| `ANDROID_KEYSTORE_BASE64` | keystore 文件的完整 Base64 内容 |
+| `ANDROID_KEYSTORE_PASSWORD` | keystore 密码 |
+| `ANDROID_KEY_ALIAS` | 签名密钥别名 |
+| `ANDROID_KEY_PASSWORD` | 该签名密钥的密码 |
+
+在仓库根目录运行以下 PowerShell 命令即可在用户目录创建 keystore；`keytool` 会交互询问密码，脚本随后显示配置 GitHub secrets 的命令，不会输出私钥或密码。已存在的密钥会保留：
+
+```powershell
+./scripts/initialize-android-signing.ps1
+```
+
+将 keystore 转为 Base64 后填入 `ANDROID_KEYSTORE_BASE64`；keystore 和 Base64 内容均不应提交到仓库。本地构建正式包需设置 `ANDROID_KEYSTORE_PATH`（keystore 绝对路径）以及上述三个密码/别名环境变量后运行 `./gradlew assembleRelease`。
+
+#### 已发布调试版的迁移
+
+v1.2.1、v1.2.2 的发布 APK 使用了不同的临时调试密钥。若原签名私钥未保存，无法让新签名 APK 直接覆盖这些旧安装。旧版用户需要先在 App 中导出个人备份，再卸载旧版、安装使用固定签名的正式版并恢复备份；之后保持同一密钥和递增的 `versionCode` 即可覆盖升级。测试 App 与正式版并行安装，数据各自保存。

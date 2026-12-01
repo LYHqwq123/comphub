@@ -25,12 +25,6 @@
 
         </activity>
 
-        <activity
-            android:name=".ProvincialLoginActivity"
-            android:exported="false"
-            android:theme="@style/AppTheme.NoActionBar"
-            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode" />
-
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

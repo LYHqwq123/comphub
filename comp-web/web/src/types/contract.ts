@@ -268,10 +268,11 @@ export interface ProvincialAwardStore {
   records: ProvincialAwardRecord[];
 }
 
-export type ManualAwardScope = 'national' | 'school';
+export type ManualAwardScope = 'national' | 'provincial' | 'school';
 
 export interface ManualAwardEntry {
   id: string;
+  legacyProvincialRecordId?: string;
   scope: ManualAwardScope;
   competitionTitle: string;
   projectName: string;

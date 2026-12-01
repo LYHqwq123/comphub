@@ -7,8 +7,8 @@ android {
         applicationId "cn.liaodongu.comphub"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 6
-        versionName "1.2.2"
+        versionCode 7
+        versionName "1.2.3"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -28,10 +28,14 @@ android {
         }
     }
     buildTypes {
+        debug {
+            // Test installs have their own data and cannot replace the published app.
+            applicationIdSuffix ".debug"
+            versionNameSuffix "-debug"
+        }
         release {
-            if (System.getenv("ANDROID_KEYSTORE_PATH")) {
-                signingConfig signingConfigs.release
-            }
+            // A missing signing configuration must fail instead of producing an unsigned release.
+            signingConfig signingConfigs.release
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
@@ -57,6 +61,29 @@ dependencies {
 }
 
 apply from: 'capacitor.build.gradle'
+
+gradle.taskGraph.whenReady { graph ->
+    def releasePackagingTasks = [':app:assembleRelease', ':app:packageRelease', ':app:bundleRelease']
+    if (releasePackagingTasks.any { graph.hasTask(it) }) {
+        def requiredVars = [
+            'ANDROID_KEYSTORE_PATH',
+            'ANDROID_KEYSTORE_PASSWORD',
+            'ANDROID_KEY_ALIAS',
+            'ANDROID_KEY_PASSWORD',
+        ]
+        def missing = requiredVars.findAll { !System.getenv(it)?.trim() }
+        if (!missing.isEmpty()) {
+            throw new GradleException(
+                "Missing permanent release signing environment variables: ${missing.join(', ')}. " +
+                "Configure them before building a release APK, or run assembleDebug for a local test build."
+            )
+        }
+        def ksFile = file(System.getenv('ANDROID_KEYSTORE_PATH'))
+        if (!ksFile.isFile()) {
+            throw new GradleException("ANDROID_KEYSTORE_PATH does not point to an existing file: ${ksFile}")
+        }
+    }
+}
 
 try {
     def servicesJSON = file('google-services.json')

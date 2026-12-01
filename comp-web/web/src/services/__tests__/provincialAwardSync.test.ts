@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { ManualAwardEntry } from '../../types/contract';
 import {
+  convertLegacyProvincialAward,
   formatHonorsShareText,
+  getUnconvertedLegacyAwards,
   normalizeProvincialAwardLevel,
   parseProvincialSyncPayload,
   summarizeHonors,
@@ -143,5 +145,116 @@ describe('provincial award sync & 3-tier honors summary', () => {
     expect(shareAll).toContain('[省赛] 2026年辽宁省两岸新锐设计竞赛“华灿奖”');
     expect(shareAll).toContain('[校赛] 辽东学院数学建模校赛');
     expect(shareAll).toContain('用户自己上传');
+  });
+
+  it('includes manual provincial awards and prevents double-counting during legacy conversion', () => {
+    const rawPayload = JSON.stringify({
+      accountLabel: '李* (23****09)',
+      yearsScanned: [2026],
+      items: [
+        {
+          competitionId: 'c1',
+          itemId: 'i1',
+          year: 2026,
+          competitionName: '2026年辽宁省两岸新锐设计竞赛“华灿奖”',
+          projectName: '续物',
+          trackName: '创意赛道',
+          finishFlag: 1,
+          winStatus: 1,
+          sourceKind: 'match',
+        },
+      ],
+      myProjects: {
+        'c1:i1': {
+          competitionId: 'c1',
+          itemId: 'i1',
+          status: 'CERTIFICATE_PENDING',
+          awardLevelName: '三等奖',
+          awardDate: '2026-11-22',
+        },
+      },
+      certificates: [],
+    });
+
+    const store = parseProvincialSyncPayload(rawPayload);
+    const manualProv: ManualAwardEntry = {
+      id: 'm_prov',
+      scope: 'provincial',
+      competitionTitle: '辽宁省大学生数学建模竞赛',
+      projectName: '校园储能调度',
+      awardLevel: 'provincial_1',
+      awardLevelText: '',
+      awardDate: '2026-10-15',
+      year: 2026,
+      teamRole: '队长',
+      advisorMasked: '王*',
+      note: '',
+      linkedCompetitionId: 'provincial:100',
+      userUploaded: true,
+      createdAt: '2026-12-01T10:00:00+08:00',
+      updatedAt: '2026-12-01T10:00:00+08:00',
+    };
+
+    const beforeSummary = summarizeHonors(store.records, [manualProv]);
+    expect(beforeSummary).toMatchObject({
+      totalAwards: 2,
+      provincialCount: 2,
+      provincial_1: 1,
+      provincial_3: 1,
+    });
+
+    const beforeText = formatHonorsShareText({
+      scope: 'provincial',
+      provincialRecords: store.records,
+      manualAwards: [manualProv],
+      todayIso: '2026-12-01',
+    });
+    expect(beforeText).toContain('[省赛] 辽宁省大学生数学建模竞赛 — 省级一等奖（2026-10-15） [用户自己上传]');
+    expect(beforeText).toContain('[省赛] 2026年辽宁省两岸新锐设计竞赛“华灿奖”（续物）— 三等奖（2026-11-22） [历史导入]');
+
+    // Simulate failed legacy cleanup after saving the manual replacement ('cleanup_pending')
+    const savedManualList: ManualAwardEntry[] = [manualProv];
+    const pendingRes = convertLegacyProvincialAward({
+      record: store.records[0],
+      store,
+      manualAwards: savedManualList,
+      saveManual: (draft) => {
+        savedManualList.push({
+          ...draft,
+          id: 'm_converted',
+          userUploaded: true,
+          createdAt: '2026-12-01T10:01:00+08:00',
+          updatedAt: '2026-12-01T10:01:00+08:00',
+        });
+        return true;
+      },
+      saveLegacy: () => false,
+    });
+    expect(pendingRes).toBe('cleanup_pending');
+    expect(getUnconvertedLegacyAwards(store.records, savedManualList)).toHaveLength(0);
+
+    // Must not double-count even while legacy record still exists in store
+    const pendingSummary = summarizeHonors(store.records, savedManualList);
+    expect(pendingSummary).toMatchObject({
+      totalAwards: 2,
+      provincialCount: 2,
+      provincial_1: 1,
+      provincial_3: 1,
+    });
+
+    // Successful cleanup removes record from legacy store and returns 'converted'
+    let updatedStore = store;
+    const convertedRes = convertLegacyProvincialAward({
+      record: store.records[0],
+      store,
+      manualAwards: savedManualList,
+      saveManual: () => true,
+      saveLegacy: (next) => {
+        updatedStore = next;
+        return true;
+      },
+    });
+    expect(convertedRes).toBe('converted');
+    expect(updatedStore.records).toHaveLength(0);
   });
 });

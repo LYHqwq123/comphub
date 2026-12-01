@@ -60,6 +60,7 @@ import {
 import { AI_PRESETS, testAiConnection } from '../services/aiSummarizer';
 import { exportTextFile, isNativeApp, openExternalUrl } from '../services/nativeBridge';
 import { ensureNotificationPermission, sendTestNotification } from '../services/notificationService';
+import { summarizeHonors } from '../services/provincialAwardSync';
 import { checkAppUpdate, getAppVersion } from '../services/updateChecker';
 import { formatAwardsResumeMarkdown, summarizeAwardCounts } from '../utils/awards';
 import { sanitizeHttpUrl } from '../utils/filters';
@@ -100,16 +101,16 @@ interface MyHubViewProps {
     id: string,
     patch: Partial<Omit<ParticipationRecord, 'updatedAt'>>,
   ) => void;
-  onSaveProvincialStore: (next: ProvincialAwardStore) => void;
-  onClearProvincialStore: () => void;
+  onSaveProvincialStore: (next: ProvincialAwardStore) => boolean;
+  onClearProvincialStore: () => boolean;
   onAddManualAward: (
     entry: Omit<ManualAwardEntry, 'id' | 'userUploaded' | 'createdAt' | 'updatedAt'>,
-  ) => void;
+  ) => boolean;
   onUpdateManualAward: (
     id: string,
     patch: Omit<ManualAwardEntry, 'id' | 'userUploaded' | 'createdAt' | 'updatedAt'>,
-  ) => void;
-  onRemoveManualAward: (id: string) => void;
+  ) => boolean;
+  onRemoveManualAward: (id: string) => boolean;
   onUnlockDev: () => void;
   onLockDev: () => void;
   onChangeAdminSyncConfig: (next: AdminSyncConfig) => void;
@@ -368,7 +369,15 @@ export function MyHubView({
       const text = await file.text();
       const parsed = parseUserBackupPayload(text);
       onRestoreBackup(parsed);
-      onNotifyToast(`已恢复 ${parsed.favoriteIds.length} 项收藏与 ${parsed.bookmarks.length} 条自建日程`);
+      const restoredHonors = summarizeHonors(
+        parsed.provincialAwardStore?.records ?? [],
+        parsed.manualAwards ?? [],
+      ).totalAwards;
+      const honorsSuffix =
+        parsed.manualAwards || parsed.provincialAwardStore ? `、${restoredHonors} 项获奖记录` : '';
+      onNotifyToast(
+        `已恢复 ${parsed.favoriteIds.length} 项收藏、${parsed.bookmarks.length} 条自建日程${honorsSuffix}`,
+      );
     } catch (err) {
       onNotifyToast(err instanceof Error ? err.message : '备份恢复失败');
     }
@@ -387,8 +396,10 @@ export function MyHubView({
     }
   };
 
-  const totalAwardsCount =
-    provincialAwardStore.records.filter((r) => r.isAwarded).length + manualAwards.length;
+  const totalAwardsCount = summarizeHonors(
+    provincialAwardStore.records,
+    manualAwards,
+  ).totalAwards;
   const provSourceMeta = sources.find((s) => s.id === 'liaoning_provincial');
 
   return (
@@ -432,7 +443,7 @@ export function MyHubView({
         )}
       </div>
 
-      {/* Section 0: Honors Wall (Provincial Sync + National/School User-Uploaded) */}
+      {/* Section 0: Honors Wall (manual awards with legacy provincial records) */}
       {section === 'awards' && (
         <HonorsWallSection
           allCompetitions={allCompetitions}
@@ -1227,7 +1238,7 @@ export function MyHubView({
                   个人数据备份与恢复
                 </h2>
                 <p className="text-xs text-stone-500 dark:text-stone-400">
-                  换手机或重装 APK 前，可一键导出收藏、参赛进度、备忘与自建日程（JSON）
+                  换手机或重装新签名 APK 前，可一键导出获奖战绩、收藏、参赛进度与自建日程（JSON）
                 </p>
               </div>
             </div>

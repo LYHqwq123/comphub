@@ -2,6 +2,7 @@ import { AWARD_LEVEL_OPTIONS } from '../constants/taxonomy';
 import type {
   AwardLevel,
   ManualAwardEntry,
+  ManualAwardScope,
   ProvincialAwardRecord,
   ProvincialAwardStatusCode,
   ProvincialAwardStore,
@@ -12,7 +13,6 @@ import {
   sanitizeDesensitizedText,
 } from '../utils/privacy';
 import { shanghaiNowIso } from './dateParser';
-import { openProvincialLoginAndSync } from './nativeBridge';
 
 interface RawSyncItem {
   competitionId?: unknown;
@@ -280,17 +280,59 @@ export function parseProvincialSyncPayload(rawJson: string): ProvincialAwardStor
   };
 }
 
-export async function syncProvincialAwardsViaApp(options?: {
-  clearSession?: boolean;
-}): Promise<{ cancelled: true } | { cancelled: false; store: ProvincialAwardStore }> {
-  const res = await openProvincialLoginAndSync(options);
-  if (res.cancelled || !res.payloadJson) {
-    return { cancelled: true };
-  }
+export const MANUAL_AWARD_SCOPE_LABELS: Record<ManualAwardScope, string> = {
+  national: '国赛',
+  provincial: '省赛',
+  school: '校赛',
+};
+
+/** Keep old awards editable without requiring the discontinued login integration. */
+export function legacyProvincialAwardToManualDraft(
+  record: ProvincialAwardRecord,
+): Omit<ManualAwardEntry, 'id' | 'userUploaded' | 'createdAt' | 'updatedAt'> {
+  if (!record.isAwarded) throw new Error('仅获奖记录可转为手动记录');
   return {
-    cancelled: false,
-    store: parseProvincialSyncPayload(res.payloadJson),
+    legacyProvincialRecordId: record.id,
+    scope: record.awardLevel.startsWith('national_') ? 'national' : 'provincial',
+    competitionTitle: record.competitionName,
+    projectName: record.projectName,
+    awardLevel: record.awardLevel || 'other',
+    awardLevelText: record.awardLevelName || '已获奖',
+    awardDate: record.awardDate || '',
+    year: record.year,
+    teamRole: '',
+    advisorMasked: '',
+    note: [
+      '由历史省赛记录转入',
+      record.trackName,
+      record.certificateNoMasked ? `证书（脱敏）：${record.certificateNoMasked}` : null,
+    ].filter(Boolean).join(' · '),
+    linkedCompetitionId: record.competitionId ? `provincial:${record.competitionId}` : null,
   };
+}
+
+export function getUnconvertedLegacyAwards(
+  records: ProvincialAwardRecord[],
+  manualAwards: ManualAwardEntry[],
+): ProvincialAwardRecord[] {
+  const convertedIds = new Set(manualAwards.map((m) => m.legacyProvincialRecordId).filter(Boolean));
+  return records.filter((record) => !convertedIds.has(record.id));
+}
+
+/** Persist the replacement first; a failed cleanup must neither lose nor duplicate an award. */
+export function convertLegacyProvincialAward(options: {
+  record: ProvincialAwardRecord;
+  store: ProvincialAwardStore;
+  manualAwards: ManualAwardEntry[];
+  saveManual: (draft: ReturnType<typeof legacyProvincialAwardToManualDraft>) => boolean;
+  saveLegacy: (store: ProvincialAwardStore) => boolean;
+}): 'converted' | 'cleanup_pending' | 'failed' {
+  const { record, store, manualAwards, saveManual, saveLegacy } = options;
+  const existing = manualAwards.some((m) => m.legacyProvincialRecordId === record.id);
+  if (!existing && !saveManual(legacyProvincialAwardToManualDraft(record))) return 'failed';
+  return saveLegacy({ ...store, records: store.records.filter((r) => r.id !== record.id) })
+    ? 'converted'
+    : 'cleanup_pending';
 }
 
 export interface HonorsSummary {
@@ -321,16 +363,18 @@ export function summarizeHonors(
   provincialRecords: ProvincialAwardRecord[],
   manualAwards: ManualAwardEntry[],
 ): HonorsSummary {
-  const provAwarded = provincialRecords.filter((r) => r.isAwarded);
+  const legacyRecords = getUnconvertedLegacyAwards(provincialRecords, manualAwards);
+  const provAwarded = legacyRecords.filter((r) => r.isAwarded);
   const natManual = manualAwards.filter((m) => m.scope === 'national');
+  const provManual = manualAwards.filter((m) => m.scope === 'provincial');
   const schManual = manualAwards.filter((m) => m.scope === 'school');
 
   const summary: HonorsSummary = {
-    totalAwards: provAwarded.length + natManual.length + schManual.length,
+    totalAwards: provAwarded.length + manualAwards.length,
     nationalCount: natManual.length,
-    provincialCount: provAwarded.length,
+    provincialCount: provAwarded.length + provManual.length,
     schoolCount: schManual.length,
-    provincialTotalEntries: provincialRecords.length,
+    provincialTotalEntries: legacyRecords.length + provManual.length,
     firstPrizeCount: 0,
     secondPrizeCount: 0,
     thirdPrizeCount: 0,
@@ -374,6 +418,7 @@ export function summarizeHonors(
     else if (m.awardLevel === 'school_3') summary.school_3++;
     else {
       if (m.scope === 'national') summary.nationalOther++;
+      else if (m.scope === 'provincial') summary.provincialOther++;
       else summary.schoolOther++;
       summary.other++;
     }
@@ -417,14 +462,14 @@ export function formatHonorsShareText(options: {
       `项目：${singleProvincial.projectName}`,
       `奖项：${level}${singleProvincial.awardDate ? `（${singleProvincial.awardDate}）` : ''}`,
       singleProvincial.certificateNoMasked ? `证书号：${singleProvincial.certificateNoMasked}` : null,
-      `数据来源：辽宁省大创竞赛平台官方同步（已脱敏）`,
+      `数据来源：历史省赛导入记录（已脱敏）`,
     ]
       .filter(Boolean)
       .join('\n');
   }
 
   if (scope === 'single' && singleManual) {
-    const kindLabel = singleManual.scope === 'national' ? '国赛' : '校赛';
+    const kindLabel = MANUAL_AWARD_SCOPE_LABELS[singleManual.scope];
     const level = getManualAwardDisplayLabel(singleManual);
     return [
       `【CompHub ${kindLabel}获奖战绩】`,
@@ -444,7 +489,8 @@ export function formatHonorsShareText(options: {
   const includeSch = scope === 'all' || scope === 'school';
 
   const natList = includeNat ? manualAwards.filter((m) => m.scope === 'national') : [];
-  const provList = includeProv ? provincialRecords.filter((r) => r.isAwarded) : [];
+  const provList = includeProv ? getUnconvertedLegacyAwards(provincialRecords, manualAwards).filter((r) => r.isAwarded) : [];
+  const provManualList = includeProv ? manualAwards.filter((m) => m.scope === 'provincial') : [];
   const schList = includeSch ? manualAwards.filter((m) => m.scope === 'school') : [];
 
   const titleMap: Record<HonorShareScope, string> = {
@@ -455,7 +501,7 @@ export function formatHonorsShareText(options: {
     single: '个人竞赛获奖战绩',
   };
 
-  const summary = summarizeHonors(provList, [...natList, ...schList]);
+  const summary = summarizeHonors(provList, [...natList, ...provManualList, ...schList]);
   const tierParts = [
     `一等奖 ${summary.firstPrizeCount}`,
     `二等奖 ${summary.secondPrizeCount}`,
@@ -466,7 +512,7 @@ export function formatHonorsShareText(options: {
   const lines: string[] = [
     `【${titleMap[scope]}】`,
     `参赛人：${owner} · 统计日期：${todayIso}`,
-    `共 ${natList.length + provList.length + schList.length} 项获奖（国赛 ${natList.length} · 省赛 ${provList.length} · 校赛 ${schList.length}）`,
+    `共 ${summary.totalAwards} 项获奖（国赛 ${natList.length} · 省赛 ${provList.length + provManualList.length} · 校赛 ${schList.length}）`,
     `奖项分布：${tierParts.join(' · ')}`,
     '',
   ];
@@ -479,7 +525,12 @@ export function formatHonorsShareText(options: {
   }
   for (const p of provList) {
     lines.push(
-      `${idx++}. [省赛] ${p.competitionName}（${p.projectName}）— ${p.awardLevelName || '已获奖'}${p.awardDate ? `（${p.awardDate}）` : ''}`,
+      `${idx++}. [省赛] ${p.competitionName}（${p.projectName}）— ${p.awardLevelName || '已获奖'}${p.awardDate ? `（${p.awardDate}）` : ''} [历史导入]`,
+    );
+  }
+  for (const m of provManualList) {
+    lines.push(
+      `${idx++}. [省赛] ${m.competitionTitle} — ${getManualAwardDisplayLabel(m)}${m.awardDate ? `（${m.awardDate}）` : ''} [用户自己上传]`,
     );
   }
   for (const m of schList) {
@@ -488,8 +539,8 @@ export function formatHonorsShareText(options: {
     );
   }
 
-  if (natList.length > 0 || schList.length > 0) {
-    lines.push('', '注：国赛与校赛部分为「用户自己上传」，省赛部分来自官方平台脱敏同步。');
+  if (natList.length > 0 || provManualList.length > 0 || schList.length > 0) {
+    lines.push('', '注：手动录入的国赛、省赛与校赛均标注「用户自己上传」；旧省赛记录标注「历史导入」。');
   }
 
   return lines.join('\n');

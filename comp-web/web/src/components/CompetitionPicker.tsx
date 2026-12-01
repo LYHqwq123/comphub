@@ -15,6 +15,12 @@ interface CompetitionPickerProps {
   onChange: (title: string, matchedId: string | null) => void;
 }
 
+const SCOPE_PICKER_LABEL: Record<ManualAwardScope, { linked: string; noun: string }> = {
+  national: { linked: '已选中白名单国赛', noun: '白名单国赛' },
+  provincial: { linked: '已关联省赛', noun: '省赛' },
+  school: { linked: '已关联校赛', noun: '校赛' },
+};
+
 const BADGE_STYLE: Record<NonNullable<PickerOption['badgeTone']>, string> = {
   gold: 'bg-amber-500/20 text-amber-800 border-amber-400/40 dark:text-amber-200',
   indigo: 'bg-indigo-500/15 text-indigo-800 border-indigo-400/35 dark:text-indigo-200',
@@ -70,7 +76,7 @@ export function CompetitionPicker({
         {exactMatch ? (
           <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/40 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-200">
             <Check className="h-3 w-3" />
-            <span>{scope === 'national' ? '已选中白名单国赛' : '已关联校赛'}</span>
+            <span>{SCOPE_PICKER_LABEL[scope].linked}</span>
           </span>
         ) : (
           <span className="text-[10px] text-slate-500 dark:text-slate-400">
@@ -146,8 +152,8 @@ export function CompetitionPicker({
           <div className="flex items-center justify-between border-b border-white/40 bg-white/40 px-3 py-1.5 text-[11px] text-slate-600 dark:border-white/10 dark:bg-white/5 dark:text-slate-300">
             <span>
               {value.trim()
-                ? `找到 ${filtered.length} 项匹配${scope === 'national' ? '白名单国赛' : '校赛'}`
-                : `可选 ${options.length} 项${scope === 'national' ? '白名单国赛' : '校赛'}，点击直接填入`}
+                ? `找到 ${filtered.length} 项匹配${SCOPE_PICKER_LABEL[scope].noun}`
+                : `可选 ${options.length} 项${SCOPE_PICKER_LABEL[scope].noun}，点击直接填入`}
             </span>
             <button
               type="button"

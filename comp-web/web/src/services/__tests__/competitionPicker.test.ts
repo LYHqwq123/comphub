@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { MOCK_CATALOG, MOCK_COMPETITIONS } from '../../mock/sampleData';
 import {
   buildNationalPickerOptions,
+  buildProvincialPickerOptions,
   buildSchoolPickerOptions,
   filterPickerOptions,
 } from '../../utils/competitionPicker';
@@ -58,5 +59,30 @@ describe('competitionPicker options and search matching', () => {
     expect(dupCount).toBe(1);
     expect(schoolOpts.every((o) => o.id.startsWith('school:'))).toBe(true);
     expect(schoolOpts[0].title).toBe('2027年辽东学院校内选拔赛');
+  });
+
+  it('filters provincial competitions to liaoning_provincial, deduplicates titles, and sorts newest first', () => {
+    const provSample = MOCK_COMPETITIONS.competitions.find((c) => c.sourceId === 'liaoning_provincial')!;
+    const sample = [
+      ...MOCK_COMPETITIONS.competitions,
+      {
+        ...provSample,
+        id: 'provincial:old-duplicate',
+        title: provSample.title,
+        year: 2024,
+      },
+      {
+        ...provSample,
+        id: 'provincial:newer-contest',
+        title: '2027年辽宁省大学生计算机设计竞赛',
+        year: 2027,
+      },
+    ];
+
+    const provOpts = buildProvincialPickerOptions(sample);
+    const dupCount = provOpts.filter((o) => o.title === provSample.title).length;
+    expect(dupCount).toBe(1);
+    expect(provOpts.every((o) => o.id.startsWith('provincial:'))).toBe(true);
+    expect(provOpts[0].title).toBe('2027年辽宁省大学生计算机设计竞赛');
   });
 });

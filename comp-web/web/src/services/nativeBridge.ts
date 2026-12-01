@@ -1,19 +1,9 @@
-import { Capacitor, CapacitorHttp, SystemBars, SystemBarsStyle, registerPlugin } from '@capacitor/core';
+import { Capacitor, CapacitorHttp, SystemBars, SystemBarsStyle } from '@capacitor/core';
 import { App as CapApp } from '@capacitor/app';
 import { Browser } from '@capacitor/browser';
 import { Directory, Encoding, Filesystem } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
 import { sanitizeHttpUrl } from '../utils/filters';
-
-interface ProvincialSyncPluginInterface {
-  openLoginAndSync(options?: { clearSession?: boolean }): Promise<{
-    cancelled: boolean;
-    payloadJson?: string;
-  }>;
-  clearProvincialSession(): Promise<void>;
-}
-
-const ProvincialSyncPlugin = registerPlugin<ProvincialSyncPluginInterface>('ProvincialSync');
 
 export function isNativeApp(): boolean {
   try {
@@ -173,22 +163,6 @@ export function base64ToUtf8(base64: string): string {
     bytes[i] = binary.charCodeAt(i);
   }
   return new TextDecoder().decode(bytes);
-}
-
-export async function openProvincialLoginAndSync(options?: {
-  clearSession?: boolean;
-}): Promise<{ cancelled: boolean; payloadJson?: string }> {
-  if (!isNativeApp()) {
-    throw new Error('省赛内嵌登录同步仅支持在 Android 手机端使用');
-  }
-  return ProvincialSyncPlugin.openLoginAndSync({
-    clearSession: Boolean(options?.clearSession),
-  });
-}
-
-export async function clearProvincialLoginSession(): Promise<void> {
-  if (!isNativeApp()) return;
-  await ProvincialSyncPlugin.clearProvincialSession();
 }
 
 export async function openExternalUrl(rawUrl: string): Promise<void> {

@@ -1,6 +1,8 @@
-import type { ManualAwardEntry, ProvincialAwardRecord } from '../types/contract';
+import type { ManualAwardEntry, ManualAwardScope, ProvincialAwardRecord } from '../types/contract';
 import {
   getManualAwardDisplayLabel,
+  getUnconvertedLegacyAwards,
+  MANUAL_AWARD_SCOPE_LABELS,
   summarizeHonors,
   type HonorShareScope,
 } from '../services/provincialAwardSync';
@@ -232,11 +234,11 @@ function buildPosterRows(
   if (scope === 'single' && singleProvincial) {
     return {
       heading: '省赛获奖战绩卡',
-      subtitle: '辽宁省大学生创新创业管理共享平台 · 已脱敏',
+      subtitle: '省级竞赛历史导入记录 · 已脱敏',
       hasUserUploaded: false,
       rows: [
         {
-          badge: '省赛官方同步',
+          badge: '省赛历史导入',
           badgeColor: provColor,
           title: singleProvincial.competitionName,
           sub: [singleProvincial.projectName, singleProvincial.trackName].filter(Boolean).join(' · '),
@@ -254,19 +256,28 @@ function buildPosterRows(
   }
 
   if (scope === 'single' && singleManual) {
-    const isNat = singleManual.scope === 'national';
+    const scopeMeta: Record<
+      ManualAwardScope,
+      { subtitle: string; badgeColor: string; fallbackSub: string }
+    > = {
+      national: { subtitle: '国家级竞赛个人荣誉记录', badgeColor: natColor, fallbackSub: '个人参赛记录' },
+      provincial: { subtitle: '省级竞赛个人荣誉记录', badgeColor: provColor, fallbackSub: '个人参赛记录' },
+      school: { subtitle: '校级竞赛个人荣誉记录', badgeColor: schColor, fallbackSub: '个人参赛记录' },
+    };
+    const meta = scopeMeta[singleManual.scope];
+    const scopeLabel = MANUAL_AWARD_SCOPE_LABELS[singleManual.scope];
     return {
-      heading: isNat ? '国赛获奖战绩卡' : '校赛获奖战绩卡',
-      subtitle: isNat ? '国家级竞赛个人荣誉记录' : '校级竞赛个人荣誉记录',
+      heading: `${scopeLabel}获奖战绩卡`,
+      subtitle: meta.subtitle,
       hasUserUploaded: true,
       rows: [
         {
-          badge: isNat ? '国赛 · 用户自己上传' : '校赛 · 用户自己上传',
-          badgeColor: isNat ? natColor : schColor,
+          badge: `${scopeLabel} · 用户自己上传`,
+          badgeColor: meta.badgeColor,
           title: singleManual.competitionTitle,
           sub:
             [singleManual.projectName, singleManual.teamRole].filter(Boolean).join(' · ') ||
-            '个人参赛记录',
+            meta.fallbackSub,
           awardText: getManualAwardDisplayLabel(singleManual),
           dateText: [
             singleManual.awardDate || (singleManual.year ? `${singleManual.year}年` : ''),
@@ -295,9 +306,12 @@ function buildPosterRows(
     }
   }
   if (scope === 'all' || scope === 'provincial') {
-    for (const p of provincialRecords.filter((x) => x.isAwarded)) {
+    const legacyAwarded = getUnconvertedLegacyAwards(provincialRecords, manualAwards).filter(
+      (x) => x.isAwarded,
+    );
+    for (const p of legacyAwarded) {
       rows.push({
-        badge: '省赛官方同步',
+        badge: '省赛历史导入',
         badgeColor: provColor,
         title: p.competitionName,
         sub: [p.projectName, p.trackName].filter(Boolean).join(' · '),
@@ -309,6 +323,17 @@ function buildPosterRows(
           .filter(Boolean)
           .join(' · '),
         userUploaded: false,
+      });
+    }
+    for (const m of manualAwards.filter((x) => x.scope === 'provincial')) {
+      rows.push({
+        badge: '省赛 · 用户自己上传',
+        badgeColor: provColor,
+        title: m.competitionTitle,
+        sub: [m.projectName, m.teamRole].filter(Boolean).join(' · ') || '省级竞赛记录',
+        awardText: getManualAwardDisplayLabel(m),
+        dateText: m.awardDate || (m.year ? `${m.year}年` : ''),
+        userUploaded: true,
       });
     }
   }
@@ -329,7 +354,7 @@ function buildPosterRows(
   const titleMap: Record<HonorShareScope, string> = {
     all: '学科竞赛全维度荣誉档案',
     national: '国赛认证战绩卡',
-    provincial: '省赛官方战绩卡',
+    provincial: '省赛荣誉战绩卡',
     school: '校赛认证战绩卡',
     single: '竞赛获奖战绩卡',
   };
@@ -654,7 +679,7 @@ export function renderHonorPosterDataUrl(options: HonorPosterOptions): string {
     ctx.fillStyle = palette.mutedText;
     ctx.font = `500 15px ${fontSans}`;
     ctx.textAlign = 'right';
-    ctx.fillText('辽宁省大创平台官方同步 · 隐私已脱敏', width - 48, footerY + 14);
+    ctx.fillText('历史省赛导入记录 · 隐私已脱敏', width - 48, footerY + 14);
     ctx.textAlign = 'left';
   }
 

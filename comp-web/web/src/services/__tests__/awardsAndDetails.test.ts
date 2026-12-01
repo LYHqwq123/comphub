@@ -91,6 +91,7 @@ describe('awards resume, detail extractor, and major presets', () => {
       makeItem('school:1', '第十七届蓝桥杯软件赛', true),
       makeItem('school:2', '校内程序设计竞赛', false),
       makeItem('school:3', '未获奖竞赛', false),
+      makeItem('school:4', '全国大学生数学建模竞赛', true),
     ];
     const participation: Record<string, ParticipationRecord> = {
       'school:1': {
@@ -121,6 +122,16 @@ describe('awards resume, detail extractor, and major presets', () => {
         note: '',
         updatedAt: '2026-11-30T10:00:00+08:00',
       },
+      'school:4': {
+        stage: 'awarded',
+        schoolRegistered: true,
+        provincialRegistered: false,
+        note: '',
+        awardLevel: 'national_2',
+        awardDate: '2026-11-01',
+        teamRole: '队员',
+        updatedAt: '2026-11-30T10:00:00+08:00',
+      },
     };
     const existing: ManualAwardEntry[] = [
       {
@@ -143,15 +154,24 @@ describe('awards resume, detail extractor, and major presets', () => {
     ];
 
     const drafts = buildImportableTrackingAwards(items, participation, existing);
-    expect(drafts).toHaveLength(1);
+    expect(drafts).toHaveLength(2);
     expect(drafts[0]).toMatchObject({
-      scope: 'national',
+      scope: 'provincial',
       competitionTitle: '第十七届蓝桥杯软件赛',
-      awardLevel: 'national_1',
-      awardLevelText: '省级一等奖',
+      awardLevel: 'provincial_1',
+      awardLevelText: '',
       awardDate: '2026-05-20',
       year: 2026,
       linkedCompetitionId: 'school:1',
+    });
+    expect(drafts[1]).toMatchObject({
+      scope: 'national',
+      competitionTitle: '全国大学生数学建模竞赛',
+      awardLevel: 'national_2',
+      awardLevelText: '',
+      awardDate: '2026-11-01',
+      year: 2026,
+      linkedCompetitionId: 'school:4',
     });
   });
 });

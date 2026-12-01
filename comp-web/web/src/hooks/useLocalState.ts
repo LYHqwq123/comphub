@@ -1,10 +1,9 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type {
   AdminSyncConfig,
   AiConfig,
   AiSummaryEntry,
   AppearanceConfig,
-  AwardLevel,
   CategoryId,
   CompetitionItem,
   CustomBookmark,
@@ -25,6 +24,7 @@ import { inferStatus, shanghaiNowIso } from '../services/dateParser';
 import { DEFAULT_REMINDER_CONFIG } from '../services/notificationService';
 import { sanitizeHttpUrl } from '../utils/filters';
 import { maskPersonName, sanitizeDesensitizedText } from '../utils/privacy';
+import { recoverStoredUserState, validateUserBackup } from '../services/userStateValidation';
 
 const THEME_KEY = 'comphub:theme:v1';
 const FAVORITES_KEY = 'comphub:favorites:v1';
@@ -104,17 +104,18 @@ function readStorageJson<T>(key: string, fallback: T): T {
   try {
     const raw = window.localStorage.getItem(key);
     if (!raw) return fallback;
-    return JSON.parse(raw) as T;
+    return recoverStoredUserState(key, JSON.parse(raw), fallback);
   } catch {
     return fallback;
   }
 }
 
-function writeStorageJson(key: string, value: unknown): void {
+function writeStorageJson(key: string, value: unknown): boolean {
   try {
     window.localStorage.setItem(key, JSON.stringify(value));
+    return true;
   } catch {
-    // Ignore storage write errors.
+    return false;
   }
 }
 
@@ -321,10 +322,9 @@ export function useFocusCategories() {
 }
 
 export function useAiConfig() {
-  const [aiConfig, setAiConfigState] = useState<AiConfig>(() => ({
-    ...DEFAULT_AI_CONFIG,
-    ...readStorageJson<Partial<AiConfig>>(AI_CONFIG_KEY, {}),
-  }));
+  const [aiConfig, setAiConfigState] = useState<AiConfig>(() =>
+    readStorageJson(AI_CONFIG_KEY, DEFAULT_AI_CONFIG),
+  );
 
   const setAiConfig = useCallback((next: AiConfig) => {
     setAiConfigState(next);
@@ -360,10 +360,9 @@ export function useAiSummaryCache() {
 }
 
 export function useReminderConfig() {
-  const [reminderConfig, setReminderState] = useState<ReminderConfig>(() => ({
-    ...DEFAULT_REMINDER_CONFIG,
-    ...readStorageJson<Partial<ReminderConfig>>(REMINDER_KEY, {}),
-  }));
+  const [reminderConfig, setReminderState] = useState<ReminderConfig>(() =>
+    readStorageJson(REMINDER_KEY, DEFAULT_REMINDER_CONFIG),
+  );
 
   const setReminderConfig = useCallback((next: ReminderConfig) => {
     setReminderState(next);
@@ -374,10 +373,9 @@ export function useReminderConfig() {
 }
 
 export function useRemoteSourceConfig() {
-  const [remoteConfig, setRemoteState] = useState<RemoteSourceConfig>(() => ({
-    ...DEFAULT_REMOTE_SOURCE_CONFIG,
-    ...readStorageJson<Partial<RemoteSourceConfig>>(REMOTE_SOURCE_KEY, {}),
-  }));
+  const [remoteConfig, setRemoteState] = useState<RemoteSourceConfig>(() =>
+    readStorageJson(REMOTE_SOURCE_KEY, DEFAULT_REMOTE_SOURCE_CONFIG),
+  );
 
   const setRemoteConfig = useCallback((next: RemoteSourceConfig) => {
     setRemoteState(next);
@@ -407,29 +405,20 @@ export function useReadAnnouncements() {
 }
 
 export function useProvincialAwardStore() {
-  const [store, setStoreState] = useState<ProvincialAwardStore>(() => {
-    const raw = readStorageJson<Partial<ProvincialAwardStore>>(
-      PROVINCIAL_AWARDS_KEY,
-      EMPTY_PROVINCIAL_AWARD_STORE,
-    );
-    return {
-      syncedAt: typeof raw.syncedAt === 'string' ? raw.syncedAt : null,
-      accountLabel: typeof raw.accountLabel === 'string' ? raw.accountLabel : '',
-      yearsScanned: Array.isArray(raw.yearsScanned)
-        ? raw.yearsScanned.filter((y): y is number => typeof y === 'number')
-        : [],
-      records: Array.isArray(raw.records) ? raw.records : [],
-    };
-  });
+  const [store, setStoreState] = useState<ProvincialAwardStore>(() =>
+    readStorageJson(PROVINCIAL_AWARDS_KEY, EMPTY_PROVINCIAL_AWARD_STORE),
+  );
 
-  const setProvincialStore = useCallback((next: ProvincialAwardStore) => {
+  const setProvincialStore = useCallback((next: ProvincialAwardStore): boolean => {
+    if (!writeStorageJson(PROVINCIAL_AWARDS_KEY, next)) return false;
     setStoreState(next);
-    writeStorageJson(PROVINCIAL_AWARDS_KEY, next);
+    return true;
   }, []);
 
-  const clearProvincialStore = useCallback(() => {
+  const clearProvincialStore = useCallback((): boolean => {
+    if (!writeStorageJson(PROVINCIAL_AWARDS_KEY, EMPTY_PROVINCIAL_AWARD_STORE)) return false;
     setStoreState(EMPTY_PROVINCIAL_AWARD_STORE);
-    writeStorageJson(PROVINCIAL_AWARDS_KEY, EMPTY_PROVINCIAL_AWARD_STORE);
+    return true;
   }, []);
 
   return { provincialAwardStore: store, setProvincialStore, clearProvincialStore };
@@ -438,7 +427,9 @@ export function useProvincialAwardStore() {
 function normalizeManualAwardInput(
   entry: Omit<ManualAwardEntry, 'id' | 'userUploaded' | 'createdAt' | 'updatedAt'>,
 ): Omit<ManualAwardEntry, 'id' | 'userUploaded' | 'createdAt' | 'updatedAt'> {
-  const scope: ManualAwardScope = entry.scope === 'national' ? 'national' : 'school';
+  const scope: ManualAwardScope = ['national', 'provincial', 'school'].includes(entry.scope)
+    ? entry.scope
+    : 'school';
   const awardDate = entry.awardDate.trim();
   const parsedYear = /^\d{4}/.test(awardDate) ? Number(awardDate.slice(0, 4)) : entry.year;
   return {
@@ -453,33 +444,27 @@ function normalizeManualAwardInput(
     advisorMasked: maskPersonName(entry.advisorMasked),
     note: sanitizeDesensitizedText(entry.note),
     linkedCompetitionId: entry.linkedCompetitionId || null,
+    legacyProvincialRecordId: entry.legacyProvincialRecordId,
   };
 }
 
 export function useManualAwards() {
-  const [awards, setAwards] = useState<ManualAwardEntry[]>(() => {
-    const raw = readStorageJson<unknown[]>(MANUAL_AWARDS_KEY, []);
-    if (!Array.isArray(raw)) return [];
-    return raw
-      .filter((item): item is ManualAwardEntry =>
-        Boolean(item && typeof item === 'object' && typeof (item as ManualAwardEntry).competitionTitle === 'string'),
-      )
-      .map((item) => ({
-        ...item,
-        scope: (item.scope === 'national' ? 'national' : 'school') as ManualAwardScope,
-        advisorMasked: maskPersonName(item.advisorMasked),
-        note: sanitizeDesensitizedText(item.note),
-        userUploaded: true as const,
-      }));
-  });
+  const [awards, setAwards] = useState<ManualAwardEntry[]>(() =>
+    readStorageJson(MANUAL_AWARDS_KEY, []),
+  );
+  // Several tracking awards can be imported in one event before React renders.
+  const awardsRef = useRef(awards);
+  awardsRef.current = awards;
 
-  const persist = useCallback((next: ManualAwardEntry[]) => {
+  const persist = useCallback((next: ManualAwardEntry[]): boolean => {
+    if (!writeStorageJson(MANUAL_AWARDS_KEY, next)) return false;
+    awardsRef.current = next;
     setAwards(next);
-    writeStorageJson(MANUAL_AWARDS_KEY, next);
+    return true;
   }, []);
 
   const addManualAward = useCallback(
-    (entry: Omit<ManualAwardEntry, 'id' | 'userUploaded' | 'createdAt' | 'updatedAt'>) => {
+    (entry: Omit<ManualAwardEntry, 'id' | 'userUploaded' | 'createdAt' | 'updatedAt'>): boolean => {
       const now = shanghaiNowIso();
       const normalized = normalizeManualAwardInput(entry);
       const created: ManualAwardEntry = {
@@ -489,48 +474,30 @@ export function useManualAwards() {
         createdAt: now,
         updatedAt: now,
       };
-      setAwards((prev) => {
-        const next = [created, ...prev];
-        writeStorageJson(MANUAL_AWARDS_KEY, next);
-        return next;
-      });
-      return created;
+      return persist([created, ...awardsRef.current]);
     },
-    [],
+    [persist],
   );
 
   const updateManualAward = useCallback(
-    (
-      id: string,
-      patch: Omit<ManualAwardEntry, 'id' | 'userUploaded' | 'createdAt' | 'updatedAt'>,
-    ) => {
-      const now = shanghaiNowIso();
+    (id: string, patch: Omit<ManualAwardEntry, 'id' | 'userUploaded' | 'createdAt' | 'updatedAt'>): boolean => {
       const normalized = normalizeManualAwardInput(patch);
-      setAwards((prev) => {
-        const next = prev.map((item) =>
-          item.id === id
-            ? {
-                ...item,
-                ...normalized,
-                userUploaded: true as const,
-                updatedAt: now,
-              }
-            : item,
-        );
-        writeStorageJson(MANUAL_AWARDS_KEY, next);
-        return next;
-      });
+      return persist(awardsRef.current.map((item) => item.id === id
+        ? {
+            ...item,
+            ...normalized,
+            legacyProvincialRecordId: normalized.legacyProvincialRecordId ?? item.legacyProvincialRecordId,
+            userUploaded: true as const,
+            updatedAt: shanghaiNowIso(),
+          }
+        : item));
     },
-    [],
+    [persist],
   );
 
-  const removeManualAward = useCallback((id: string) => {
-    setAwards((prev) => {
-      const next = prev.filter((item) => item.id !== id);
-      writeStorageJson(MANUAL_AWARDS_KEY, next);
-      return next;
-    });
-  }, []);
+  const removeManualAward = useCallback((id: string): boolean =>
+    persist(awardsRef.current.filter((item) => item.id !== id)),
+  [persist]);
 
   return {
     manualAwards: awards,
@@ -555,10 +522,9 @@ export function useDeveloperMode() {
 }
 
 export function useAdminSyncConfig() {
-  const [adminSyncConfig, setAdminSyncState] = useState<AdminSyncConfig>(() => ({
-    ...DEFAULT_ADMIN_SYNC_CONFIG,
-    ...readStorageJson<Partial<AdminSyncConfig>>(ADMIN_SYNC_KEY, {}),
-  }));
+  const [adminSyncConfig, setAdminSyncState] = useState<AdminSyncConfig>(() =>
+    readStorageJson(ADMIN_SYNC_KEY, DEFAULT_ADMIN_SYNC_CONFIG),
+  );
 
   const setAdminSyncConfig = useCallback((next: AdminSyncConfig) => {
     setAdminSyncState(next);
@@ -608,78 +574,12 @@ export function buildUserBackupPayload(input: {
 }
 
 export function parseUserBackupPayload(rawText: string): UserBackupPayload {
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(rawText);
-  } catch {
-    throw new Error('备份文件不是有效的 JSON 格式');
-  }
-  if (!parsed || typeof parsed !== 'object') {
-    throw new Error('备份文件结构无效');
-  }
-  const obj = parsed as Partial<UserBackupPayload>;
-  if (!Array.isArray(obj.favoriteIds) || !Array.isArray(obj.bookmarks)) {
-    throw new Error('备份文件缺少收藏或书签字段');
-  }
-  const parsedManualAwards: ManualAwardEntry[] | undefined = Array.isArray(obj.manualAwards)
-    ? obj.manualAwards
-        .filter((a): a is ManualAwardEntry =>
-          Boolean(a && typeof a === 'object' && typeof a.competitionTitle === 'string'),
-        )
-        .map((a) => ({
-          ...a,
-          scope: (a.scope === 'national' ? 'national' : 'school') as ManualAwardScope,
-          awardLevel: (a.awardLevel || 'school_1') as AwardLevel,
-          advisorMasked: maskPersonName(a.advisorMasked),
-          note: sanitizeDesensitizedText(a.note),
-          userUploaded: true as const,
-        }))
-    : undefined;
-  const parsedProvincialStore: ProvincialAwardStore | undefined =
-    obj.provincialAwardStore &&
-    typeof obj.provincialAwardStore === 'object' &&
-    Array.isArray(obj.provincialAwardStore.records)
-      ? {
-          syncedAt:
-            typeof obj.provincialAwardStore.syncedAt === 'string'
-              ? obj.provincialAwardStore.syncedAt
-              : null,
-          accountLabel:
-            typeof obj.provincialAwardStore.accountLabel === 'string'
-              ? obj.provincialAwardStore.accountLabel
-              : '',
-          yearsScanned: Array.isArray(obj.provincialAwardStore.yearsScanned)
-            ? obj.provincialAwardStore.yearsScanned.filter(
-                (y): y is number => typeof y === 'number',
-              )
-            : [],
-          records: obj.provincialAwardStore.records,
-        }
-      : undefined;
-
-  return {
-    schemaVersion: typeof obj.schemaVersion === 'string' ? obj.schemaVersion : '1.0',
-    exportedAt: typeof obj.exportedAt === 'string' ? obj.exportedAt : shanghaiNowIso(),
-    favoriteIds: obj.favoriteIds.filter((x): x is string => typeof x === 'string'),
-    participation:
-      obj.participation && typeof obj.participation === 'object' ? obj.participation : {},
-    bookmarks: obj.bookmarks.filter(
-      (b): b is CustomBookmark => Boolean(b && typeof b === 'object' && typeof b.name === 'string'),
-    ),
-    focusCategories: Array.isArray(obj.focusCategories) ? obj.focusCategories : [],
-    applyFocusOnStart: Boolean(obj.applyFocusOnStart),
-    reminderConfig: {
-      ...DEFAULT_REMINDER_CONFIG,
-      ...(obj.reminderConfig ?? {}),
-    },
-    remoteSourceConfig: {
-      ...DEFAULT_REMOTE_SOURCE_CONFIG,
-      ...(obj.remoteSourceConfig ?? {}),
-    },
-    aiConfig: obj.aiConfig ? { ...DEFAULT_AI_CONFIG, ...obj.aiConfig } : undefined,
-    manualAwards: parsedManualAwards,
-    provincialAwardStore: parsedProvincialStore,
-  };
+  return validateUserBackup(rawText, {
+    aiConfig: DEFAULT_AI_CONFIG,
+    reminderConfig: DEFAULT_REMINDER_CONFIG,
+    remoteSourceConfig: DEFAULT_REMOTE_SOURCE_CONFIG,
+    exportedAt: shanghaiNowIso(),
+  });
 }
 
 interface SeenRecord {
@@ -744,7 +644,7 @@ const VALID_GLASS_INTENSITY: GlassIntensity[] = ['clear', 'frosted', 'solid'];
 
 export function useAppearanceConfig() {
   const [appearance, setAppearanceState] = useState<AppearanceConfig>(() => {
-    const raw = readStorageJson<Partial<AppearanceConfig>>(APPEARANCE_KEY, {});
+    const raw = readStorageJson<AppearanceConfig>(APPEARANCE_KEY, DEFAULT_APPEARANCE_CONFIG);
     const preset = VALID_THEME_PRESETS.includes(raw.preset as UiThemePreset)
       ? (raw.preset as UiThemePreset)
       : DEFAULT_APPEARANCE_CONFIG.preset;

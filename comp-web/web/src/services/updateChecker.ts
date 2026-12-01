@@ -28,6 +28,19 @@ export function compareSemver(a: string, b: string): number {
   return 0;
 }
 
+export function selectReleaseApkAsset<T extends { name?: string; browser_download_url?: string }>(
+  assets: T[] | undefined,
+): T | undefined {
+  const candidates = (assets ?? []).filter((asset) => {
+    const lower = (asset.name ?? '').trim().toLowerCase();
+    return lower.endsWith('.apk') && !lower.endsWith('-debug.apk') && lower !== 'app-debug.apk';
+  });
+  return (
+    candidates.find((asset) => (asset.name ?? '').trim().toLowerCase().endsWith('-release.apk')) ??
+    candidates[0]
+  );
+}
+
 export async function checkAppUpdate(): Promise<UpdateCheckResult> {
   const currentVersion = getAppVersion();
   const res = await nativeGetText(RELEASES_API, {
@@ -62,9 +75,7 @@ export async function checkAppUpdate(): Promise<UpdateCheckResult> {
   };
 
   const latestVersion = (data.tag_name || currentVersion).replace(/^v/i, '');
-  const apkAsset = (data.assets ?? []).find((a) =>
-    (a.name ?? '').toLowerCase().endsWith('.apk'),
-  );
+  const apkAsset = selectReleaseApkAsset(data.assets);
   const apkDownloadUrl = sanitizeHttpUrl(apkAsset?.browser_download_url);
   const releasePageUrl = sanitizeHttpUrl(data.html_url) ?? RELEASES_PAGE;
 

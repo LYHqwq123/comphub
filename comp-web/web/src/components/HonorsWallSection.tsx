@@ -9,10 +9,8 @@ import {
   Edit3,
   GraduationCap,
   Image as ImageIcon,
-  LogIn,
   Medal,
   Plus,
-  RefreshCw,
   Share2,
   Shield,
   ShieldCheck,
@@ -33,12 +31,14 @@ import type {
   ProvincialAwardRecord,
   ProvincialAwardStore,
 } from '../types/contract';
-import { exportPngDataUrl, isNativeApp, shareContent } from '../services/nativeBridge';
+import { exportPngDataUrl, shareContent } from '../services/nativeBridge';
 import {
+  convertLegacyProvincialAward,
   formatHonorsShareText,
   getManualAwardDisplayLabel,
+  getUnconvertedLegacyAwards,
+  MANUAL_AWARD_SCOPE_LABELS,
   summarizeHonors,
-  syncProvincialAwardsViaApp,
   type HonorShareScope,
 } from '../services/provincialAwardSync';
 import {
@@ -49,6 +49,7 @@ import {
 import { buildImportableTrackingAwards } from '../utils/awards';
 import {
   buildNationalPickerOptions,
+  buildProvincialPickerOptions,
   buildSchoolPickerOptions,
 } from '../utils/competitionPicker';
 import { formatTimestamp } from '../utils/dates';
@@ -62,16 +63,16 @@ interface HonorsWallSectionProps {
   provincialAwardStore: ProvincialAwardStore;
   manualAwards: ManualAwardEntry[];
   todayIso: string;
-  onSaveProvincialStore: (next: ProvincialAwardStore) => void;
-  onClearProvincialStore: () => void;
+  onSaveProvincialStore: (next: ProvincialAwardStore) => boolean;
+  onClearProvincialStore: () => boolean;
   onAddManualAward: (
     entry: Omit<ManualAwardEntry, 'id' | 'userUploaded' | 'createdAt' | 'updatedAt'>,
-  ) => void;
+  ) => boolean;
   onUpdateManualAward: (
     id: string,
     patch: Omit<ManualAwardEntry, 'id' | 'userUploaded' | 'createdAt' | 'updatedAt'>,
-  ) => void;
-  onRemoveManualAward: (id: string) => void;
+  ) => boolean;
+  onRemoveManualAward: (id: string) => boolean;
   onNotifyToast: (msg: string) => void;
 }
 
@@ -79,6 +80,7 @@ type HonorScopeTab = 'all' | 'national' | 'provincial' | 'school';
 
 interface EditorFormState {
   editingId: string | null;
+  legacyProvincialRecordId?: string;
   scope: ManualAwardScope;
   competitionTitle: string;
   projectName: string;
@@ -94,10 +96,11 @@ interface EditorFormState {
 function defaultFormForScope(scope: ManualAwardScope, todayIso: string): EditorFormState {
   return {
     editingId: null,
+    legacyProvincialRecordId: undefined,
     scope,
     competitionTitle: '',
     projectName: '',
-    awardLevel: scope === 'national' ? 'national_1' : 'school_1',
+    awardLevel: `${scope}_1` as AwardLevel,
     awardLevelText: '',
     awardDate: todayIso,
     teamRole: '',
@@ -126,7 +129,7 @@ const SCOPE_TABS: {
     glowLeft: 'bg-pink-400/20',
     glowRight: 'bg-teal-400/20',
     accentText: 'text-teal-200',
-    subtitle: '国赛 · 省赛 · 校赛全维度认证档案',
+    subtitle: '国赛 · 省赛 · 校赛个人获奖档案',
   },
   {
     id: 'national',
@@ -148,7 +151,7 @@ const SCOPE_TABS: {
     glowLeft: 'bg-emerald-400/25',
     glowRight: 'bg-teal-400/20',
     accentText: 'text-emerald-200',
-    subtitle: '辽宁省大创竞赛平台官方同步 · 隐私已脱敏',
+    subtitle: '省级竞赛手动录入 · 隐私已脱敏',
   },
   {
     id: 'school',
@@ -179,9 +182,8 @@ export function HonorsWallSection({
 }: HonorsWallSectionProps) {
   const [activeScope, setActiveScope] = useState<HonorScopeTab>('all');
   const [showAllProvincialEntries, setShowAllProvincialEntries] = useState(false);
-  const [syncingProv, setSyncingProv] = useState(false);
 
-  // Add/Edit Manual Award Modal (supports both 国赛 & 校赛)
+  // Shared editor for national, provincial and school honors.
   const [editorOpen, setEditorOpen] = useState(false);
   const [form, setForm] = useState<EditorFormState>(() => defaultFormForScope('national', todayIso));
   const [formError, setFormError] = useState<string | null>(null);
@@ -201,12 +203,20 @@ export function HonorsWallSection({
     [manualAwards, provincialAwardStore.records],
   );
 
+  const legacyProvincialRecords = useMemo(
+    () => getUnconvertedLegacyAwards(provincialAwardStore.records, manualAwards),
+    [manualAwards, provincialAwardStore.records],
+  );
   const provincialAwarded = useMemo(
-    () => provincialAwardStore.records.filter((r) => r.isAwarded),
-    [provincialAwardStore.records],
+    () => legacyProvincialRecords.filter((r) => r.isAwarded),
+    [legacyProvincialRecords],
   );
   const nationalManualAwards = useMemo(
     () => manualAwards.filter((m) => m.scope === 'national'),
+    [manualAwards],
+  );
+  const provincialManualAwards = useMemo(
+    () => manualAwards.filter((m) => m.scope === 'provincial'),
     [manualAwards],
   );
   const schoolManualAwards = useMemo(
@@ -217,6 +227,10 @@ export function HonorsWallSection({
   const nationalPickerOptions = useMemo(
     () => buildNationalPickerOptions(catalogItems),
     [catalogItems],
+  );
+  const provincialPickerOptions = useMemo(
+    () => buildProvincialPickerOptions(allCompetitions),
+    [allCompetitions],
   );
   const schoolPickerOptions = useMemo(
     () => buildSchoolPickerOptions(allCompetitions),
@@ -229,18 +243,43 @@ export function HonorsWallSection({
 
   const handleImportFromTracking = () => {
     if (importableAwards.length === 0) return;
+    let imported = 0;
     for (const draft of importableAwards) {
-      onAddManualAward(draft);
+      if (onAddManualAward(draft)) {
+        imported++;
+      }
     }
-    onNotifyToast(`已从「参赛跟进」导入 ${importableAwards.length} 项获奖记录（已自动脱敏）`);
+    if (imported > 0) {
+      onNotifyToast(`已从「参赛跟进」导入 ${imported} 项获奖记录（已自动脱敏）`);
+    } else {
+      onNotifyToast('导入失败，请检查本地存储空间');
+    }
   };
 
-  const filteredAwardOptions = useMemo(() => {
-    if (form.scope === 'national') {
-      return AWARD_LEVEL_OPTIONS.filter((o) => o.group === 'national' || o.group === 'other');
+  const handleConvertLegacyAward = (record: ProvincialAwardRecord) => {
+    const res = convertLegacyProvincialAward({
+      record,
+      store: provincialAwardStore,
+      manualAwards,
+      saveManual: onAddManualAward,
+      saveLegacy: onSaveProvincialStore,
+    });
+    if (res === 'failed') {
+      onNotifyToast('转换保存失败，请检查本地存储空间');
+      return;
     }
-    return AWARD_LEVEL_OPTIONS.filter((o) => o.group === 'school' || o.group === 'other');
-  }, [form.scope]);
+    onNotifyToast('已转为手动获奖记录，可自由编辑或补充信息');
+  };
+
+  const pickerOptionsByScope = {
+    national: nationalPickerOptions,
+    provincial: provincialPickerOptions,
+    school: schoolPickerOptions,
+  };
+  const filteredAwardOptions = useMemo(
+    () => AWARD_LEVEL_OPTIONS.filter((o) => o.group === form.scope || o.group === 'other'),
+    [form.scope],
+  );
 
   // Regenerate poster whenever modal state changes
   useEffect(() => {
@@ -274,30 +313,6 @@ export function HonorsWallSection({
     todayIso,
   ]);
 
-  const handleProvincialSync = async (clearSession = false) => {
-    if (!isNativeApp()) {
-      onNotifyToast('请安装 Android 手机端后点击「登录省赛同步」抓取个人获奖');
-      return;
-    }
-    setSyncingProv(true);
-    try {
-      const res = await syncProvincialAwardsViaApp({ clearSession });
-      if (res.cancelled) {
-        onNotifyToast('已取消省赛同步');
-        return;
-      }
-      onSaveProvincialStore(res.store);
-      const wonCount = res.store.records.filter((r) => r.isAwarded).length;
-      onNotifyToast(
-        `同步成功：共 ${res.store.records.length} 项参赛，其中 ${wonCount} 项获奖（已脱敏）`,
-      );
-    } catch (err) {
-      onNotifyToast(err instanceof Error ? err.message : '省赛个人获奖同步失败');
-    } finally {
-      setSyncingProv(false);
-    }
-  };
-
   const openNewEditor = (scope: ManualAwardScope) => {
     setForm(defaultFormForScope(scope, todayIso));
     setFormError(null);
@@ -307,6 +322,7 @@ export function HonorsWallSection({
   const openEditManual = (entry: ManualAwardEntry) => {
     setForm({
       editingId: entry.id,
+      legacyProvincialRecordId: entry.legacyProvincialRecordId,
       scope: entry.scope,
       competitionTitle: entry.competitionTitle,
       projectName: entry.projectName,
@@ -330,11 +346,12 @@ export function HonorsWallSection({
       return;
     }
 
-    const activeOptions = form.scope === 'national' ? nationalPickerOptions : schoolPickerOptions;
+    const activeOptions = pickerOptionsByScope[form.scope];
     const matchedOpt = activeOptions.find((opt) => opt.title === title);
 
     const payload: Omit<ManualAwardEntry, 'id' | 'userUploaded' | 'createdAt' | 'updatedAt'> = {
       scope: form.scope,
+      legacyProvincialRecordId: form.legacyProvincialRecordId,
       competitionTitle: title,
       projectName: form.projectName.trim(),
       awardLevel: form.awardLevel,
@@ -347,13 +364,18 @@ export function HonorsWallSection({
       linkedCompetitionId: matchedOpt?.id ?? form.linkedCompetitionId,
     };
 
-    if (form.editingId) {
-      onUpdateManualAward(form.editingId, payload);
-      onNotifyToast(`已更新${form.scope === 'national' ? '国赛' : '校赛'}认证记录`);
-    } else {
-      onAddManualAward(payload);
-      onNotifyToast(`已添加${form.scope === 'national' ? '国赛' : '校赛'}认证记录`);
+    const saved = form.editingId
+      ? onUpdateManualAward(form.editingId, payload)
+      : onAddManualAward(payload);
+    if (!saved) {
+      setFormError('保存失败，请检查浏览器本地存储空间');
+      return;
     }
+    onNotifyToast(
+      form.editingId
+        ? `已更新${MANUAL_AWARD_SCOPE_LABELS[form.scope]}认证记录`
+        : `已添加${MANUAL_AWARD_SCOPE_LABELS[form.scope]}认证记录`,
+    );
     setEditorOpen(false);
   };
 
@@ -472,21 +494,22 @@ export function HonorsWallSection({
 
   const provincialDisplayedRecords =
     activeScope === 'provincial' && showAllProvincialEntries
-      ? provincialAwardStore.records
+      ? legacyProvincialRecords
       : provincialAwarded;
 
   const isCurrentScopeEmpty =
     (activeScope === 'all' && summary.totalAwards === 0) ||
     (activeScope === 'national' && nationalManualAwards.length === 0) ||
-    (activeScope === 'provincial' && provincialDisplayedRecords.length === 0) ||
+    (activeScope === 'provincial' && provincialDisplayedRecords.length === 0 && provincialManualAwards.length === 0) ||
     (activeScope === 'school' && schoolManualAwards.length === 0);
 
   const posterHasUserUploaded = useMemo(() => {
     if (shareScope === 'national' || shareScope === 'school') return true;
+    if (shareScope === 'provincial') return provincialManualAwards.length > 0;
     if (shareScope === 'single') return Boolean(singleManual);
     if (shareScope === 'all') return manualAwards.length > 0;
     return false;
-  }, [manualAwards.length, shareScope, singleManual]);
+  }, [manualAwards.length, provincialManualAwards.length, shareScope, singleManual]);
 
   const proportionTotal = summary.nationalCount + summary.provincialCount + summary.schoolCount;
   const proportionSegments = [
@@ -583,46 +606,21 @@ export function HonorsWallSection({
               <p className={`mt-0.5 text-xs ${currentTabMeta.accentText}`}>
                 {currentTabMeta.subtitle}
                 {provincialAwardStore.syncedAt
-                  ? ` · 省赛同步于 ${formatTimestamp(provincialAwardStore.syncedAt).slice(5)}`
+                  ? ` · 历史导入于 ${formatTimestamp(provincialAwardStore.syncedAt).slice(5)}`
                   : ''}
               </p>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5">
-            {activeScope === 'national' ? (
-              <button
-                type="button"
-                onClick={() => openNewEditor('national')}
-                className="inline-flex items-center gap-1 rounded-xl bg-amber-400 px-3 py-1.5 text-xs font-bold text-slate-950 shadow-sm hover:bg-amber-300"
-              >
-                <Plus className="h-3.5 w-3.5" />
-                <span>认证国赛获奖</span>
-              </button>
-            ) : activeScope === 'school' ? (
-              <button
-                type="button"
-                onClick={() => openNewEditor('school')}
-                className="inline-flex items-center gap-1 rounded-xl bg-sky-400 px-3 py-1.5 text-xs font-bold text-slate-950 shadow-sm hover:bg-sky-300"
-              >
-                <Plus className="h-3.5 w-3.5" />
-                <span>认证校赛获奖</span>
-              </button>
-            ) : (
-              <button
-                type="button"
-                disabled={syncingProv}
-                onClick={() => void handleProvincialSync(false)}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-400 px-3 py-1.5 text-xs font-bold text-slate-950 shadow-sm transition-colors hover:bg-emerald-300 disabled:opacity-60"
-              >
-                {syncingProv ? (
-                  <RefreshCw className="h-3.5 w-3.5 animate-spin" />
-                ) : (
-                  <LogIn className="h-3.5 w-3.5" />
-                )}
-                <span>{provincialAwardStore.syncedAt ? '更新省赛获奖' : '登录省赛同步'}</span>
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={() => openNewEditor(activeScope === 'all' ? 'provincial' : activeScope)}
+              className="inline-flex items-center gap-1 rounded-xl bg-emerald-400 px-3 py-1.5 text-xs font-bold text-slate-950 shadow-sm hover:bg-emerald-300"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              <span>添加{MANUAL_AWARD_SCOPE_LABELS[activeScope === 'all' ? 'provincial' : activeScope]}获奖</span>
+            </button>
           </div>
         </div>
 
@@ -649,7 +647,7 @@ export function HonorsWallSection({
           {activeScope === 'all' ? (
             proportionTotal === 0 ? (
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-white/80">
-                <span>暂无已认证的获奖记录，点击下方按钮即可认证国赛/校赛或登录同步省赛</span>
+                <span>暂无获奖记录，点击下方按钮手动添加国赛、省赛或校赛获奖</span>
               </div>
             ) : (
               <div className="space-y-1.5">
@@ -677,7 +675,7 @@ export function HonorsWallSection({
           ) : activeScope === 'provincial' ? (
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
               <div className="flex flex-wrap items-center gap-1.5">
-                {provincialAwardStore.records.length > 0 && (
+                {legacyProvincialRecords.length > 0 ? (
                   <button
                     type="button"
                     onClick={() => setShowAllProvincialEntries((v) => !v)}
@@ -685,33 +683,34 @@ export function HonorsWallSection({
                   >
                     {showAllProvincialEntries
                       ? `仅看已获奖 (${provincialAwarded.length})`
-                      : `查看全部参赛记录 (${provincialAwardStore.records.length})`}
+                      : `查看全部参赛记录 (${legacyProvincialRecords.length})`}
                   </button>
+                ) : (
+                  !provincialAwardStore.syncedAt && (
+                    <span className="text-white/80">
+                      支持从已同步省赛列表中直接点选关联，也可手动输入省级赛事名称
+                    </span>
+                  )
                 )}
                 {provincialAwardStore.syncedAt && (
                   <>
                     <button
                       type="button"
-                      disabled={syncingProv}
-                      onClick={() => void handleProvincialSync(true)}
-                      className="rounded-xl border border-white/20 bg-white/10 px-2.5 py-1 text-[11px] font-medium text-white/90 hover:bg-white/20"
-                    >
-                      切号重登
-                    </button>
-                    <button
-                      type="button"
                       onClick={() => {
-                        onClearProvincialStore();
-                        onNotifyToast('已清除本地省赛同步记录');
+                        if (!onClearProvincialStore()) {
+                          onNotifyToast('清除失败，请检查本地存储空间');
+                          return;
+                        }
+                        onNotifyToast('已清除省赛历史导入记录');
                       }}
                       className="rounded-xl border border-white/15 px-2.5 py-1 text-[11px] text-white/70 hover:bg-white/10"
                     >
-                      清空省赛
+                      清空历史导入
                     </button>
                   </>
                 )}
               </div>
-              {provincialAwarded.length > 0 && (
+              {summary.provincialCount > 0 && (
                 <button
                   type="button"
                   onClick={() => openSummaryShare('provincial')}
@@ -758,6 +757,14 @@ export function HonorsWallSection({
           </button>
           <button
             type="button"
+            onClick={() => openNewEditor('provincial')}
+            className="inline-flex items-center gap-1 rounded-xl border border-emerald-400/45 bg-emerald-500/15 px-3 py-1.5 text-xs font-semibold text-emerald-900 transition-colors hover:bg-emerald-500/25 dark:text-emerald-200"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            <span>省赛获奖</span>
+          </button>
+          <button
+            type="button"
             onClick={() => openNewEditor('school')}
             className="inline-flex items-center gap-1 rounded-xl border border-sky-400/45 bg-sky-500/15 px-3 py-1.5 text-xs font-semibold text-sky-900 transition-colors hover:bg-sky-500/25 dark:text-sky-200"
           >
@@ -793,7 +800,7 @@ export function HonorsWallSection({
           <Award className="mx-auto h-9 w-9 text-amber-500/90" />
           <p className="mt-2.5 text-sm font-bold text-slate-900 dark:text-slate-50">
             {activeScope === 'provincial'
-              ? '暂未同步到省赛获奖记录'
+              ? '暂无省赛获奖记录'
               : activeScope === 'national'
                 ? '暂无国赛认证记录'
                 : activeScope === 'school'
@@ -802,8 +809,8 @@ export function HonorsWallSection({
           </p>
           <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
             {activeScope === 'provincial'
-              ? '点击上方「省赛同步」即可自动拉取历年省赛获奖并脱敏展示。'
-              : '支持直接从内置赛事目录搜索点选国赛/校赛奖项，并合并生成透明玻璃战绩海报一块分享。'}
+              ? '点击「添加省赛获奖」选择竞赛并填写奖项，与国赛、校赛使用相同录入方式。'
+              : '支持直接从内置赛事目录搜索点选国赛/省赛/校赛奖项，并合并生成透明玻璃战绩海报一块分享。'}
           </p>
           <div className="mt-4 flex flex-wrap justify-center gap-2">
             {(activeScope === 'all' || activeScope === 'national') && (
@@ -819,11 +826,11 @@ export function HonorsWallSection({
             {(activeScope === 'all' || activeScope === 'provincial') && (
               <button
                 type="button"
-                onClick={() => void handleProvincialSync(false)}
+                onClick={() => openNewEditor('provincial')}
                 className="glass-btn-primary inline-flex items-center gap-1 rounded-xl px-3.5 py-2 text-xs"
               >
-                <LogIn className="h-3.5 w-3.5" />
-                <span>登录省赛同步</span>
+                <Plus className="h-3.5 w-3.5" />
+                <span>添加省赛获奖</span>
               </button>
             )}
             {(activeScope === 'all' || activeScope === 'school') && (
@@ -873,8 +880,11 @@ export function HonorsWallSection({
                 entry={entry}
                 onEdit={() => openEditManual(entry)}
                 onDelete={() => {
-                  onRemoveManualAward(entry.id);
-                  onNotifyToast('已删除该国赛认证记录');
+                  onNotifyToast(
+                    onRemoveManualAward(entry.id)
+                      ? '已删除该国赛认证记录'
+                      : '删除失败，请检查本地存储空间',
+                  );
                 }}
                 onShare={() => openSingleManualShare(entry)}
               />
@@ -883,7 +893,38 @@ export function HonorsWallSection({
         </div>
       )}
 
-      {/* Provincial Official Synced Showcase Cards */}
+      {showProvincial && provincialManualAwards.length > 0 && (
+        <div className="space-y-2.5">
+          <div className="flex items-center justify-between px-1">
+            <h3 className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wider text-emerald-800 dark:text-emerald-300">
+              <Medal className="h-4 w-4" />
+              <span>省级竞赛获奖（{provincialManualAwards.length}）</span>
+            </h3>
+            <button type="button" onClick={() => openNewEditor('provincial')} className="text-xs font-semibold text-emerald-700 hover:underline dark:text-emerald-300">
+              + 新增省赛
+            </button>
+          </div>
+          <div className="grid gap-3 md:grid-cols-2">
+            {provincialManualAwards.map((entry) => (
+              <ManualShowcaseCard
+                key={entry.id}
+                entry={entry}
+                onEdit={() => openEditManual(entry)}
+                onDelete={() => {
+                  onNotifyToast(
+                    onRemoveManualAward(entry.id)
+                      ? '已删除该省赛获奖记录'
+                      : '删除失败，请检查本地存储空间',
+                  );
+                }}
+                onShare={() => openSingleManualShare(entry)}
+              />
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Compatibility view for awards saved by previous app versions. */}
       {showProvincial && provincialDisplayedRecords.length > 0 && (
         <div className="space-y-2.5">
           <div className="flex items-center justify-between px-1">
@@ -891,12 +932,12 @@ export function HonorsWallSection({
               <Sparkles className="h-4 w-4" />
               <span>
                 {activeScope === 'provincial' && showAllProvincialEntries
-                  ? `省赛全部参赛记录（${provincialDisplayedRecords.length}）`
-                  : `省赛官方认证获奖（${provincialDisplayedRecords.length}）`}
+                  ? `省赛历史参赛记录（${provincialDisplayedRecords.length}）`
+                  : `省赛历史获奖（${provincialDisplayedRecords.length}）`}
               </span>
             </h3>
             <span className="text-[11px] text-slate-500 dark:text-slate-400">
-              来自辽宁省大创平台 · 脱敏展示
+              历史导入 · 可转为手动记录
             </span>
           </div>
           <div className="grid gap-3 md:grid-cols-2">
@@ -904,6 +945,7 @@ export function HonorsWallSection({
               <ProvincialShowcaseCard
                 key={rec.id}
                 record={rec}
+                onConvertToManual={rec.isAwarded ? () => handleConvertLegacyAward(rec) : undefined}
                 onShare={rec.isAwarded ? () => openSingleProvincialShare(rec) : undefined}
               />
             ))}
@@ -934,8 +976,11 @@ export function HonorsWallSection({
                 entry={entry}
                 onEdit={() => openEditManual(entry)}
                 onDelete={() => {
-                  onRemoveManualAward(entry.id);
-                  onNotifyToast('已删除该校赛认证记录');
+                  onNotifyToast(
+                    onRemoveManualAward(entry.id)
+                      ? '已删除该校赛认证记录'
+                      : '删除失败，请检查本地存储空间',
+                  );
                 }}
                 onShare={() => openSingleManualShare(entry)}
               />
@@ -961,8 +1006,8 @@ export function HonorsWallSection({
               <div>
                 <h3 className="text-sm font-bold text-slate-900 dark:text-slate-50">
                   {form.editingId
-                    ? `编辑${form.scope === 'national' ? '国赛' : '校赛'}获奖认证`
-                    : `添加${form.scope === 'national' ? '国赛' : '校赛'}获奖认证`}
+                    ? `编辑${MANUAL_AWARD_SCOPE_LABELS[form.scope]}获奖认证`
+                    : `添加${MANUAL_AWARD_SCOPE_LABELS[form.scope]}获奖认证`}
                 </h3>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400">
                   卡片与分享海报右下角会自动标注「用户自己上传」，姓名会自动脱敏
@@ -1004,11 +1049,24 @@ export function HonorsWallSection({
                 <span className="mb-1 block font-semibold text-slate-800 dark:text-slate-100">
                   赛事级别归属
                 </span>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-3 gap-2">
                   {(
                     [
-                      { id: 'national', label: '国家级竞赛（国赛）' },
-                      { id: 'school', label: '校级竞赛（校赛）' },
+                      {
+                        id: 'national',
+                        label: '国家级（国赛）',
+                        activeClass: 'border-amber-400 bg-amber-500/20 text-amber-900 dark:text-amber-100',
+                      },
+                      {
+                        id: 'provincial',
+                        label: '省级（省赛）',
+                        activeClass: 'border-emerald-400 bg-emerald-500/20 text-emerald-900 dark:text-emerald-100',
+                      },
+                      {
+                        id: 'school',
+                        label: '校级（校赛）',
+                        activeClass: 'border-sky-400 bg-sky-500/20 text-sky-900 dark:text-sky-100',
+                      },
                     ] as const
                   ).map((opt) => (
                     <button
@@ -1019,14 +1077,12 @@ export function HonorsWallSection({
                           ...prev,
                           scope: opt.id,
                           linkedCompetitionId: null,
-                          awardLevel: opt.id === 'national' ? 'national_1' : 'school_1',
+                          awardLevel: `${opt.id}_1` as AwardLevel,
                         }))
                       }
-                      className={`rounded-xl border px-3 py-2 font-semibold transition-all ${
+                      className={`rounded-xl border px-2 py-2 text-[11px] font-semibold transition-all sm:px-3 sm:text-xs ${
                         form.scope === opt.id
-                          ? opt.id === 'national'
-                            ? 'border-amber-400 bg-amber-500/20 text-amber-900 dark:text-amber-100'
-                            : 'border-brand-400 bg-brand-500/20 text-brand-900 dark:text-brand-100'
+                          ? opt.activeClass
                           : 'border-white/65 bg-white/40 text-slate-600 dark:border-white/10 dark:bg-white/5 dark:text-slate-300'
                       }`}
                     >
@@ -1039,11 +1095,13 @@ export function HonorsWallSection({
               <CompetitionPicker
                 scope={form.scope}
                 value={form.competitionTitle}
-                options={form.scope === 'national' ? nationalPickerOptions : schoolPickerOptions}
+                options={pickerOptionsByScope[form.scope]}
                 placeholder={
                   form.scope === 'national'
                     ? '搜关键词或点右侧选白名单国赛（如：蓝桥杯）'
-                    : '搜关键词或点右侧选校赛（如：数学建模）'
+                    : form.scope === 'provincial'
+                      ? '搜关键词或点右侧选省赛（如：数学建模）'
+                      : '搜关键词或点右侧选校赛（如：数学建模）'
                 }
                 onChange={(title, matchedId) => {
                   setForm((prev) => ({
@@ -1195,7 +1253,7 @@ export function HonorsWallSection({
                 <p className="text-[11px] text-slate-500 dark:text-slate-400">
                   {posterHasUserUploaded
                     ? '将国赛、省赛、校赛获奖合并展示，右下角已自动加注「用户自己上传」'
-                    : '省赛官方同步战绩卡，个人标识已脱敏'}
+                    : '历史省赛战绩卡，个人标识已脱敏'}
                 </p>
               </div>
               <button
@@ -1214,7 +1272,7 @@ export function HonorsWallSection({
                     [
                       { id: 'all', label: '全部获奖一块分享' },
                       { id: 'national', label: '仅国赛经历' },
-                      { id: 'provincial', label: '仅省赛官方' },
+                      { id: 'provincial', label: '仅省赛经历' },
                       { id: 'school', label: '仅校赛经历' },
                     ] as const
                   ).map((opt) => (
@@ -1307,9 +1365,11 @@ export function HonorsWallSection({
 
 function ProvincialShowcaseCard({
   record,
+  onConvertToManual,
   onShare,
 }: {
   record: ProvincialAwardRecord;
+  onConvertToManual?: () => void;
   onShare?: () => void;
 }) {
   return (
@@ -1323,7 +1383,7 @@ function ProvincialShowcaseCard({
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="inline-flex items-center gap-1 rounded-lg border border-emerald-400/40 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-800 dark:text-emerald-200">
               <CheckCircle2 className="h-3 w-3" />
-              省赛官方认证
+              省赛历史导入
             </span>
             {record.year && (
               <span className="tabular-nums rounded-lg bg-white/60 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600 dark:bg-white/10 dark:text-slate-300">
@@ -1331,16 +1391,31 @@ function ProvincialShowcaseCard({
               </span>
             )}
           </div>
-          {onShare && (
-            <button
-              type="button"
-              onClick={onShare}
-              aria-label="单独分享该省赛记录"
-              className="glass-pill-btn inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-[10px] font-semibold"
-            >
-              <Share2 className="h-3 w-3" />
-              <span>分享</span>
-            </button>
+          {(onConvertToManual || onShare) && (
+            <div className="flex items-center gap-1.5">
+              {onConvertToManual && (
+                <button
+                  type="button"
+                  onClick={onConvertToManual}
+                  aria-label="转为手动记录"
+                  className="inline-flex items-center gap-1 rounded-lg border border-emerald-400/45 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-800 transition-colors hover:bg-emerald-500/25 dark:text-emerald-200"
+                >
+                  <Edit3 className="h-3 w-3" />
+                  <span>转为手动</span>
+                </button>
+              )}
+              {onShare && (
+                <button
+                  type="button"
+                  onClick={onShare}
+                  aria-label="单独分享该省赛记录"
+                  className="glass-pill-btn inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-[10px] font-semibold"
+                >
+                  <Share2 className="h-3 w-3" />
+                  <span>分享</span>
+                </button>
+              )}
+            </div>
           )}
         </div>
 
@@ -1379,12 +1454,45 @@ function ProvincialShowcaseCard({
           {record.certificateNoMasked ? `证书（脱敏）：${record.certificateNoMasked}` : record.statusText}
         </span>
         <span className="shrink-0 rounded-md border border-emerald-400/35 bg-emerald-500/10 px-1.5 py-0.5 font-semibold text-emerald-700 dark:text-emerald-200">
-          官方脱敏同步
+          历史导入（已脱敏）
         </span>
       </div>
     </article>
   );
 }
+
+const MANUAL_CARD_STYLES: Record<
+  ManualAwardScope,
+  {
+    cardBorder: string;
+    watermark: string;
+    scopeBadge: string;
+    awardPill: string;
+    awardText: string;
+  }
+> = {
+  national: {
+    cardBorder: 'border-amber-300/65 dark:border-amber-400/30',
+    watermark: 'text-amber-500/10',
+    scopeBadge: 'border-amber-400/45 bg-amber-500/15 text-amber-800 dark:text-amber-200',
+    awardPill: 'bg-gradient-to-r from-amber-500 to-orange-500',
+    awardText: 'text-amber-700 dark:text-amber-300',
+  },
+  provincial: {
+    cardBorder: 'border-emerald-300/65 dark:border-emerald-400/30',
+    watermark: 'text-emerald-500/10',
+    scopeBadge: 'border-emerald-400/45 bg-emerald-500/15 text-emerald-800 dark:text-emerald-200',
+    awardPill: 'bg-gradient-to-r from-emerald-500 to-teal-500',
+    awardText: 'text-emerald-700 dark:text-emerald-300',
+  },
+  school: {
+    cardBorder: 'border-sky-300/65 dark:border-sky-400/30',
+    watermark: 'text-sky-500/10',
+    scopeBadge: 'border-sky-400/45 bg-sky-500/15 text-sky-800 dark:text-sky-200',
+    awardPill: 'bg-gradient-to-r from-brand-500 to-sky-500',
+    awardText: 'text-sky-700 dark:text-sky-300',
+  },
+};
 
 function ManualShowcaseCard({
   entry,
@@ -1397,36 +1505,22 @@ function ManualShowcaseCard({
   onDelete: () => void;
   onShare: () => void;
 }) {
-  const isNational = entry.scope === 'national';
+  const tone = MANUAL_CARD_STYLES[entry.scope];
   const awardLabel = getManualAwardDisplayLabel(entry);
 
   return (
     <article
-      className={`glass-card glass-card-hover relative flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl p-4 ${
-        isNational
-          ? 'border-amber-300/65 dark:border-amber-400/30'
-          : 'border-sky-300/65 dark:border-sky-400/30'
-      }`}
+      className={`glass-card glass-card-hover relative flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl p-4 ${tone.cardBorder}`}
     >
-      <div
-        className={`pointer-events-none absolute -right-4 -top-4 ${
-          isNational ? 'text-amber-500/10' : 'text-sky-500/10'
-        }`}
-      >
+      <div className={`pointer-events-none absolute -right-4 -top-4 ${tone.watermark}`}>
         <Medal className="h-24 w-24" />
       </div>
 
       <div className="relative">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-1.5">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span
-              className={`rounded-lg border px-2 py-0.5 text-[10px] font-bold ${
-                isNational
-                  ? 'border-amber-400/45 bg-amber-500/15 text-amber-800 dark:text-amber-200'
-                  : 'border-sky-400/45 bg-sky-500/15 text-sky-800 dark:text-sky-200'
-              }`}
-            >
-              {isNational ? '国赛认证' : '校赛认证'}
+            <span className={`rounded-lg border px-2 py-0.5 text-[10px] font-bold ${tone.scopeBadge}`}>
+              {MANUAL_AWARD_SCOPE_LABELS[entry.scope]}获奖
             </span>
             {entry.year && (
               <span className="tabular-nums rounded-lg bg-white/60 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600 dark:bg-white/10 dark:text-slate-300">
@@ -1435,13 +1529,7 @@ function ManualShowcaseCard({
             )}
           </div>
 
-          <span
-            className={`rounded-lg px-2 py-0.5 text-[11px] font-bold text-white shadow-sm ${
-              isNational
-                ? 'bg-gradient-to-r from-amber-500 to-orange-500'
-                : 'bg-gradient-to-r from-brand-500 to-sky-500'
-            }`}
-          >
+          <span className={`rounded-lg px-2 py-0.5 text-[11px] font-bold text-white shadow-sm ${tone.awardPill}`}>
             {awardLabel}
           </span>
         </div>
@@ -1459,13 +1547,7 @@ function ManualShowcaseCard({
         <div className="glass-sub mt-3 grid grid-cols-3 gap-2 rounded-xl px-3 py-2">
           <div className="min-w-0">
             <p className="truncate text-[10px] text-slate-500 dark:text-slate-400">获奖等级</p>
-            <p
-              className={`truncate text-xs font-extrabold ${
-                isNational
-                  ? 'text-amber-700 dark:text-amber-300'
-                  : 'text-sky-700 dark:text-sky-300'
-              }`}
-            >
+            <p className={`truncate text-xs font-extrabold ${tone.awardText}`}>
               {awardLabel}
             </p>
           </div>
