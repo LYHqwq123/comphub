@@ -73,7 +73,7 @@ export function Header({
 
   return (
     <>
-      <header className="pt-safe sticky top-0 z-30 border-b border-stone-200/80 bg-canvas-light/85 backdrop-blur-md dark:border-stone-800/80 dark:bg-canvas-dark/85">
+      <header className="pt-safe glass-nav sticky top-0 z-30 border-b">
         <div className="mx-auto max-w-7xl px-3 sm:px-6">
           <div className="flex h-14 min-w-0 items-center justify-between gap-1.5 sm:gap-3 md:h-16">
             {/* Brand */}
@@ -82,26 +82,26 @@ export function Header({
               onClick={() => onChangeTab('overview')}
               className="flex min-w-0 shrink-0 items-center gap-2 text-left focus:outline-none sm:gap-2.5"
             >
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-white shadow-sm sm:h-9 sm:w-9">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 via-teal-400 to-pink-400 text-white shadow-[0_4px_14px_rgba(20,170,154,0.35)] sm:h-9 sm:w-9">
                 <CalendarDays className="h-4 w-4 sm:h-5 sm:w-5" />
               </span>
               <div className="min-w-0 leading-tight">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-sm font-bold tracking-tight text-stone-900 sm:text-base dark:text-stone-50">
+                  <span className="text-sm font-bold tracking-tight text-slate-900 sm:text-base dark:text-slate-50">
                     CompHub
                   </span>
-                  <span className="hidden rounded-md bg-brand-100 px-1.5 py-0.5 text-[10px] font-semibold tracking-wider text-brand-800 sm:inline-block dark:bg-brand-500/20 dark:text-brand-200">
+                  <span className="hidden rounded-md border border-brand-400/35 bg-brand-500/15 px-1.5 py-0.5 text-[10px] font-semibold tracking-wider text-brand-800 sm:inline-block dark:text-brand-200">
                     竞赛日历站
                   </span>
                 </div>
-                <p className="hidden text-[11px] text-stone-500 lg:block dark:text-stone-400">
+                <p className="hidden text-[11px] text-slate-500 lg:block dark:text-slate-400">
                   校省双报 · 白名单参考 · 学科防漏赛
                 </p>
               </div>
             </button>
 
             {/* Desktop Nav */}
-            <nav className="hidden items-center gap-1 rounded-xl bg-canvas-surface p-1 md:flex dark:bg-canvas-darkSurface">
+            <nav className="glass-sub hidden items-center gap-1 rounded-2xl p-1 md:flex">
               {NAV_ITEMS.map((item) => {
                 const Icon = item.icon;
                 const active = activeTab === item.id;
@@ -116,10 +116,10 @@ export function Header({
                     key={item.id}
                     type="button"
                     onClick={() => onChangeTab(item.id)}
-                    className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-sm font-medium transition-colors lg:px-3 ${
+                    className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 py-1.5 text-sm font-medium transition-all lg:px-3 ${
                       active
-                        ? 'bg-white text-brand-700 shadow-sm dark:bg-canvas-darkCard dark:text-brand-300'
-                        : 'text-stone-600 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100'
+                        ? 'bg-white/85 text-brand-700 shadow-sm dark:bg-white/15 dark:text-brand-200'
+                        : 'text-slate-600 hover:bg-white/40 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white'
                     }`}
                   >
                     <Icon className="h-4 w-4" />
@@ -128,8 +128,8 @@ export function Header({
                       <span
                         className={`tabular-nums rounded-full px-1.5 py-0.5 text-[10px] font-semibold leading-none ${
                           item.id === 'overview'
-                            ? 'bg-emerald-600 text-white'
-                            : 'bg-brand-100 text-brand-800 dark:bg-brand-500/25 dark:text-brand-200'
+                            ? 'bg-emerald-500 text-white'
+                            : 'bg-brand-500/20 text-brand-800 dark:text-brand-200'
                         }`}
                       >
                         {badge}
@@ -143,26 +143,26 @@ export function Header({
             {/* Right controls */}
             <div className="flex shrink-0 items-center gap-1 sm:gap-2">
               <div className="relative hidden w-48 lg:block xl:w-64">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                 <input
                   ref={inputRef}
                   type="search"
                   value={query}
                   onChange={(e) => onQueryChange(e.target.value)}
                   placeholder="搜数模、电赛、蓝桥杯…"
-                  className="w-full rounded-xl border border-stone-200 bg-white py-1.5 pl-9 pr-8 text-sm text-stone-800 placeholder:text-stone-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:border-stone-700 dark:bg-canvas-darkSurface dark:text-stone-100"
+                  className="glass-input w-full py-1.5 pl-9 pr-8 text-sm"
                 />
                 {query ? (
                   <button
                     type="button"
                     onClick={() => onQueryChange('')}
                     aria-label="清空搜索"
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 dark:hover:text-stone-200"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
                 ) : (
-                  <kbd className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 rounded border border-stone-200 px-1 text-[10px] text-stone-400 dark:border-stone-700">
+                  <kbd className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 rounded border border-slate-300/70 px-1 text-[10px] text-slate-400 dark:border-white/15">
                     ⌘K
                   </kbd>
                 )}
@@ -174,7 +174,7 @@ export function Header({
                 disabled={refreshing}
                 aria-label="刷新数据源"
                 title="立即同步校赛与省赛数据"
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-stone-200 bg-white text-stone-600 transition-colors hover:border-brand-400 hover:text-brand-700 disabled:opacity-50 dark:border-stone-700 dark:bg-canvas-darkSurface dark:text-stone-300 dark:hover:text-white"
+                className="glass-pill-btn flex h-8 w-8 shrink-0 items-center justify-center rounded-xl disabled:opacity-50"
               >
                 <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />
               </button>
@@ -183,7 +183,7 @@ export function Header({
                 type="button"
                 onClick={onOpenSources}
                 title="查看数据源同步状态"
-                className="flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-stone-200 bg-white px-2 text-xs font-medium text-stone-700 transition-colors hover:border-brand-400 hover:text-brand-700 sm:px-2.5 dark:border-stone-700 dark:bg-canvas-darkSurface dark:text-stone-200 dark:hover:border-brand-500"
+                className="glass-pill-btn flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-2 text-xs font-medium sm:px-2.5"
               >
                 <span
                   className={`h-2 w-2 rounded-full ${
@@ -199,7 +199,7 @@ export function Header({
               <button
                 type="button"
                 onClick={onOpenSubscribe}
-                className="flex h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-xl bg-brand-600 px-2.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-brand-700 sm:gap-1.5 sm:px-3"
+                className="glass-btn-primary flex h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-xl px-2.5 text-xs sm:gap-1.5 sm:px-3"
               >
                 <CalendarPlus className="h-3.5 w-3.5 shrink-0" />
                 <span className="sm:hidden">订阅</span>
@@ -210,31 +210,31 @@ export function Header({
                 type="button"
                 onClick={onToggleTheme}
                 aria-label={dark ? '切换到浅色模式' : '切换到深色模式'}
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-stone-200 bg-white text-stone-600 transition-colors hover:text-stone-900 dark:border-stone-700 dark:bg-canvas-darkSurface dark:text-stone-300 dark:hover:text-white"
+                className="glass-pill-btn flex h-8 w-8 shrink-0 items-center justify-center rounded-xl"
               >
                 {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
               </button>
             </div>
           </div>
 
-          {/* Mobile / Tablet compact search bar (shown on search-heavy tabs) */}
+          {/* Mobile / Tablet compact search bar */}
           {(activeTab === 'overview' || activeTab === 'catalog') && (
             <div className="pb-2.5 lg:hidden">
               <div className="relative">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                 <input
                   type="search"
                   value={query}
                   onChange={(e) => onQueryChange(e.target.value)}
                   placeholder="搜索赛事名称、主办方、简称（如数模、电赛、互联网+）…"
-                  className="w-full rounded-xl border border-stone-200 bg-white py-1.5 pl-9 pr-9 text-sm text-stone-800 placeholder:text-stone-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:border-stone-700 dark:bg-canvas-darkSurface dark:text-stone-100"
+                  className="glass-input w-full py-1.5 pl-9 pr-9 text-sm"
                 />
                 {query && (
                   <button
                     type="button"
                     onClick={() => onQueryChange('')}
                     aria-label="清空搜索"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
                   >
                     <X className="h-4 w-4" />
                   </button>
@@ -245,9 +245,9 @@ export function Header({
         </div>
       </header>
 
-      {/* Mobile Bottom Tab Navigation */}
-      <nav className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-stone-200/90 bg-white/95 backdrop-blur-md md:hidden dark:border-stone-800 dark:bg-canvas-darkSurface/95">
-        <div className="grid grid-cols-4 px-2 pt-1.5">
+      {/* Mobile Floating Frosted Bottom Dock */}
+      <nav className="pb-safe pointer-events-none fixed inset-x-0 bottom-0 z-30 px-3 md:hidden">
+        <div className="glass-nav pointer-events-auto mx-auto grid max-w-md grid-cols-4 rounded-2xl border p-1.5 shadow-glass">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.id;
@@ -262,16 +262,16 @@ export function Header({
                 key={item.id}
                 type="button"
                 onClick={() => onChangeTab(item.id)}
-                className={`relative flex flex-col items-center gap-0.5 rounded-lg py-1.5 text-[11px] font-medium transition-colors ${
+                className={`relative flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-[11px] font-semibold transition-all ${
                   active
-                    ? 'text-brand-700 dark:text-brand-300'
-                    : 'text-stone-500 dark:text-stone-400'
+                    ? 'bg-gradient-to-b from-brand-500/20 to-sky-500/15 text-brand-700 shadow-sm dark:from-brand-400/25 dark:to-sky-400/15 dark:text-brand-200'
+                    : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
                 }`}
               >
                 <span className="relative">
                   <Icon className="h-5 w-5" />
                   {badge > 0 && (
-                    <span className="tabular-nums absolute -right-2.5 -top-1 rounded-full bg-brand-600 px-1 text-[9px] font-bold leading-4 text-white">
+                    <span className="tabular-nums absolute -right-2.5 -top-1 rounded-full bg-brand-500 px-1 text-[9px] font-bold leading-4 text-white">
                       {badge > 99 ? '99+' : badge}
                     </span>
                   )}

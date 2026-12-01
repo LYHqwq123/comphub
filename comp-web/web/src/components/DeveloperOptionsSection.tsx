@@ -82,7 +82,7 @@ export function DeveloperOptionsSection({
 
   if (!devUnlocked) {
     return (
-      <section className="min-w-0 rounded-2xl border border-stone-200/80 bg-white p-4 shadow-card sm:p-5 lg:col-span-2 dark:border-stone-800 dark:bg-canvas-darkCard">
+      <section className="glass-panel min-w-0 rounded-2xl p-4 sm:p-5 lg:col-span-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Terminal className="h-4 w-4 text-stone-500 dark:text-stone-400" />
@@ -140,7 +140,7 @@ export function DeveloperOptionsSection({
   }
 
   return (
-    <section className="min-w-0 rounded-2xl border border-amber-300/80 bg-white p-4 shadow-card sm:p-5 lg:col-span-2 dark:border-amber-500/40 dark:bg-canvas-darkCard">
+    <section className="glass-panel min-w-0 rounded-2xl border-amber-300/60 p-4 sm:p-5 lg:col-span-2 dark:border-amber-400/30">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-200">

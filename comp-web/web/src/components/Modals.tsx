@@ -48,7 +48,7 @@ function ModalShell({
         aria-modal="true"
         aria-label={title}
         onClick={(e) => e.stopPropagation()}
-        className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-stone-200 bg-white p-5 shadow-2xl dark:border-stone-700 dark:bg-canvas-darkCard"
+        className="glass-modal max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-3xl p-5"
       >
         <div className="mb-4 flex items-center justify-between gap-2">
           <h2 className="text-base font-bold text-stone-900 dark:text-stone-50">{title}</h2>

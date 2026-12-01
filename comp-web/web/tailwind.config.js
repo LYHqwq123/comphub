@@ -6,23 +6,23 @@ export default {
     extend: {
       colors: {
         brand: {
-          50: '#eef7f2',
-          100: '#d7ece1',
-          200: '#b2d9c5',
-          300: '#80bfa1',
-          400: '#4ea17c',
-          500: '#2d8461',
-          600: '#23664d',
-          700: '#1c533f',
-          800: '#184233',
-          900: '#14372b',
+          50: '#eefcf9',
+          100: '#d0f7ef',
+          200: '#a3eee0',
+          300: '#67dfcd',
+          400: '#2fc8b5',
+          500: '#14aa9a',
+          600: '#0d8a80',
+          700: '#0f6e68',
+          800: '#115754',
+          900: '#134846',
         },
         canvas: {
-          light: '#F6F7F4',
-          surface: '#EDF0E9',
-          dark: '#0E1411',
-          darkSurface: '#151E19',
-          darkCard: '#1A251F',
+          light: '#EDF4F8',
+          surface: '#E4EEF5',
+          dark: '#070D14',
+          darkSurface: '#0F1826',
+          darkCard: '#121E30',
         },
       },
       fontFamily: {
@@ -37,8 +37,15 @@ export default {
         ],
       },
       boxShadow: {
-        card: '0 1px 2px rgba(16, 32, 24, 0.04), 0 4px 16px rgba(16, 32, 24, 0.04)',
-        'card-hover': '0 2px 6px rgba(16, 32, 24, 0.06), 0 10px 26px rgba(35, 102, 77, 0.09)',
+        card: '0 4px 24px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.7)',
+        'card-hover':
+          '0 10px 32px rgba(20, 170, 154, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.85)',
+        glass:
+          '0 8px 32px rgba(15, 23, 42, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.72)',
+        'glass-hover':
+          '0 14px 36px rgba(20, 170, 154, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.85)',
+        'glass-glow':
+          '0 8px 30px rgba(45, 212, 191, 0.22), 0 0 0 1px rgba(255, 255, 255, 0.35)',
       },
     },
   },

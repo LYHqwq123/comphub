@@ -368,7 +368,7 @@ export function MyHubView({
   return (
     <div className="space-y-5">
       {/* Sub-navigation tabs */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-stone-200/80 bg-white p-2 shadow-card dark:border-stone-800 dark:bg-canvas-darkCard">
+      <div className="glass-panel flex flex-wrap items-center justify-between gap-2 rounded-2xl p-2">
         <div className="grid w-full grid-cols-2 gap-1.5 sm:flex sm:w-auto sm:flex-wrap">
           {(
             [
@@ -382,10 +382,10 @@ export function MyHubView({
               key={tab.id}
               type="button"
               onClick={() => onChangeSection(tab.id)}
-              className={`rounded-xl px-3 py-2 text-xs font-semibold transition-colors ${
+              className={`rounded-xl px-3 py-2 text-xs font-semibold transition-all ${
                 section === tab.id
-                  ? 'bg-brand-600 text-white shadow-sm'
-                  : 'text-stone-600 hover:bg-canvas-surface dark:text-stone-300 dark:hover:bg-canvas-darkSurface'
+                  ? 'glass-btn-primary'
+                  : 'text-slate-600 hover:bg-white/60 dark:text-slate-300 dark:hover:bg-white/10'
               }`}
             >
               {tab.label}
@@ -396,7 +396,7 @@ export function MyHubView({
         <button
           type="button"
           onClick={onOpenAnnouncements}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-stone-200 px-3 py-1.5 text-xs font-medium text-stone-700 hover:border-brand-400 dark:border-stone-700 dark:text-stone-200"
+          className="glass-pill-btn inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium"
         >
           <Megaphone className="h-3.5 w-3.5 text-brand-600 dark:text-brand-400" />
           <span>公告栏 ({announcements.length})</span>
@@ -424,7 +424,7 @@ export function MyHubView({
       {section === 'tracking' && (
         <div className="space-y-4">
           {awardCounts.total > 0 && (
-            <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300/80 bg-gradient-to-r from-amber-50/90 via-white to-canvas-light p-4 shadow-card dark:border-amber-500/35 dark:from-amber-950/25 dark:via-canvas-darkCard dark:to-canvas-darkCard">
+            <section className="glass-panel flex flex-wrap items-center justify-between gap-3 rounded-2xl border-amber-300/60 bg-gradient-to-r from-amber-500/12 via-white/55 to-brand-500/10 p-4 dark:border-amber-400/25 dark:from-amber-950/30 dark:via-slate-900/55 dark:to-slate-900/55">
               <div className="flex items-center gap-2.5">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-500 text-white shadow-sm">
                   <Award className="h-5 w-5" />
@@ -459,7 +459,7 @@ export function MyHubView({
             </section>
           )}
 
-          <section className="rounded-2xl border border-stone-200/80 bg-white p-4 shadow-card sm:p-5 dark:border-stone-800 dark:bg-canvas-darkCard">
+          <section className="glass-panel rounded-2xl p-4 sm:p-5">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Bookmark className="h-5 w-5 text-amber-500" />
@@ -518,7 +518,7 @@ export function MyHubView({
                         onShare={onShare}
                         onNotifyToast={onNotifyToast}
                       />
-                      <div className="rounded-xl border border-stone-200/90 bg-canvas-light/70 p-3 text-xs dark:border-stone-700 dark:bg-canvas-darkSurface/75">
+                      <div className="glass-sub rounded-xl p-3 text-xs">
                         <div className="flex flex-wrap items-center gap-1">
                           {PARTICIPATION_STAGES.map((st) => (
                             <button
@@ -638,10 +638,10 @@ export function MyHubView({
       {/* Section 2: Quick Portals & Custom Scheduled Bookmarks */}
       {section === 'bookmarks' && (
         <div className="space-y-6">
-          <section className="rounded-2xl border border-stone-200/80 bg-white p-4 shadow-card sm:p-5 dark:border-stone-800 dark:bg-canvas-darkCard">
+          <section className="glass-panel rounded-2xl p-4 sm:p-5">
             <div className="mb-3 flex items-center gap-2">
               <Globe className="h-5 w-5 text-brand-600 dark:text-brand-400" />
-              <h2 className="text-base font-bold text-stone-900 dark:text-stone-50">核心平台直达入口</h2>
+              <h2 className="text-base font-bold text-slate-900 dark:text-slate-50">核心平台直达入口</h2>
             </div>
             <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
               {sources.map((src) => (
@@ -649,7 +649,7 @@ export function MyHubView({
                   key={src.id}
                   type="button"
                   onClick={() => void openExternalUrl(src.homeUrl)}
-                  className="flex items-center justify-between gap-2 rounded-xl border border-stone-200/80 bg-canvas-light/60 p-3 text-left transition-colors hover:border-brand-400 hover:bg-white dark:border-stone-700 dark:bg-canvas-darkSurface/60 dark:hover:border-brand-600"
+                  className="glass-card glass-card-hover flex items-center justify-between gap-2 rounded-xl p-3 text-left"
                 >
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold text-stone-900 dark:text-stone-100">
@@ -663,7 +663,7 @@ export function MyHubView({
             </div>
           </section>
 
-          <section className="rounded-2xl border border-stone-200/80 bg-white p-4 shadow-card sm:p-5 dark:border-stone-800 dark:bg-canvas-darkCard">
+          <section className="glass-panel rounded-2xl p-4 sm:p-5">
             <div className="mb-4 flex items-center gap-2">
               <Link2 className="h-5 w-5 text-brand-600 dark:text-brand-400" />
               <div>
@@ -766,7 +766,7 @@ export function MyHubView({
                 {bookmarks.map((bm) => (
                   <div
                     key={bm.id}
-                    className="flex min-w-0 items-start justify-between gap-2 rounded-xl border border-stone-200/80 bg-canvas-light/60 p-3 dark:border-stone-700 dark:bg-canvas-darkSurface/60"
+                    className="glass-sub flex min-w-0 items-start justify-between gap-2 rounded-xl p-3"
                   >
                     <div className="min-w-0 flex-1">
                       <div className="mb-1 flex flex-wrap items-center gap-1.5">
@@ -823,7 +823,7 @@ export function MyHubView({
       {section === 'settings' && (
         <div className="grid gap-5 lg:grid-cols-2">
           {/* AI API Config */}
-          <section className="min-w-0 rounded-2xl border border-stone-200/80 bg-white p-4 shadow-card sm:p-5 dark:border-stone-800 dark:bg-canvas-darkCard">
+          <section className="glass-panel min-w-0 rounded-2xl p-4 sm:p-5">
             <div className="mb-3 flex items-center gap-2">
               <Bot className="h-5 w-5 text-brand-600 dark:text-brand-400" />
               <div>
@@ -951,7 +951,7 @@ export function MyHubView({
 
           {/* Local Notifications & Focus Categories */}
           <div className="min-w-0 space-y-5">
-            <section className="rounded-2xl border border-stone-200/80 bg-white p-4 shadow-card sm:p-5 dark:border-stone-800 dark:bg-canvas-darkCard">
+            <section className="glass-panel rounded-2xl p-4 sm:p-5">
               <div className="mb-3 flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <Bell className="h-5 w-5 text-brand-600 dark:text-brand-400" />
@@ -1032,7 +1032,7 @@ export function MyHubView({
             </section>
 
             {/* Focus Discipline View */}
-            <section className="rounded-2xl border border-stone-200/80 bg-white p-4 shadow-card sm:p-5 dark:border-stone-800 dark:bg-canvas-darkCard">
+            <section className="glass-panel rounded-2xl p-4 sm:p-5">
               <div className="mb-3 flex items-center gap-2">
                 <GraduationCap className="h-5 w-5 text-brand-600 dark:text-brand-400" />
                 <div>
@@ -1099,7 +1099,7 @@ export function MyHubView({
           </div>
 
           {/* Backup & Restore */}
-          <section className="min-w-0 rounded-2xl border border-stone-200/80 bg-white p-4 shadow-card sm:p-5 dark:border-stone-800 dark:bg-canvas-darkCard">
+          <section className="glass-panel min-w-0 rounded-2xl p-4 sm:p-5">
             <div className="mb-3 flex items-center gap-2">
               <ShieldCheck className="h-5 w-5 text-brand-600 dark:text-brand-400" />
               <div>
@@ -1152,7 +1152,7 @@ export function MyHubView({
           </section>
 
           {/* Remote School Source & App Update */}
-          <section className="min-w-0 rounded-2xl border border-stone-200/80 bg-white p-4 shadow-card sm:p-5 dark:border-stone-800 dark:bg-canvas-darkCard">
+          <section className="glass-panel min-w-0 rounded-2xl p-4 sm:p-5">
             <div className="mb-3 flex items-center gap-2">
               <Server className="h-5 w-5 text-brand-600 dark:text-brand-400" />
               <div>

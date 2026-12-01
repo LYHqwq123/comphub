@@ -44,7 +44,7 @@ export function CatalogView({ catalog, competitionsById, query, todayIso }: Cata
   return (
     <div className="space-y-4">
       {/* Authoritative Disclaimer */}
-      <div className="flex items-start gap-3 rounded-2xl border border-amber-200/90 bg-amber-50/80 p-4 text-xs leading-relaxed text-amber-950 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-100">
+      <div className="glass-panel flex items-start gap-3 rounded-2xl border-amber-300/60 bg-amber-500/10 p-4 text-xs leading-relaxed text-amber-950 dark:border-amber-400/25 dark:text-amber-100">
         <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-300" />
         <div>
           <p className="font-semibold">{catalog.catalogVersion}</p>
@@ -53,7 +53,7 @@ export function CatalogView({ catalog, competitionsById, query, todayIso }: Cata
       </div>
 
       {/* Filters */}
-      <div className="space-y-3 rounded-2xl border border-stone-200/80 bg-white p-4 shadow-card dark:border-stone-800 dark:bg-canvas-darkCard">
+      <div className="glass-panel space-y-3 rounded-2xl p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-1.5">
             {(
@@ -67,10 +67,10 @@ export function CatalogView({ catalog, competitionsById, query, todayIso }: Cata
                 key={opt.id}
                 type="button"
                 onClick={() => setSelectedTier(opt.id)}
-                className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
+                className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-all ${
                   selectedTier === opt.id
-                    ? 'bg-brand-600 text-white'
-                    : 'bg-canvas-surface text-stone-700 hover:bg-brand-100/70 dark:bg-canvas-darkSurface dark:text-stone-300'
+                    ? 'glass-btn-primary'
+                    : 'glass-sub text-slate-700 hover:bg-white/80 dark:text-slate-300 dark:hover:bg-white/15'
                 }`}
               >
                 {opt.label}
@@ -78,12 +78,12 @@ export function CatalogView({ catalog, competitionsById, query, todayIso }: Cata
             ))}
           </div>
 
-          <label className="inline-flex cursor-pointer select-none items-center gap-1.5 rounded-lg border border-stone-200 px-2.5 py-1 text-xs font-medium text-stone-700 dark:border-stone-700 dark:text-stone-300">
+          <label className="glass-pill-btn inline-flex cursor-pointer select-none items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium">
             <input
               type="checkbox"
               checked={onlyMatched}
               onChange={(e) => setOnlyMatched(e.target.checked)}
-              className="h-3.5 w-3.5 rounded accent-brand-600"
+              className="h-3.5 w-3.5 rounded accent-brand-500"
             />
             <span>仅看当年已发通知</span>
           </label>
@@ -95,8 +95,8 @@ export function CatalogView({ catalog, competitionsById, query, todayIso }: Cata
             onClick={() => setSelectedCategory('all')}
             className={`shrink-0 rounded-lg px-2.5 py-1 text-xs font-medium ${
               selectedCategory === 'all'
-                ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900'
-                : 'border border-stone-200 bg-white text-stone-700 dark:border-stone-700 dark:bg-canvas-darkSurface dark:text-stone-300'
+                ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
+                : 'glass-pill-btn'
             }`}
           >
             全部学科 ({catalog.items.length})
@@ -108,8 +108,8 @@ export function CatalogView({ catalog, competitionsById, query, todayIso }: Cata
               onClick={() => setSelectedCategory(cat.id)}
               className={`shrink-0 rounded-lg px-2.5 py-1 text-xs font-medium ${
                 selectedCategory === cat.id
-                  ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900'
-                  : 'border border-stone-200 bg-white text-stone-700 dark:border-stone-700 dark:bg-canvas-darkSurface dark:text-stone-300'
+                  ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
+                  : 'glass-pill-btn'
               }`}
             >
               {cat.label}
@@ -117,7 +117,7 @@ export function CatalogView({ catalog, competitionsById, query, todayIso }: Cata
           ))}
         </div>
 
-        <div className="flex flex-wrap items-center gap-4 border-t border-stone-100 pt-2 text-[11px] text-stone-500 dark:border-stone-800 dark:text-stone-400">
+        <div className="flex flex-wrap items-center gap-4 border-t border-white/45 pt-2 text-[11px] text-slate-500 dark:border-white/10 dark:text-slate-400">
           <span className="inline-flex items-center gap-1.5">
             <span className="h-2.5 w-4 rounded bg-amber-400/90" />
             常规报名月
@@ -145,7 +145,7 @@ export function CatalogView({ catalog, competitionsById, query, todayIso }: Cata
           return (
             <article
               key={item.id}
-              className="flex min-w-0 flex-col justify-between rounded-2xl border border-stone-200/90 bg-white p-4 shadow-card transition-all hover:border-brand-300 dark:border-stone-800 dark:bg-canvas-darkCard dark:hover:border-brand-700"
+              className="glass-card glass-card-hover flex min-w-0 flex-col justify-between rounded-2xl p-4"
             >
               <div>
                 <div className="mb-2 flex flex-wrap items-center gap-1.5">
@@ -180,7 +180,7 @@ export function CatalogView({ catalog, competitionsById, query, todayIso }: Cata
                   {item.categories.map((cat) => (
                     <span
                       key={cat}
-                      className="rounded-md bg-canvas-surface px-2 py-0.5 text-[11px] font-medium text-stone-600 dark:bg-canvas-darkSurface dark:text-stone-300"
+                      className="glass-sub rounded-md px-2 py-0.5 text-[11px] font-medium text-slate-600 dark:text-slate-300"
                     >
                       {CATEGORY_MAP[cat]?.label ?? cat}
                     </span>

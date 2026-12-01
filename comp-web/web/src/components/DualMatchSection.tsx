@@ -54,21 +54,21 @@ export function DualMatchSection({
   const hiddenCount = sortedMatches.length - visibleMatches.length;
 
   return (
-    <section className="rounded-2xl border border-brand-200/80 bg-gradient-to-br from-brand-50/90 via-white to-canvas-light p-4 shadow-card sm:p-5 dark:border-brand-800/70 dark:from-brand-900/25 dark:via-canvas-darkCard dark:to-canvas-darkCard">
+    <section className="glass-panel rounded-3xl border-brand-300/55 bg-gradient-to-br from-brand-500/12 via-white/55 to-sky-500/10 p-4 sm:p-5 dark:border-brand-400/25 dark:from-brand-900/30 dark:via-slate-900/55 dark:to-sky-950/25">
       <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-600 text-white shadow-sm">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-sky-500 text-white shadow-[0_4px_14px_rgba(20,170,154,0.3)]">
             <Trophy className="h-5 w-5" />
           </span>
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-base font-bold text-stone-900 dark:text-stone-50">校省双报专区</h2>
-              <span className="tabular-nums rounded-md bg-brand-600 px-2 py-0.5 text-xs font-semibold text-white">
+              <h2 className="text-base font-bold text-slate-900 dark:text-slate-50">校省双报专区</h2>
+              <span className="tabular-nums rounded-md bg-brand-500 px-2 py-0.5 text-xs font-semibold text-white">
                 {matches.length}
                 {matches.length !== totalMatchesCount ? ` / ${totalMatchesCount}` : ''}
               </span>
             </div>
-            <p className="text-xs text-stone-600 dark:text-stone-400">
+            <p className="text-xs text-slate-600 dark:text-slate-300">
               同一场比赛同时存在校赛与省赛入口，进行中赛事优先置顶，一键双端核对防漏报
             </p>
           </div>
@@ -78,7 +78,7 @@ export function DualMatchSection({
           <button
             type="button"
             onClick={() => setExpanded((prev) => !prev)}
-            className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-xl border border-brand-300 bg-white px-3 py-1.5 text-xs font-semibold text-brand-800 transition-colors hover:bg-brand-50 dark:border-brand-700 dark:bg-canvas-darkSurface dark:text-brand-200"
+            className="glass-pill-btn inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-xl px-3 py-1.5 text-xs font-semibold"
           >
             {expanded ? (
               <>
@@ -125,7 +125,7 @@ export function DualMatchSection({
               return (
                 <div
                   key={match.id}
-                  className="flex min-w-0 flex-col justify-between rounded-xl border border-brand-200/70 bg-white p-4 shadow-sm transition-all hover:border-brand-400 hover:shadow-md dark:border-brand-800/60 dark:bg-canvas-darkSurface/90"
+                  className="glass-card glass-card-hover flex min-w-0 flex-col justify-between rounded-2xl p-4"
                 >
                   <div>
                     <div className="mb-2 flex flex-wrap items-center gap-1.5">
@@ -183,7 +183,7 @@ export function DualMatchSection({
                       <button
                         type="button"
                         onClick={() => void openExternalUrl(school.url)}
-                        className="inline-flex items-center justify-center gap-1 rounded-xl bg-brand-600 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-brand-700"
+                        className="glass-btn-primary inline-flex items-center justify-center gap-1 rounded-xl px-3 py-2 text-xs"
                       >
                         <span>去校赛</span>
                         <ExternalLink className="h-3.5 w-3.5" />
@@ -191,7 +191,7 @@ export function DualMatchSection({
                       <button
                         type="button"
                         onClick={() => void openExternalUrl(provincial.url)}
-                        className="inline-flex items-center justify-center gap-1 rounded-xl border border-brand-300 bg-white px-3 py-2 text-xs font-semibold text-brand-800 transition-colors hover:bg-brand-50 dark:border-brand-700 dark:bg-canvas-darkCard dark:text-brand-200 dark:hover:bg-brand-900/30"
+                        className="glass-pill-btn inline-flex items-center justify-center gap-1 rounded-xl px-3 py-2 text-xs font-semibold text-brand-700 dark:text-brand-200"
                       >
                         <span>去省赛</span>
                         <ExternalLink className="h-3.5 w-3.5" />

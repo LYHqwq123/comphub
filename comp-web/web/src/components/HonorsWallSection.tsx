@@ -2,8 +2,11 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   Award,
   CheckCircle2,
+  ChevronRight,
   Copy,
+  Crown,
   Edit3,
+  GraduationCap,
   Image as ImageIcon,
   LogIn,
   Medal,
@@ -11,6 +14,7 @@ import {
   RefreshCw,
   Share2,
   Shield,
+  ShieldCheck,
   Sparkles,
   Trash2,
   Trophy,
@@ -36,8 +40,13 @@ import {
   type HonorShareScope,
 } from '../services/provincialAwardSync';
 import { renderHonorPosterDataUrl } from '../utils/awardPoster';
+import {
+  buildNationalPickerOptions,
+  buildSchoolPickerOptions,
+} from '../utils/competitionPicker';
 import { formatTimestamp } from '../utils/dates';
 import { sanitizeDesensitizedText } from '../utils/privacy';
+import { CompetitionPicker } from './CompetitionPicker';
 
 interface HonorsWallSectionProps {
   allCompetitions: CompetitionItem[];
@@ -58,7 +67,7 @@ interface HonorsWallSectionProps {
   onNotifyToast: (msg: string) => void;
 }
 
-type HonorTabFilter = 'all' | 'national' | 'provincial' | 'school' | 'participated';
+type HonorScopeTab = 'all' | 'national' | 'provincial' | 'school';
 
 interface EditorFormState {
   editingId: string | null;
@@ -90,6 +99,62 @@ function defaultFormForScope(scope: ManualAwardScope, todayIso: string): EditorF
   };
 }
 
+const SCOPE_TABS: {
+  id: HonorScopeTab;
+  label: string;
+  icon: typeof Trophy;
+  surfaceClass: string;
+  glowLeft: string;
+  glowRight: string;
+  accentText: string;
+  subtitle: string;
+}[] = [
+  {
+    id: 'all',
+    label: '总览',
+    icon: Trophy,
+    surfaceClass:
+      'border-white/25 bg-gradient-to-br from-[#0B1628]/92 via-[#112438]/88 to-[#0B1822]/92',
+    glowLeft: 'bg-pink-400/20',
+    glowRight: 'bg-teal-400/22',
+    accentText: 'text-teal-200',
+    subtitle: '国赛 · 省赛 · 校赛全维度认证档案',
+  },
+  {
+    id: 'national',
+    label: '国赛',
+    icon: Crown,
+    surfaceClass:
+      'border-amber-300/30 bg-gradient-to-br from-[#2B1B08]/92 via-[#3B260C]/88 to-[#1C1206]/92',
+    glowLeft: 'bg-amber-400/25',
+    glowRight: 'bg-orange-400/20',
+    accentText: 'text-amber-200',
+    subtitle: '高教学会白名单国赛认证 · 一/二/三等奖分布',
+  },
+  {
+    id: 'provincial',
+    label: '省赛',
+    icon: ShieldCheck,
+    surfaceClass:
+      'border-emerald-300/30 bg-gradient-to-br from-[#0B2C1A]/92 via-[#144329]/88 to-[#092014]/92',
+    glowLeft: 'bg-emerald-400/22',
+    glowRight: 'bg-teal-400/20',
+    accentText: 'text-emerald-200',
+    subtitle: '辽宁省大创竞赛平台官方同步 · 隐私已脱敏',
+  },
+  {
+    id: 'school',
+    label: '校赛',
+    icon: GraduationCap,
+    surfaceClass:
+      'border-sky-300/30 bg-gradient-to-br from-[#0D2532]/92 via-[#17304A]/88 to-[#1F1A36]/92',
+    glowLeft: 'bg-sky-400/22',
+    glowRight: 'bg-pink-400/18',
+    accentText: 'text-sky-200',
+    subtitle: '辽东学院校级竞赛认证 · 一/二/三等奖分布',
+  },
+];
+
 export function HonorsWallSection({
   allCompetitions,
   catalogItems,
@@ -103,15 +168,16 @@ export function HonorsWallSection({
   onRemoveManualAward,
   onNotifyToast,
 }: HonorsWallSectionProps) {
-  const [filter, setFilter] = useState<HonorTabFilter>('all');
+  const [activeScope, setActiveScope] = useState<HonorScopeTab>('all');
+  const [showAllProvincialEntries, setShowAllProvincialEntries] = useState(false);
   const [syncingProv, setSyncingProv] = useState(false);
 
   // Add/Edit Manual Award Modal (supports both 国赛 & 校赛)
   const [editorOpen, setEditorOpen] = useState(false);
-  const [form, setForm] = useState<EditorFormState>(() => defaultFormForScope('school', todayIso));
+  const [form, setForm] = useState<EditorFormState>(() => defaultFormForScope('national', todayIso));
   const [formError, setFormError] = useState<string | null>(null);
 
-  // Share Poster Modal
+  // Share Poster Modal (defaults to combined 'all' so awards are shared together)
   const [shareOpen, setShareOpen] = useState(false);
   const [shareScope, setShareScope] = useState<HonorShareScope>('all');
   const [shareNickname, setShareNickname] = useState('');
@@ -138,11 +204,12 @@ export function HonorsWallSection({
     [manualAwards],
   );
 
-  const schoolOptions = useMemo(
-    () =>
-      allCompetitions
-        .filter((c) => c.sourceId === 'liaodong_school')
-        .map((c) => ({ id: c.id, title: c.title })),
+  const nationalPickerOptions = useMemo(
+    () => buildNationalPickerOptions(catalogItems),
+    [catalogItems],
+  );
+  const schoolPickerOptions = useMemo(
+    () => buildSchoolPickerOptions(allCompetitions),
     [allCompetitions],
   );
 
@@ -159,7 +226,8 @@ export function HonorsWallSection({
     try {
       const url = renderHonorPosterDataUrl({
         scope: shareScope,
-        displayName: shareNickname.trim() || provincialAwardStore.accountLabel || '竞赛选手（已脱敏）',
+        displayName:
+          shareNickname.trim() || provincialAwardStore.accountLabel || '竞赛认证选手（已脱敏）',
         provincialRecords: provincialAwardStore.records,
         manualAwards,
         singleProvincial,
@@ -234,14 +302,12 @@ export function HonorsWallSection({
     e.preventDefault();
     const title = form.competitionTitle.trim();
     if (!title) {
-      setFormError('请填写竞赛名称');
+      setFormError('请选择或填写竞赛名称');
       return;
     }
 
-    const matchedSchool =
-      form.scope === 'school'
-        ? schoolOptions.find((opt) => opt.title === title)?.id ?? form.linkedCompetitionId
-        : null;
+    const activeOptions = form.scope === 'national' ? nationalPickerOptions : schoolPickerOptions;
+    const matchedOpt = activeOptions.find((opt) => opt.title === title);
 
     const payload: Omit<ManualAwardEntry, 'id' | 'userUploaded' | 'createdAt' | 'updatedAt'> = {
       scope: form.scope,
@@ -254,20 +320,20 @@ export function HonorsWallSection({
       teamRole: form.teamRole.trim(),
       advisorMasked: form.advisorMasked.trim(),
       note: form.note.trim(),
-      linkedCompetitionId: matchedSchool,
+      linkedCompetitionId: matchedOpt?.id ?? form.linkedCompetitionId,
     };
 
     if (form.editingId) {
       onUpdateManualAward(form.editingId, payload);
-      onNotifyToast(`已更新${form.scope === 'national' ? '国赛' : '校赛'}获奖记录`);
+      onNotifyToast(`已更新${form.scope === 'national' ? '国赛' : '校赛'}认证记录`);
     } else {
       onAddManualAward(payload);
-      onNotifyToast(`已添加${form.scope === 'national' ? '国赛' : '校赛'}获奖记录`);
+      onNotifyToast(`已添加${form.scope === 'national' ? '国赛' : '校赛'}认证记录`);
     }
     setEditorOpen(false);
   };
 
-  const openSummaryShare = (scope: HonorShareScope) => {
+  const openSummaryShare = (scope: HonorShareScope = 'all') => {
     setSingleProvincial(null);
     setSingleManual(null);
     setShareScope(scope);
@@ -322,7 +388,8 @@ export function HonorsWallSection({
   const handleShareText = async () => {
     const text = formatHonorsShareText({
       scope: shareScope,
-      displayName: shareNickname.trim() || provincialAwardStore.accountLabel || '竞赛选手（已脱敏）',
+      displayName:
+        shareNickname.trim() || provincialAwardStore.accountLabel || '竞赛认证选手（已脱敏）',
       provincialRecords: provincialAwardStore.records,
       manualAwards,
       singleProvincial,
@@ -338,10 +405,57 @@ export function HonorsWallSection({
     }
   };
 
-  const showNational = filter === 'all' || filter === 'national';
-  const showProvincial = filter === 'all' || filter === 'provincial';
-  const showSchool = filter === 'all' || filter === 'school';
-  const showParticipated = filter === 'participated';
+  const currentTabMeta = SCOPE_TABS.find((t) => t.id === activeScope) ?? SCOPE_TABS[0];
+  const ScopeIcon = currentTabMeta.icon;
+
+  // Big 4 metrics per active scope tab (Xiaoheihe style)
+  const heroMetrics = useMemo(() => {
+    if (activeScope === 'national') {
+      return [
+        { label: '国赛总计', value: summary.nationalCount, sub: summary.nationalOther > 0 ? `含其他 ${summary.nationalOther}` : '白名单自主认证' },
+        { label: '一等奖', value: summary.national_1, sub: '国一' },
+        { label: '二等奖', value: summary.national_2, sub: '国二' },
+        { label: '三等奖', value: summary.national_3, sub: '国三' },
+      ];
+    }
+    if (activeScope === 'provincial') {
+      return [
+        { label: '省赛获奖', value: summary.provincialCount, sub: `参赛 ${summary.provincialTotalEntries} 项` },
+        { label: '一等奖', value: summary.provincial_1, sub: '省一' },
+        { label: '二等奖', value: summary.provincial_2, sub: '省二' },
+        { label: '三等奖', value: summary.provincial_3, sub: '省三' },
+      ];
+    }
+    if (activeScope === 'school') {
+      return [
+        { label: '校赛总计', value: summary.schoolCount, sub: summary.schoolOther > 0 ? `含其他 ${summary.schoolOther}` : '校赛自主认证' },
+        { label: '一等奖', value: summary.school_1, sub: '校一' },
+        { label: '二等奖', value: summary.school_2, sub: '校二' },
+        { label: '三等奖', value: summary.school_3, sub: '校三' },
+      ];
+    }
+    return [
+      { label: '累计获奖', value: summary.totalAwards, sub: summary.other > 0 ? `含其他/优秀 ${summary.other}` : '全级别总计' },
+      { label: '一等奖', value: summary.firstPrizeCount, sub: `国${summary.national_1} · 省${summary.provincial_1} · 校${summary.school_1}` },
+      { label: '二等奖', value: summary.secondPrizeCount, sub: `国${summary.national_2} · 省${summary.provincial_2} · 校${summary.school_2}` },
+      { label: '三等奖', value: summary.thirdPrizeCount, sub: `国${summary.national_3} · 省${summary.provincial_3} · 校${summary.school_3}` },
+    ];
+  }, [activeScope, summary]);
+
+  const showNational = activeScope === 'all' || activeScope === 'national';
+  const showProvincial = activeScope === 'all' || activeScope === 'provincial';
+  const showSchool = activeScope === 'all' || activeScope === 'school';
+
+  const provincialDisplayedRecords =
+    activeScope === 'provincial' && showAllProvincialEntries
+      ? provincialAwardStore.records
+      : provincialAwarded;
+
+  const isCurrentScopeEmpty =
+    (activeScope === 'all' && summary.totalAwards === 0) ||
+    (activeScope === 'national' && nationalManualAwards.length === 0) ||
+    (activeScope === 'provincial' && provincialDisplayedRecords.length === 0) ||
+    (activeScope === 'school' && schoolManualAwards.length === 0);
 
   const posterHasUserUploaded = useMemo(() => {
     if (shareScope === 'national' || shareScope === 'school') return true;
@@ -350,276 +464,372 @@ export function HonorsWallSection({
     return false;
   }, [manualAwards.length, shareScope, singleManual]);
 
+  const proportionTotal = summary.nationalCount + summary.provincialCount + summary.schoolCount;
+  const proportionSegments = [
+    {
+      id: 'national' as const,
+      label: `国赛 ${summary.nationalCount} 项`,
+      count: summary.nationalCount,
+      barClass: 'bg-gradient-to-r from-amber-500/90 to-orange-500/90 text-amber-50',
+    },
+    {
+      id: 'provincial' as const,
+      label: `省赛 ${summary.provincialCount} 项`,
+      count: summary.provincialCount,
+      barClass: 'bg-gradient-to-r from-emerald-500/90 to-teal-500/90 text-emerald-50',
+    },
+    {
+      id: 'school' as const,
+      label: `校赛 ${summary.schoolCount} 项`,
+      count: summary.schoolCount,
+      barClass: 'bg-gradient-to-r from-sky-500/90 to-indigo-500/90 text-sky-50',
+    },
+  ].filter((s) => s.count > 0);
+
   return (
     <div className="space-y-4">
-      {/* Xiaoheihe-style Luxury Honors Hero Card */}
-      <section className="relative overflow-hidden rounded-2xl border border-amber-400/25 bg-gradient-to-br from-[#0D2B22] via-[#12372C] to-[#081A14] p-4 text-white shadow-lg sm:p-5">
-        <div className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-amber-400/15 blur-2xl" />
-        <div className="pointer-events-none absolute -bottom-16 -left-12 h-44 w-44 rounded-full bg-emerald-400/10 blur-2xl" />
+      {/* Xiaoheihe-Style Frosted Acrylic Hero Certification Card */}
+      <section
+        className={`relative overflow-hidden rounded-3xl border p-4 text-white shadow-glass backdrop-blur-2xl transition-all duration-300 sm:p-5 ${currentTabMeta.surfaceClass}`}
+      >
+        {/* Ambient Axolotl Frosted Glow Orbs */}
+        <div
+          className={`pointer-events-none absolute -left-14 -top-14 h-48 w-48 rounded-full blur-3xl ${currentTabMeta.glowLeft}`}
+        />
+        <div
+          className={`pointer-events-none absolute -bottom-16 -right-14 h-52 w-52 rounded-full blur-3xl ${currentTabMeta.glowRight}`}
+        />
 
-        <div className="relative flex flex-wrap items-start justify-between gap-3">
+        {/* Integrated Top Bar: 总览 / 国赛 / 省赛 / 校赛 Switcher */}
+        <div className="relative flex flex-wrap items-center justify-between gap-2 border-b border-white/15 pb-3">
+          <div className="no-scrollbar flex max-w-full items-center gap-1.5 overflow-x-auto">
+            {SCOPE_TABS.map((tab) => {
+              const Icon = tab.icon;
+              const isActive = activeScope === tab.id;
+              const tabCount =
+                tab.id === 'all'
+                  ? summary.totalAwards
+                  : tab.id === 'national'
+                    ? summary.nationalCount
+                    : tab.id === 'provincial'
+                      ? summary.provincialCount
+                      : summary.schoolCount;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveScope(tab.id)}
+                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all ${
+                    isActive
+                      ? 'border border-white/35 bg-white/20 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]'
+                      : 'border border-transparent text-white/65 hover:bg-white/10 hover:text-white'
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5" />
+                  <span>{tab.label}</span>
+                  <span
+                    className={`tabular-nums rounded-md px-1.5 py-0.2 text-[10px] ${
+                      isActive ? 'bg-white/25 text-white' : 'bg-white/10 text-white/70'
+                    }`}
+                  >
+                    {tabCount}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            disabled={summary.totalAwards === 0}
+            onClick={() => openSummaryShare('all')}
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-white/30 bg-white/15 px-3 py-1.5 text-xs font-bold text-white backdrop-blur-md transition-all hover:bg-white/25 disabled:cursor-not-allowed disabled:opacity-45"
+          >
+            <Share2 className="h-3.5 w-3.5" />
+            <span>一块分享全部获奖</span>
+          </button>
+        </div>
+
+        {/* Identity Row */}
+        <div className="relative mt-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 text-stone-950 shadow-md">
-              <Trophy className="h-6 w-6" />
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-white/30 bg-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.4)] backdrop-blur-md">
+              <ScopeIcon className="h-6 w-6 text-white" />
             </span>
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="text-base font-bold tracking-tight sm:text-lg">
-                  个人竞赛战绩墙
+                  {provincialAwardStore.accountLabel || '竞赛认证选手'}
                 </h2>
-                <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-medium text-emerald-200">
+                <span className="inline-flex items-center gap-1 rounded-full border border-emerald-300/35 bg-emerald-400/15 px-2 py-0.5 text-[10px] font-medium text-emerald-100">
                   <Shield className="h-3 w-3" />
                   <span>隐私已脱敏</span>
                 </span>
               </div>
-              <p className="mt-0.5 text-xs text-emerald-100/75">
+              <p className={`mt-0.5 text-xs ${currentTabMeta.accentText}`}>
+                {currentTabMeta.subtitle}
                 {provincialAwardStore.syncedAt
-                  ? `已绑定省赛账号：${provincialAwardStore.accountLabel} · 同步于 ${formatTimestamp(provincialAwardStore.syncedAt).slice(5)}`
-                  : '省赛登录一键同步；国赛与校赛支持自主录入编辑与海报分享'}
+                  ? ` · 省赛同步于 ${formatTimestamp(provincialAwardStore.syncedAt).slice(5)}`
+                  : ''}
               </p>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5">
-            <button
-              type="button"
-              disabled={syncingProv}
-              onClick={() => void handleProvincialSync(false)}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-amber-500 px-3 py-1.5 text-xs font-bold text-stone-950 shadow-sm transition-colors hover:bg-amber-400 disabled:opacity-60"
-            >
-              {syncingProv ? (
-                <RefreshCw className="h-3.5 w-3.5 animate-spin" />
-              ) : (
-                <LogIn className="h-3.5 w-3.5" />
-              )}
-              <span>{provincialAwardStore.syncedAt ? '更新省赛获奖' : '登录省赛同步'}</span>
-            </button>
-
-            {provincialAwardStore.syncedAt && (
-              <>
-                <button
-                  type="button"
-                  disabled={syncingProv}
-                  onClick={() => void handleProvincialSync(true)}
-                  className="rounded-xl border border-white/20 bg-white/10 px-2.5 py-1.5 text-xs font-medium text-white hover:bg-white/15"
-                >
-                  切号重登
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    onClearProvincialStore();
-                    onNotifyToast('已清除本地省赛同步记录');
-                  }}
-                  className="rounded-xl border border-white/15 px-2.5 py-1.5 text-xs text-emerald-100/75 hover:bg-white/10"
-                >
-                  清空省赛
-                </button>
-              </>
-            )}
-          </div>
-        </div>
-
-        {/* 4 Summary Tiles */}
-        <div className="relative mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-2.5">
-          <div className="rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 backdrop-blur-sm">
-            <p className="text-[11px] text-emerald-100/70">累计获奖总计</p>
-            <p className="tabular-nums mt-0.5 text-xl font-extrabold text-amber-300">
-              {summary.totalAwards}
-            </p>
-          </div>
-          <div className="rounded-xl border border-amber-400/20 bg-amber-500/10 px-3 py-2.5 backdrop-blur-sm">
-            <p className="text-[11px] text-amber-200/80">国赛（自填）</p>
-            <p className="tabular-nums mt-0.5 text-xl font-extrabold text-amber-300">
-              {summary.nationalCount}
-            </p>
-          </div>
-          <div className="rounded-xl border border-emerald-400/20 bg-emerald-500/10 px-3 py-2.5 backdrop-blur-sm">
-            <p className="text-[11px] text-emerald-200/85">省赛（官方同步）</p>
-            <p className="tabular-nums mt-0.5 text-xl font-extrabold text-emerald-300">
-              {summary.provincialCount}
-              <span className="ml-1 text-[11px] font-normal text-emerald-100/70">
-                / {summary.provincialTotalEntries} 参赛
-              </span>
-            </p>
-          </div>
-          <div className="rounded-xl border border-teal-400/20 bg-teal-500/10 px-3 py-2.5 backdrop-blur-sm">
-            <p className="text-[11px] text-teal-200/85">校赛（自填）</p>
-            <p className="tabular-nums mt-0.5 text-xl font-extrabold text-teal-200">
-              {summary.schoolCount}
-            </p>
-          </div>
-        </div>
-
-        {/* Level Breakdown + Action Row */}
-        <div className="relative mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3">
-          <div className="tabular-nums flex flex-wrap items-center gap-1.5 text-[11px] text-emerald-100/80">
-            {summary.totalAwards === 0 ? (
-              <span>暂无获奖记录，可同步省赛或手动录入国赛/校赛奖项</span>
+            {activeScope === 'national' ? (
+              <button
+                type="button"
+                onClick={() => openNewEditor('national')}
+                className="inline-flex items-center gap-1 rounded-xl bg-amber-400 px-3 py-1.5 text-xs font-bold text-slate-950 shadow-sm hover:bg-amber-300"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                <span>认证国赛获奖</span>
+              </button>
+            ) : activeScope === 'school' ? (
+              <button
+                type="button"
+                onClick={() => openNewEditor('school')}
+                className="inline-flex items-center gap-1 rounded-xl bg-sky-400 px-3 py-1.5 text-xs font-bold text-slate-950 shadow-sm hover:bg-sky-300"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                <span>认证校赛获奖</span>
+              </button>
             ) : (
-              <>
-                {summary.national_1 + summary.national_2 + summary.national_3 > 0 && (
-                  <span className="rounded-md bg-amber-500/20 px-2 py-0.5 text-amber-200">
-                    国一 {summary.national_1} · 国二 {summary.national_2} · 国三 {summary.national_3}
-                  </span>
+              <button
+                type="button"
+                disabled={syncingProv}
+                onClick={() => void handleProvincialSync(false)}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-400 px-3 py-1.5 text-xs font-bold text-slate-950 shadow-sm transition-colors hover:bg-emerald-300 disabled:opacity-60"
+              >
+                {syncingProv ? (
+                  <RefreshCw className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <LogIn className="h-3.5 w-3.5" />
                 )}
-                {summary.provincial_1 + summary.provincial_2 + summary.provincial_3 > 0 && (
-                  <span className="rounded-md bg-emerald-500/20 px-2 py-0.5 text-emerald-200">
-                    省一 {summary.provincial_1} · 省二 {summary.provincial_2} · 省三 {summary.provincial_3}
-                  </span>
-                )}
-                {summary.school_1 + summary.school_2 + summary.school_3 > 0 && (
-                  <span className="rounded-md bg-white/10 px-2 py-0.5 text-stone-100">
-                    校一 {summary.school_1} · 校二 {summary.school_2} · 校三 {summary.school_3}
-                  </span>
-                )}
-                {summary.other > 0 && (
-                  <span className="rounded-md bg-white/10 px-2 py-0.5 text-stone-200">
-                    其他/优秀 {summary.other}
-                  </span>
-                )}
-              </>
+                <span>{provincialAwardStore.syncedAt ? '更新省赛获奖' : '登录省赛同步'}</span>
+              </button>
             )}
           </div>
-
-          <div className="flex flex-wrap items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => openNewEditor('national')}
-              className="inline-flex items-center gap-1 rounded-xl border border-amber-300/40 bg-amber-400/15 px-2.5 py-1.5 text-xs font-semibold text-amber-200 hover:bg-amber-400/25"
-            >
-              <Plus className="h-3.5 w-3.5" />
-              <span>添加国赛获奖</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => openNewEditor('school')}
-              className="inline-flex items-center gap-1 rounded-xl border border-emerald-300/40 bg-emerald-400/15 px-2.5 py-1.5 text-xs font-semibold text-emerald-100 hover:bg-emerald-400/25"
-            >
-              <Plus className="h-3.5 w-3.5" />
-              <span>添加校赛获奖</span>
-            </button>
-            <button
-              type="button"
-              disabled={summary.totalAwards === 0}
-              onClick={() => openSummaryShare('all')}
-              className="inline-flex items-center gap-1 rounded-xl bg-white px-3 py-1.5 text-xs font-bold text-stone-900 shadow-sm hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-45"
-            >
-              <Share2 className="h-3.5 w-3.5" />
-              <span>分享战绩海报</span>
-            </button>
-          </div>
         </div>
-      </section>
 
-      {/* Filter Tabs */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="no-scrollbar flex max-w-full items-center gap-1.5 overflow-x-auto pb-0.5">
-          {(
-            [
-              { id: 'all', label: `全部获奖 (${summary.totalAwards})` },
-              { id: 'national', label: `国赛 (${nationalManualAwards.length})` },
-              { id: 'provincial', label: `省赛获奖 (${provincialAwarded.length})` },
-              { id: 'school', label: `校赛 (${schoolManualAwards.length})` },
-              {
-                id: 'participated',
-                label: `省赛参赛记录 (${provincialAwardStore.records.length})`,
-              },
-            ] as const
-          ).map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              onClick={() => setFilter(t.id)}
-              className={`shrink-0 whitespace-nowrap rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors ${
-                filter === t.id
-                  ? 'bg-brand-600 text-white shadow-sm'
-                  : 'border border-stone-200 bg-white text-stone-600 hover:border-brand-300 dark:border-stone-700 dark:bg-canvas-darkCard dark:text-stone-300'
-              }`}
+        {/* Big Xiaoheihe-Style Stat Strip: Total + 一等奖 / 二等奖 / 三等奖 */}
+        <div className="relative mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+          {heroMetrics.map((m) => (
+            <div
+              key={m.label}
+              className="rounded-2xl border border-white/15 bg-white/10 px-3.5 py-2.5 backdrop-blur-md"
             >
-              {t.label}
-            </button>
+              <p className="tabular-nums text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-[26px]">
+                {m.value}
+              </p>
+              <p className="mt-0.5 text-xs font-semibold text-white/90">{m.label}</p>
+              <p className="tabular-nums mt-0.5 truncate text-[10px] text-white/60">{m.sub}</p>
+            </div>
           ))}
         </div>
 
-        {(filter === 'national' || filter === 'provincial' || filter === 'school') && (
-          <button
-            type="button"
-            onClick={() => openSummaryShare(filter)}
-            className="inline-flex items-center gap-1 rounded-xl border border-brand-200 bg-brand-50 px-3 py-1.5 text-xs font-semibold text-brand-800 hover:bg-brand-100 dark:border-brand-700 dark:bg-brand-500/15 dark:text-brand-200"
-          >
-            <ImageIcon className="h-3.5 w-3.5" />
-            <span>
-              生成{filter === 'national' ? '国赛' : filter === 'provincial' ? '省赛' : '校赛'}分享图
-            </span>
-          </button>
-        )}
-      </div>
-
-      {/* Empty State */}
-      {!showParticipated &&
-        ((filter === 'all' && summary.totalAwards === 0) ||
-          (filter === 'national' && nationalManualAwards.length === 0) ||
-          (filter === 'provincial' && provincialAwarded.length === 0) ||
-          (filter === 'school' && schoolManualAwards.length === 0)) && (
-          <div className="rounded-2xl border border-dashed border-stone-300 bg-white px-5 py-10 text-center dark:border-stone-700 dark:bg-canvas-darkCard">
-            <Award className="mx-auto h-8 w-8 text-amber-500/80" />
-            <p className="mt-2 text-sm font-bold text-stone-800 dark:text-stone-100">
-              {filter === 'provincial'
-                ? '暂未同步到省赛获奖记录'
-                : filter === 'national'
-                  ? '暂无国赛获奖记录'
-                  : filter === 'school'
-                    ? '暂无校赛获奖记录'
-                    : '你的个人荣誉墙还是空的'}
-            </p>
-            <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
-              {filter === 'provincial'
-                ? '点击上方「登录省赛同步」即可像小黑盒一样自动抓取历年省赛获奖并脱敏展示。'
-                : '国赛与校赛支持手动添加、编辑和生成带「用户自己上传」标识的战绩海报。'}
-            </p>
-            <div className="mt-4 flex flex-wrap justify-center gap-2">
-              {filter !== 'national' && filter !== 'school' && (
+        {/* Bottom Proportion Bar (Overview) or Scope Footer Controls */}
+        <div className="relative mt-4 border-t border-white/15 pt-3">
+          {activeScope === 'all' ? (
+            proportionTotal === 0 ? (
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-white/70">
+                <span>暂无已认证的获奖记录，点击下方按钮即可认证国赛/校赛或登录同步省赛</span>
+              </div>
+            ) : (
+              <div className="space-y-1.5">
+                <div className="flex h-7 w-full overflow-hidden rounded-xl border border-white/15 bg-white/5 p-0.5 gap-1">
+                  {proportionSegments.map((seg) => (
+                    <button
+                      key={seg.id}
+                      type="button"
+                      onClick={() => setActiveScope(seg.id)}
+                      style={{
+                        width: `${Math.max(18, (seg.count / proportionTotal) * 100)}%`,
+                      }}
+                      title={`点击切换查看${seg.label}`}
+                      className={`tabular-nums flex items-center justify-center rounded-lg px-2 text-[11px] font-bold transition-transform hover:brightness-110 ${seg.barClass}`}
+                    >
+                      <span className="truncate">{seg.label}</span>
+                    </button>
+                  ))}
+                </div>
+                <p className="text-[10px] text-white/60">
+                  点击上方彩色条或顶栏可切换国赛 / 省赛 / 校赛单独查看与统计；点击「一块分享全部获奖」可合成一张总战绩海报
+                </p>
+              </div>
+            )
+          ) : activeScope === 'provincial' ? (
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div className="flex flex-wrap items-center gap-1.5">
+                {provincialAwardStore.records.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setShowAllProvincialEntries((v) => !v)}
+                    className="rounded-xl border border-white/25 bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-white/20"
+                  >
+                    {showAllProvincialEntries
+                      ? `仅看已获奖 (${provincialAwarded.length})`
+                      : `查看全部参赛记录 (${provincialAwardStore.records.length})`}
+                  </button>
+                )}
+                {provincialAwardStore.syncedAt && (
+                  <>
+                    <button
+                      type="button"
+                      disabled={syncingProv}
+                      onClick={() => void handleProvincialSync(true)}
+                      className="rounded-xl border border-white/20 bg-white/10 px-2.5 py-1 text-[11px] font-medium text-white/90 hover:bg-white/20"
+                    >
+                      切号重登
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onClearProvincialStore();
+                        onNotifyToast('已清除本地省赛同步记录');
+                      }}
+                      className="rounded-xl border border-white/15 px-2.5 py-1 text-[11px] text-white/70 hover:bg-white/10"
+                    >
+                      清空省赛
+                    </button>
+                  </>
+                )}
+              </div>
+              {provincialAwarded.length > 0 && (
                 <button
                   type="button"
-                  onClick={() => void handleProvincialSync(false)}
-                  className="inline-flex items-center gap-1 rounded-xl bg-brand-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-brand-700"
+                  onClick={() => openSummaryShare('provincial')}
+                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-200 hover:underline"
                 >
-                  <LogIn className="h-3.5 w-3.5" />
-                  <span>登录省赛同步</span>
-                </button>
-              )}
-              {(filter === 'all' || filter === 'national') && (
-                <button
-                  type="button"
-                  onClick={() => openNewEditor('national')}
-                  className="inline-flex items-center gap-1 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2 text-xs font-semibold text-amber-900 dark:border-amber-600/50 dark:bg-amber-500/15 dark:text-amber-200"
-                >
-                  <Plus className="h-3.5 w-3.5" />
-                  <span>添加国赛获奖</span>
-                </button>
-              )}
-              {(filter === 'all' || filter === 'school') && (
-                <button
-                  type="button"
-                  onClick={() => openNewEditor('school')}
-                  className="inline-flex items-center gap-1 rounded-xl border border-stone-200 bg-white px-3.5 py-2 text-xs font-semibold text-stone-700 dark:border-stone-700 dark:bg-canvas-darkSurface dark:text-stone-200"
-                >
-                  <Plus className="h-3.5 w-3.5" />
-                  <span>添加校赛获奖</span>
+                  <span>仅分享省赛图</span>
+                  <ChevronRight className="h-3.5 w-3.5" />
                 </button>
               )}
             </div>
-          </div>
-        )}
+          ) : (
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-white/80">
+              <span>
+                {activeScope === 'national'
+                  ? '支持从 84 项高教学会白名单国赛中直接点选，也可手动输入自定义国赛名称'
+                  : '支持从已收录校赛列表中直接点选关联，也可手动输入院系/校级比赛'}
+              </span>
+              {((activeScope === 'national' && nationalManualAwards.length > 0) ||
+                (activeScope === 'school' && schoolManualAwards.length > 0)) && (
+                <button
+                  type="button"
+                  onClick={() => openSummaryShare(activeScope)}
+                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-white hover:underline"
+                >
+                  <span>仅分享{activeScope === 'national' ? '国赛' : '校赛'}图</span>
+                  <ChevronRight className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+      </section>
 
-      {/* National User-Uploaded Cards */}
+      {/* Glass Quick Certification & Combined Share Strip */}
+      <section className="glass-panel flex flex-wrap items-center justify-between gap-2 rounded-2xl px-3.5 py-2.5">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => openNewEditor('national')}
+            className="inline-flex items-center gap-1 rounded-xl border border-amber-400/45 bg-amber-500/15 px-3 py-1.5 text-xs font-semibold text-amber-900 transition-colors hover:bg-amber-500/25 dark:text-amber-200"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            <span>国赛认证</span>
+          </button>
+          <button
+            type="button"
+            disabled={syncingProv}
+            onClick={() => void handleProvincialSync(false)}
+            className="inline-flex items-center gap-1 rounded-xl border border-emerald-400/45 bg-emerald-500/15 px-3 py-1.5 text-xs font-semibold text-emerald-900 transition-colors hover:bg-emerald-500/25 disabled:opacity-60 dark:text-emerald-200"
+          >
+            <LogIn className="h-3.5 w-3.5" />
+            <span>省赛同步</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => openNewEditor('school')}
+            className="inline-flex items-center gap-1 rounded-xl border border-sky-400/45 bg-sky-500/15 px-3 py-1.5 text-xs font-semibold text-sky-900 transition-colors hover:bg-sky-500/25 dark:text-sky-200"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            <span>校赛认证</span>
+          </button>
+        </div>
+
+        <button
+          type="button"
+          disabled={summary.totalAwards === 0}
+          onClick={() => openSummaryShare('all')}
+          className="glass-btn-primary inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs disabled:cursor-not-allowed disabled:opacity-45"
+        >
+          <ImageIcon className="h-3.5 w-3.5" />
+          <span>合并海报 · 一块分享</span>
+        </button>
+      </section>
+
+      {/* Empty State */}
+      {isCurrentScopeEmpty && (
+        <div className="glass-panel rounded-3xl px-5 py-10 text-center">
+          <Award className="mx-auto h-9 w-9 text-amber-500/90" />
+          <p className="mt-2.5 text-sm font-bold text-slate-900 dark:text-slate-50">
+            {activeScope === 'provincial'
+              ? '暂未同步到省赛获奖记录'
+              : activeScope === 'national'
+                ? '暂无国赛认证记录'
+                : activeScope === 'school'
+                  ? '暂无校赛认证记录'
+                  : '你的荣誉战绩墙还是空的'}
+          </p>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            {activeScope === 'provincial'
+              ? '点击上方「省赛同步」即可自动拉取历年省赛获奖并脱敏展示。'
+              : '支持直接从内置赛事目录搜索点选国赛/校赛奖项，并合并生成透明玻璃战绩海报一块分享。'}
+          </p>
+          <div className="mt-4 flex flex-wrap justify-center gap-2">
+            {(activeScope === 'all' || activeScope === 'national') && (
+              <button
+                type="button"
+                onClick={() => openNewEditor('national')}
+                className="inline-flex items-center gap-1 rounded-xl border border-amber-400/50 bg-amber-500/15 px-3.5 py-2 text-xs font-semibold text-amber-900 hover:bg-amber-500/25 dark:text-amber-200"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                <span>添加国赛认证</span>
+              </button>
+            )}
+            {(activeScope === 'all' || activeScope === 'provincial') && (
+              <button
+                type="button"
+                onClick={() => void handleProvincialSync(false)}
+                className="glass-btn-primary inline-flex items-center gap-1 rounded-xl px-3.5 py-2 text-xs"
+              >
+                <LogIn className="h-3.5 w-3.5" />
+                <span>登录省赛同步</span>
+              </button>
+            )}
+            {(activeScope === 'all' || activeScope === 'school') && (
+              <button
+                type="button"
+                onClick={() => openNewEditor('school')}
+                className="glass-pill-btn inline-flex items-center gap-1 rounded-xl px-3.5 py-2 text-xs font-semibold"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                <span>添加校赛认证</span>
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* National Stacked Showcase Cards */}
       {showNational && nationalManualAwards.length > 0 && (
         <div className="space-y-2.5">
-          <div className="flex items-center justify-between px-0.5">
-            <h3 className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">
-              <Medal className="h-4 w-4" />
-              <span>国家级竞赛获奖（{nationalManualAwards.length}）</span>
+          <div className="flex items-center justify-between px-1">
+            <h3 className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wider text-amber-800 dark:text-amber-300">
+              <Crown className="h-4 w-4" />
+              <span>国家级竞赛认证（{nationalManualAwards.length}）</span>
             </h3>
             <button
               type="button"
@@ -629,15 +839,15 @@ export function HonorsWallSection({
               + 新增国赛
             </button>
           </div>
-          <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-3 md:grid-cols-2">
             {nationalManualAwards.map((entry) => (
-              <ManualAwardCard
+              <ManualShowcaseCard
                 key={entry.id}
                 entry={entry}
                 onEdit={() => openEditManual(entry)}
                 onDelete={() => {
                   onRemoveManualAward(entry.id);
-                  onNotifyToast('已删除该国赛获奖记录');
+                  onNotifyToast('已删除该国赛认证记录');
                 }}
                 onShare={() => openSingleManualShare(entry)}
               />
@@ -646,53 +856,59 @@ export function HonorsWallSection({
         </div>
       )}
 
-      {/* Provincial Official Synced Cards */}
-      {showProvincial && provincialAwarded.length > 0 && (
+      {/* Provincial Official Synced Showcase Cards */}
+      {showProvincial && provincialDisplayedRecords.length > 0 && (
         <div className="space-y-2.5">
-          <div className="flex items-center justify-between px-0.5">
-            <h3 className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
+          <div className="flex items-center justify-between px-1">
+            <h3 className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wider text-emerald-800 dark:text-emerald-300">
               <Sparkles className="h-4 w-4" />
-              <span>省赛官方同步获奖（{provincialAwarded.length}）</span>
+              <span>
+                {activeScope === 'provincial' && showAllProvincialEntries
+                  ? `省赛全部参赛记录（${provincialDisplayedRecords.length}）`
+                  : `省赛官方认证获奖（${provincialDisplayedRecords.length}）`}
+              </span>
             </h3>
-            <span className="text-[11px] text-stone-400">来自辽宁省大创平台 · 脱敏展示</span>
+            <span className="text-[11px] text-slate-500 dark:text-slate-400">
+              来自辽宁省大创平台 · 脱敏展示
+            </span>
           </div>
-          <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-            {provincialAwarded.map((rec) => (
-              <ProvincialHonorCard
+          <div className="grid gap-3 md:grid-cols-2">
+            {provincialDisplayedRecords.map((rec) => (
+              <ProvincialShowcaseCard
                 key={rec.id}
                 record={rec}
-                onShare={() => openSingleProvincialShare(rec)}
+                onShare={rec.isAwarded ? () => openSingleProvincialShare(rec) : undefined}
               />
             ))}
           </div>
         </div>
       )}
 
-      {/* School User-Uploaded Cards */}
+      {/* School Stacked Showcase Cards */}
       {showSchool && schoolManualAwards.length > 0 && (
         <div className="space-y-2.5">
-          <div className="flex items-center justify-between px-0.5">
-            <h3 className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-brand-800 dark:text-brand-300">
-              <Award className="h-4 w-4" />
-              <span>校级竞赛获奖（{schoolManualAwards.length}）</span>
+          <div className="flex items-center justify-between px-1">
+            <h3 className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wider text-sky-800 dark:text-sky-300">
+              <GraduationCap className="h-4 w-4" />
+              <span>校级竞赛认证（{schoolManualAwards.length}）</span>
             </h3>
             <button
               type="button"
               onClick={() => openNewEditor('school')}
-              className="text-xs font-semibold text-brand-700 hover:underline dark:text-brand-300"
+              className="text-xs font-semibold text-sky-700 hover:underline dark:text-sky-300"
             >
               + 新增校赛
             </button>
           </div>
-          <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-3 md:grid-cols-2">
             {schoolManualAwards.map((entry) => (
-              <ManualAwardCard
+              <ManualShowcaseCard
                 key={entry.id}
                 entry={entry}
                 onEdit={() => openEditManual(entry)}
                 onDelete={() => {
                   onRemoveManualAward(entry.id);
-                  onNotifyToast('已删除该校赛获奖记录');
+                  onNotifyToast('已删除该校赛认证记录');
                 }}
                 onShare={() => openSingleManualShare(entry)}
               />
@@ -701,63 +917,45 @@ export function HonorsWallSection({
         </div>
       )}
 
-      {/* All Provincial Participations (including pending / not awarded) */}
-      {showParticipated && (
-        <div className="space-y-2.5">
-          {provincialAwardStore.records.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-stone-300 bg-white px-5 py-8 text-center text-xs text-stone-500 dark:border-stone-700 dark:bg-canvas-darkCard dark:text-stone-400">
-              暂无省赛同步记录，点击「登录省赛同步」即可拉取历年参赛与获奖状态。
-            </div>
-          ) : (
-            <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-              {provincialAwardStore.records.map((rec) => (
-                <ProvincialHonorCard
-                  key={rec.id}
-                  record={rec}
-                  onShare={rec.isAwarded ? () => openSingleProvincialShare(rec) : undefined}
-                />
-              ))}
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* Add/Edit National or School Award Modal */}
+      {/* Add/Edit National or School Award Modal (with Searchable CompetitionPicker) */}
       {editorOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/55 backdrop-blur-sm sm:items-center sm:p-4"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/55 backdrop-blur-sm sm:items-center sm:p-4"
           onClick={() => setEditorOpen(false)}
         >
           <div
             role="dialog"
             aria-modal="true"
-            aria-label={form.editingId ? '编辑获奖记录' : '添加获奖记录'}
+            aria-label={form.editingId ? '编辑获奖认证' : '添加获奖认证'}
             onClick={(e) => e.stopPropagation()}
-            className="flex max-h-[90vh] w-full max-w-lg flex-col rounded-t-2xl border border-stone-200 bg-white shadow-2xl sm:rounded-2xl dark:border-stone-700 dark:bg-canvas-darkCard"
+            className="glass-modal flex max-h-[90vh] w-full max-w-lg flex-col rounded-t-3xl sm:rounded-3xl"
           >
-            <div className="flex items-center justify-between border-b border-stone-100 px-4 py-3.5 dark:border-stone-800">
+            <div className="flex items-center justify-between border-b border-white/50 px-4 py-3.5 dark:border-white/10">
               <div>
-                <h3 className="text-sm font-bold text-stone-900 dark:text-stone-50">
+                <h3 className="text-sm font-bold text-slate-900 dark:text-slate-50">
                   {form.editingId
-                    ? `编辑${form.scope === 'national' ? '国赛' : '校赛'}获奖记录`
-                    : `添加${form.scope === 'national' ? '国赛' : '校赛'}获奖记录`}
+                    ? `编辑${form.scope === 'national' ? '国赛' : '校赛'}获奖认证`
+                    : `添加${form.scope === 'national' ? '国赛' : '校赛'}获奖认证`}
                 </h3>
-                <p className="text-[11px] text-stone-500 dark:text-stone-400">
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">
                   卡片与分享海报右下角会自动标注「用户自己上传」，姓名会自动脱敏
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setEditorOpen(false)}
-                className="rounded-lg p-1.5 text-stone-400 hover:bg-stone-100 dark:hover:bg-stone-800"
+                className="rounded-xl p-1.5 text-slate-400 hover:bg-white/60 dark:hover:bg-white/10"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <form onSubmit={handleSubmitEditor} className="flex-1 space-y-3 overflow-y-auto p-4 text-xs">
+            <form
+              onSubmit={handleSubmitEditor}
+              className="flex-1 space-y-3 overflow-y-auto p-4 text-xs"
+            >
               <div>
-                <span className="mb-1 block font-semibold text-stone-700 dark:text-stone-200">
+                <span className="mb-1 block font-semibold text-slate-800 dark:text-slate-100">
                   赛事级别归属
                 </span>
                 <div className="grid grid-cols-2 gap-2">
@@ -774,15 +972,16 @@ export function HonorsWallSection({
                         setForm((prev) => ({
                           ...prev,
                           scope: opt.id,
+                          linkedCompetitionId: null,
                           awardLevel: opt.id === 'national' ? 'national_1' : 'school_1',
                         }))
                       }
-                      className={`rounded-xl border px-3 py-2 font-semibold transition-colors ${
+                      className={`rounded-xl border px-3 py-2 font-semibold transition-all ${
                         form.scope === opt.id
                           ? opt.id === 'national'
-                            ? 'border-amber-500 bg-amber-50 text-amber-900 dark:bg-amber-500/20 dark:text-amber-200'
-                            : 'border-brand-600 bg-brand-50 text-brand-900 dark:bg-brand-500/20 dark:text-brand-200'
-                          : 'border-stone-200 text-stone-600 dark:border-stone-700 dark:text-stone-300'
+                            ? 'border-amber-400 bg-amber-500/20 text-amber-900 dark:text-amber-100'
+                            : 'border-brand-400 bg-brand-500/20 text-brand-900 dark:text-brand-100'
+                          : 'border-white/65 bg-white/40 text-slate-600 dark:border-white/10 dark:bg-white/5 dark:text-slate-300'
                       }`}
                     >
                       {opt.label}
@@ -791,39 +990,27 @@ export function HonorsWallSection({
                 </div>
               </div>
 
-              <label className="block space-y-1">
-                <span className="font-semibold text-stone-700 dark:text-stone-200">
-                  竞赛名称 *
-                </span>
-                <input
-                  type="text"
-                  list={form.scope === 'national' ? 'comphub-national-list' : 'comphub-school-list'}
-                  value={form.competitionTitle}
-                  onChange={(e) => {
-                    setForm((prev) => ({ ...prev, competitionTitle: e.target.value }));
-                    setFormError(null);
-                  }}
-                  placeholder={
-                    form.scope === 'national'
-                      ? '输入或选择白名单国赛（如：蓝桥杯全国总决赛）'
-                      : '输入或选择校赛名称（如：辽东学院数学建模校赛）'
-                  }
-                  className="w-full rounded-xl border border-stone-200 bg-canvas-light/60 px-3 py-2 text-xs text-stone-900 focus:border-brand-500 focus:outline-none dark:border-stone-700 dark:bg-canvas-darkSurface dark:text-stone-100"
-                />
-                <datalist id="comphub-national-list">
-                  {catalogItems.map((item) => (
-                    <option key={item.id} value={item.canonicalName} />
-                  ))}
-                </datalist>
-                <datalist id="comphub-school-list">
-                  {schoolOptions.map((item) => (
-                    <option key={item.id} value={item.title} />
-                  ))}
-                </datalist>
-              </label>
+              <CompetitionPicker
+                scope={form.scope}
+                value={form.competitionTitle}
+                options={form.scope === 'national' ? nationalPickerOptions : schoolPickerOptions}
+                placeholder={
+                  form.scope === 'national'
+                    ? '搜关键词或点右侧选白名单国赛（如：蓝桥杯）'
+                    : '搜关键词或点右侧选校赛（如：数学建模）'
+                }
+                onChange={(title, matchedId) => {
+                  setForm((prev) => ({
+                    ...prev,
+                    competitionTitle: title,
+                    linkedCompetitionId: matchedId,
+                  }));
+                  setFormError(null);
+                }}
+              />
 
               <label className="block space-y-1">
-                <span className="font-semibold text-stone-700 dark:text-stone-200">
+                <span className="font-semibold text-slate-800 dark:text-slate-100">
                   参赛作品 / 赛题名称（可选）
                 </span>
                 <input
@@ -831,13 +1018,13 @@ export function HonorsWallSection({
                   value={form.projectName}
                   onChange={(e) => setForm((prev) => ({ ...prev, projectName: e.target.value }))}
                   placeholder="例如：智能校园视觉巡检系统"
-                  className="w-full rounded-xl border border-stone-200 bg-canvas-light/60 px-3 py-2 text-xs text-stone-900 focus:border-brand-500 focus:outline-none dark:border-stone-700 dark:bg-canvas-darkSurface dark:text-stone-100"
+                  className="glass-input w-full text-xs"
                 />
               </label>
 
               <div className="grid grid-cols-2 gap-2.5">
                 <label className="block space-y-1">
-                  <span className="font-semibold text-stone-700 dark:text-stone-200">
+                  <span className="font-semibold text-slate-800 dark:text-slate-100">
                     获奖等级 *
                   </span>
                   <select
@@ -845,7 +1032,7 @@ export function HonorsWallSection({
                     onChange={(e) =>
                       setForm((prev) => ({ ...prev, awardLevel: e.target.value as AwardLevel }))
                     }
-                    className="w-full rounded-xl border border-stone-200 bg-canvas-light/60 px-2.5 py-2 text-xs text-stone-900 focus:border-brand-500 focus:outline-none dark:border-stone-700 dark:bg-canvas-darkSurface dark:text-stone-100"
+                    className="glass-input w-full text-xs"
                   >
                     {filteredAwardOptions.map((opt) => (
                       <option key={opt.id} value={opt.id}>
@@ -856,34 +1043,34 @@ export function HonorsWallSection({
                 </label>
 
                 <label className="block space-y-1">
-                  <span className="font-semibold text-stone-700 dark:text-stone-200">
+                  <span className="font-semibold text-slate-800 dark:text-slate-100">
                     自定义奖项名（可选）
                   </span>
                   <input
                     type="text"
                     value={form.awardLevelText}
-                    onChange={(e) => setForm((prev) => ({ ...prev, awardLevelText: e.target.value }))}
+                    onChange={(e) =>
+                      setForm((prev) => ({ ...prev, awardLevelText: e.target.value }))
+                    }
                     placeholder="如：特等奖 / 金奖"
-                    className="w-full rounded-xl border border-stone-200 bg-canvas-light/60 px-3 py-2 text-xs text-stone-900 focus:border-brand-500 focus:outline-none dark:border-stone-700 dark:bg-canvas-darkSurface dark:text-stone-100"
+                    className="glass-input w-full text-xs"
                   />
                 </label>
               </div>
 
               <div className="grid grid-cols-2 gap-2.5">
                 <label className="block space-y-1">
-                  <span className="font-semibold text-stone-700 dark:text-stone-200">
-                    获奖日期
-                  </span>
+                  <span className="font-semibold text-slate-800 dark:text-slate-100">获奖日期</span>
                   <input
                     type="date"
                     value={form.awardDate}
                     onChange={(e) => setForm((prev) => ({ ...prev, awardDate: e.target.value }))}
-                    className="w-full rounded-xl border border-stone-200 bg-canvas-light/60 px-2.5 py-2 text-xs text-stone-900 dark:border-stone-700 dark:bg-canvas-darkSurface dark:text-stone-100"
+                    className="glass-input w-full text-xs"
                   />
                 </label>
 
                 <label className="block space-y-1">
-                  <span className="font-semibold text-stone-700 dark:text-stone-200">
+                  <span className="font-semibold text-slate-800 dark:text-slate-100">
                     团队角色（可选）
                   </span>
                   <input
@@ -891,13 +1078,13 @@ export function HonorsWallSection({
                     value={form.teamRole}
                     onChange={(e) => setForm((prev) => ({ ...prev, teamRole: e.target.value }))}
                     placeholder="如：队长 / 个人赛"
-                    className="w-full rounded-xl border border-stone-200 bg-canvas-light/60 px-3 py-2 text-xs text-stone-900 focus:border-brand-500 focus:outline-none dark:border-stone-700 dark:bg-canvas-darkSurface dark:text-stone-100"
+                    className="glass-input w-full text-xs"
                   />
                 </label>
               </div>
 
               <label className="block space-y-1">
-                <span className="font-semibold text-stone-700 dark:text-stone-200">
+                <span className="font-semibold text-slate-800 dark:text-slate-100">
                   指导教师（保存自动脱敏）
                 </span>
                 <input
@@ -905,12 +1092,12 @@ export function HonorsWallSection({
                   value={form.advisorMasked}
                   onChange={(e) => setForm((prev) => ({ ...prev, advisorMasked: e.target.value }))}
                   placeholder="可选，例如：王老师（将存为 王**）"
-                  className="w-full rounded-xl border border-stone-200 bg-canvas-light/60 px-3 py-2 text-xs text-stone-900 focus:border-brand-500 focus:outline-none dark:border-stone-700 dark:bg-canvas-darkSurface dark:text-stone-100"
+                  className="glass-input w-full text-xs"
                 />
               </label>
 
               <label className="block space-y-1">
-                <span className="font-semibold text-stone-700 dark:text-stone-200">
+                <span className="font-semibold text-slate-800 dark:text-slate-100">
                   补充备注（自动屏蔽手机号/邮箱/身份证）
                 </span>
                 <input
@@ -918,24 +1105,21 @@ export function HonorsWallSection({
                   value={form.note}
                   onChange={(e) => setForm((prev) => ({ ...prev, note: e.target.value }))}
                   placeholder="例如：电子信息赛道 / A类重点赛事"
-                  className="w-full rounded-xl border border-stone-200 bg-canvas-light/60 px-3 py-2 text-xs text-stone-900 focus:border-brand-500 focus:outline-none dark:border-stone-700 dark:bg-canvas-darkSurface dark:text-stone-100"
+                  className="glass-input w-full text-xs"
                 />
               </label>
 
-              {formError && <p className="font-medium text-rose-600">{formError}</p>}
+              {formError && <p className="font-medium text-rose-600 dark:text-rose-400">{formError}</p>}
 
               <div className="flex items-center justify-end gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => setEditorOpen(false)}
-                  className="rounded-xl border border-stone-200 px-3.5 py-2 font-semibold text-stone-600 dark:border-stone-700 dark:text-stone-300"
+                  className="glass-pill-btn rounded-xl px-3.5 py-2 font-semibold"
                 >
                   取消
                 </button>
-                <button
-                  type="submit"
-                  className="rounded-xl bg-brand-600 px-4 py-2 font-semibold text-white hover:bg-brand-700"
-                >
+                <button type="submit" className="glass-btn-primary rounded-xl px-4 py-2">
                   {form.editingId ? '保存修改' : '确认添加'}
                 </button>
               </div>
@@ -944,10 +1128,10 @@ export function HonorsWallSection({
         </div>
       )}
 
-      {/* Share Poster Preview Modal */}
+      {/* Share Poster Preview Modal (Unified All-Awards-Together First) */}
       {shareOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/65 backdrop-blur-sm sm:items-center sm:p-4"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/65 backdrop-blur-sm sm:items-center sm:p-4"
           onClick={() => setShareOpen(false)}
         >
           <div
@@ -955,23 +1139,23 @@ export function HonorsWallSection({
             aria-modal="true"
             aria-label="分享竞赛战绩海报"
             onClick={(e) => e.stopPropagation()}
-            className="flex max-h-[92vh] w-full max-w-xl flex-col rounded-t-2xl border border-stone-200 bg-white shadow-2xl sm:rounded-2xl dark:border-stone-700 dark:bg-canvas-darkCard"
+            className="glass-modal flex max-h-[92vh] w-full max-w-xl flex-col rounded-t-3xl sm:rounded-3xl"
           >
-            <div className="flex items-center justify-between border-b border-stone-100 px-4 py-3 dark:border-stone-800">
+            <div className="flex items-center justify-between border-b border-white/50 px-4 py-3 dark:border-white/10">
               <div>
-                <h3 className="text-sm font-bold text-stone-900 dark:text-stone-50">
-                  战绩海报预览与分享
+                <h3 className="text-sm font-bold text-slate-900 dark:text-slate-50">
+                  战绩海报预览与一块分享
                 </h3>
-                <p className="text-[11px] text-stone-500 dark:text-stone-400">
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">
                   {posterHasUserUploaded
-                    ? '包含自填经历，海报右下角已自动加注「用户自己上传」'
-                    : '仅含省赛官方同步数据，个人标识已脱敏'}
+                    ? '将国赛、省赛、校赛获奖合并展示，右下角已自动加注「用户自己上传」'
+                    : '省赛官方同步战绩卡，个人标识已脱敏'}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setShareOpen(false)}
-                className="rounded-lg p-1.5 text-stone-400 hover:bg-stone-100 dark:hover:bg-stone-800"
+                className="rounded-xl p-1.5 text-slate-400 hover:bg-white/60 dark:hover:bg-white/10"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -982,7 +1166,7 @@ export function HonorsWallSection({
                 <div className="flex flex-wrap gap-1.5">
                   {(
                     [
-                      { id: 'all', label: '全部获奖汇总' },
+                      { id: 'all', label: '全部获奖一块分享' },
                       { id: 'national', label: '仅国赛经历' },
                       { id: 'provincial', label: '仅省赛官方' },
                       { id: 'school', label: '仅校赛经历' },
@@ -992,10 +1176,10 @@ export function HonorsWallSection({
                       key={opt.id}
                       type="button"
                       onClick={() => setShareScope(opt.id)}
-                      className={`rounded-lg px-2.5 py-1 font-semibold transition-colors ${
+                      className={`rounded-xl px-3 py-1.5 font-semibold transition-all ${
                         shareScope === opt.id
-                          ? 'bg-brand-600 text-white'
-                          : 'bg-canvas-surface text-stone-600 dark:bg-canvas-darkSurface dark:text-stone-300'
+                          ? 'glass-btn-primary'
+                          : 'glass-pill-btn'
                       }`}
                     >
                       {opt.label}
@@ -1005,7 +1189,7 @@ export function HonorsWallSection({
               )}
 
               <label className="block space-y-1">
-                <span className="font-semibold text-stone-700 dark:text-stone-200">
+                <span className="font-semibold text-slate-800 dark:text-slate-100">
                   海报展示昵称（已脱敏，可自定义）
                 </span>
                 <input
@@ -1013,12 +1197,12 @@ export function HonorsWallSection({
                   value={shareNickname}
                   onChange={(e) => setShareNickname(sanitizeDesensitizedText(e.target.value))}
                   placeholder="例如：张* / 辽东某参赛同学"
-                  className="w-full rounded-xl border border-stone-200 bg-canvas-light/60 px-3 py-1.5 text-xs text-stone-900 focus:border-brand-500 focus:outline-none dark:border-stone-700 dark:bg-canvas-darkSurface dark:text-stone-100"
+                  className="glass-input w-full py-1.5 text-xs"
                 />
               </label>
 
               {posterUrl && (
-                <div className="overflow-hidden rounded-xl border border-stone-200 bg-stone-950 dark:border-stone-700">
+                <div className="overflow-hidden rounded-2xl border border-white/25 bg-slate-950 shadow-lg">
                   <img
                     src={posterUrl}
                     alt="竞赛荣誉战绩海报预览"
@@ -1028,11 +1212,11 @@ export function HonorsWallSection({
               )}
             </div>
 
-            <div className="pb-safe flex flex-wrap items-center justify-end gap-2 border-t border-stone-100 px-4 py-3 dark:border-stone-800">
+            <div className="pb-safe flex flex-wrap items-center justify-end gap-2 border-t border-white/50 px-4 py-3 dark:border-white/10">
               <button
                 type="button"
                 onClick={() => void handleShareText()}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-stone-200 px-3.5 py-2 text-xs font-semibold text-stone-700 hover:border-brand-400 dark:border-stone-700 dark:text-stone-200"
+                className="glass-pill-btn inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold"
               >
                 <Copy className="h-3.5 w-3.5" />
                 <span>分享 / 复制文本</span>
@@ -1041,7 +1225,7 @@ export function HonorsWallSection({
                 type="button"
                 disabled={!posterUrl || sharingPoster}
                 onClick={() => void handleSharePosterPng()}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-amber-500 px-4 py-2 text-xs font-bold text-stone-950 hover:bg-amber-400 disabled:opacity-50"
+                className="glass-btn-primary inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs disabled:opacity-50"
               >
                 <ImageIcon className="h-3.5 w-3.5" />
                 <span>{sharingPoster ? '生成中…' : '分享 / 保存高清海报'}</span>
@@ -1054,7 +1238,7 @@ export function HonorsWallSection({
   );
 }
 
-function ProvincialHonorCard({
+function ProvincialShowcaseCard({
   record,
   onShare,
 }: {
@@ -1062,68 +1246,80 @@ function ProvincialHonorCard({
   onShare?: () => void;
 }) {
   return (
-    <article className="relative flex min-w-0 flex-col justify-between rounded-2xl border border-emerald-200/90 bg-white p-3.5 shadow-card transition-shadow hover:shadow-card-hover dark:border-emerald-800/50 dark:bg-canvas-darkCard">
-      <div>
+    <article className="glass-card glass-card-hover relative flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl border-emerald-300/60 p-4 dark:border-emerald-400/25">
+      <div className="pointer-events-none absolute -right-4 -top-4 text-emerald-500/10">
+        <ShieldCheck className="h-24 w-24" />
+      </div>
+
+      <div className="relative">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-1.5">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="inline-flex items-center gap-1 rounded-md bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-900 dark:bg-emerald-500/20 dark:text-emerald-200">
+            <span className="inline-flex items-center gap-1 rounded-lg border border-emerald-400/40 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-800 dark:text-emerald-200">
               <CheckCircle2 className="h-3 w-3" />
-              省赛官方同步
+              省赛官方认证
             </span>
             {record.year && (
-              <span className="tabular-nums rounded-md bg-stone-100 px-1.5 py-0.5 text-[10px] font-semibold text-stone-600 dark:bg-stone-800 dark:text-stone-300">
+              <span className="tabular-nums rounded-lg bg-white/60 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600 dark:bg-white/10 dark:text-slate-300">
                 {record.year}
               </span>
             )}
           </div>
-
-          <span
-            className={`rounded-lg px-2 py-0.5 text-[11px] font-bold ${
-              record.isAwarded
-                ? 'bg-amber-100 text-amber-900 ring-1 ring-inset ring-amber-300/80 dark:bg-amber-500/20 dark:text-amber-200'
-                : 'bg-stone-100 text-stone-600 dark:bg-stone-800 dark:text-stone-300'
-            }`}
-          >
-            {record.awardLevelName || (record.isAwarded ? '已获奖' : record.statusText)}
-          </span>
+          {onShare && (
+            <button
+              type="button"
+              onClick={onShare}
+              aria-label="单独分享该省赛记录"
+              className="glass-pill-btn inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-[10px] font-semibold"
+            >
+              <Share2 className="h-3 w-3" />
+              <span>分享</span>
+            </button>
+          )}
         </div>
 
-        <h4 className="line-clamp-2 text-sm font-bold leading-snug text-stone-900 dark:text-stone-50">
+        <h4 className="line-clamp-2 text-sm font-bold leading-snug text-slate-900 dark:text-slate-50">
           {record.competitionName}
         </h4>
-        <p className="mt-1 text-xs font-medium text-brand-700 dark:text-brand-300">
+        <p className="mt-1 truncate text-xs font-medium text-brand-700 dark:text-brand-300">
           作品：{record.projectName}
         </p>
 
-        <div className="mt-2 space-y-0.5 text-[11px] text-stone-500 dark:text-stone-400">
-          {record.trackName && <p>赛道：{record.trackName}</p>}
-          <p className="tabular-nums">
-            状态：{record.statusText}
-            {record.awardDate ? ` · ${record.awardDate}` : ''}
-          </p>
-          {record.certificateNoMasked && (
-            <p className="tabular-nums">证书号（脱敏）：{record.certificateNoMasked}</p>
-          )}
+        {/* Xiaoheihe-style 3-column stat bar */}
+        <div className="glass-sub mt-3 grid grid-cols-3 gap-2 rounded-xl px-3 py-2">
+          <div className="min-w-0">
+            <p className="truncate text-[10px] text-slate-500 dark:text-slate-400">获奖等级</p>
+            <p className="truncate text-xs font-extrabold text-emerald-700 dark:text-emerald-300">
+              {record.awardLevelName || (record.isAwarded ? '已获奖' : record.statusText)}
+            </p>
+          </div>
+          <div className="min-w-0">
+            <p className="truncate text-[10px] text-slate-500 dark:text-slate-400">日期 / 年份</p>
+            <p className="tabular-nums truncate text-xs font-bold text-slate-800 dark:text-slate-100">
+              {record.awardDate || (record.year ? `${record.year}年` : '—')}
+            </p>
+          </div>
+          <div className="min-w-0">
+            <p className="truncate text-[10px] text-slate-500 dark:text-slate-400">赛道 / 状态</p>
+            <p className="truncate text-xs font-bold text-slate-800 dark:text-slate-100">
+              {record.trackName || record.statusText}
+            </p>
+          </div>
         </div>
       </div>
 
-      {onShare && (
-        <div className="mt-3 flex items-center justify-end border-t border-stone-100 pt-2 dark:border-stone-800">
-          <button
-            type="button"
-            onClick={onShare}
-            className="inline-flex items-center gap-1 rounded-lg border border-stone-200 px-2.5 py-1 text-[11px] font-semibold text-stone-700 hover:border-brand-400 dark:border-stone-700 dark:text-stone-200"
-          >
-            <Share2 className="h-3 w-3" />
-            <span>分享战绩</span>
-          </button>
-        </div>
-      )}
+      <div className="relative mt-2.5 flex items-center justify-between gap-2 text-[10px] text-slate-500 dark:text-slate-400">
+        <span className="tabular-nums truncate">
+          {record.certificateNoMasked ? `证书（脱敏）：${record.certificateNoMasked}` : record.statusText}
+        </span>
+        <span className="shrink-0 rounded-md border border-emerald-400/35 bg-emerald-500/10 px-1.5 py-0.5 font-semibold text-emerald-700 dark:text-emerald-200">
+          官方脱敏同步
+        </span>
+      </div>
     </article>
   );
 }
 
-function ManualAwardCard({
+function ManualShowcaseCard({
   entry,
   onEdit,
   onDelete,
@@ -1139,67 +1335,102 @@ function ManualAwardCard({
 
   return (
     <article
-      className={`relative flex min-w-0 flex-col justify-between rounded-2xl border bg-white p-3.5 shadow-card transition-shadow hover:shadow-card-hover dark:bg-canvas-darkCard ${
+      className={`glass-card glass-card-hover relative flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl p-4 ${
         isNational
-          ? 'border-amber-300/85 dark:border-amber-600/45'
-          : 'border-brand-200/90 dark:border-brand-700/50'
+          ? 'border-amber-300/65 dark:border-amber-400/30'
+          : 'border-sky-300/65 dark:border-sky-400/30'
       }`}
     >
-      <div>
+      <div
+        className={`pointer-events-none absolute -right-4 -top-4 ${
+          isNational ? 'text-amber-500/10' : 'text-sky-500/10'
+        }`}
+      >
+        <Medal className="h-24 w-24" />
+      </div>
+
+      <div className="relative">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-1.5">
           <div className="flex flex-wrap items-center gap-1.5">
             <span
-              className={`rounded-md px-2 py-0.5 text-[10px] font-bold ${
+              className={`rounded-lg border px-2 py-0.5 text-[10px] font-bold ${
                 isNational
-                  ? 'bg-amber-100 text-amber-900 dark:bg-amber-500/20 dark:text-amber-200'
-                  : 'bg-brand-100 text-brand-900 dark:bg-brand-500/20 dark:text-brand-200'
+                  ? 'border-amber-400/45 bg-amber-500/15 text-amber-800 dark:text-amber-200'
+                  : 'border-sky-400/45 bg-sky-500/15 text-sky-800 dark:text-sky-200'
               }`}
             >
-              {isNational ? '国赛' : '校赛'}
+              {isNational ? '国赛认证' : '校赛认证'}
             </span>
             {entry.year && (
-              <span className="tabular-nums rounded-md bg-stone-100 px-1.5 py-0.5 text-[10px] font-semibold text-stone-600 dark:bg-stone-800 dark:text-stone-300">
+              <span className="tabular-nums rounded-lg bg-white/60 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600 dark:bg-white/10 dark:text-slate-300">
                 {entry.year}
               </span>
             )}
           </div>
 
           <span
-            className={`rounded-lg px-2 py-0.5 text-[11px] font-bold ${
+            className={`rounded-lg px-2 py-0.5 text-[11px] font-bold text-white shadow-sm ${
               isNational
-                ? 'bg-gradient-to-r from-amber-500 to-orange-500 text-white'
-                : 'bg-brand-600 text-white'
+                ? 'bg-gradient-to-r from-amber-500 to-orange-500'
+                : 'bg-gradient-to-r from-brand-500 to-sky-500'
             }`}
           >
             {awardLabel}
           </span>
         </div>
 
-        <h4 className="line-clamp-2 text-sm font-bold leading-snug text-stone-900 dark:text-stone-50">
+        <h4 className="line-clamp-2 text-sm font-bold leading-snug text-slate-900 dark:text-slate-50">
           {entry.competitionTitle}
         </h4>
         {entry.projectName && (
-          <p className="mt-1 text-xs font-medium text-stone-700 dark:text-stone-200">
+          <p className="mt-1 truncate text-xs font-medium text-slate-700 dark:text-slate-200">
             作品：{entry.projectName}
           </p>
         )}
 
-        <div className="mt-2 space-y-0.5 text-[11px] text-stone-500 dark:text-stone-400">
-          {entry.awardDate && <p className="tabular-nums">获奖日期：{entry.awardDate}</p>}
-          {entry.teamRole && <p>担任角色：{entry.teamRole}</p>}
-          {entry.advisorMasked && <p>指导教师：{entry.advisorMasked}</p>}
-          {entry.note && <p className="line-clamp-2">备注：{entry.note}</p>}
+        {/* Xiaoheihe-style 3-column stat bar */}
+        <div className="glass-sub mt-3 grid grid-cols-3 gap-2 rounded-xl px-3 py-2">
+          <div className="min-w-0">
+            <p className="truncate text-[10px] text-slate-500 dark:text-slate-400">获奖等级</p>
+            <p
+              className={`truncate text-xs font-extrabold ${
+                isNational
+                  ? 'text-amber-700 dark:text-amber-300'
+                  : 'text-sky-700 dark:text-sky-300'
+              }`}
+            >
+              {awardLabel}
+            </p>
+          </div>
+          <div className="min-w-0">
+            <p className="truncate text-[10px] text-slate-500 dark:text-slate-400">获奖日期</p>
+            <p className="tabular-nums truncate text-xs font-bold text-slate-800 dark:text-slate-100">
+              {entry.awardDate || (entry.year ? `${entry.year}年` : '—')}
+            </p>
+          </div>
+          <div className="min-w-0">
+            <p className="truncate text-[10px] text-slate-500 dark:text-slate-400">团队 / 指导</p>
+            <p className="truncate text-xs font-bold text-slate-800 dark:text-slate-100">
+              {entry.teamRole || entry.advisorMasked || '参赛记录'}
+            </p>
+          </div>
         </div>
+
+        {entry.note && (
+          <p className="mt-2 line-clamp-1 text-[11px] text-slate-500 dark:text-slate-400">
+            备注：{entry.note}
+          </p>
+        )}
       </div>
 
       {/* Bottom row: actions on left, mandatory 用户自己上传 badge on bottom-right */}
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-stone-100 pt-2.5 dark:border-stone-800">
+      <div className="relative mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-white/45 pt-2.5 dark:border-white/10">
         <div className="flex items-center gap-1">
           <button
             type="button"
             onClick={onEdit}
             aria-label="编辑"
-            className="inline-flex items-center gap-1 rounded-lg border border-stone-200 px-2 py-1 text-[11px] font-medium text-stone-600 hover:border-brand-400 hover:text-brand-700 dark:border-stone-700 dark:text-stone-300"
+            className="glass-pill-btn inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium"
           >
             <Edit3 className="h-3 w-3" />
             <span>编辑</span>
@@ -1208,7 +1439,7 @@ function ManualAwardCard({
             type="button"
             onClick={onShare}
             aria-label="分享"
-            className="inline-flex items-center gap-1 rounded-lg border border-stone-200 px-2 py-1 text-[11px] font-medium text-stone-600 hover:border-brand-400 hover:text-brand-700 dark:border-stone-700 dark:text-stone-300"
+            className="glass-pill-btn inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium"
           >
             <Share2 className="h-3 w-3" />
             <span>分享</span>
@@ -1217,13 +1448,13 @@ function ManualAwardCard({
             type="button"
             onClick={onDelete}
             aria-label="删除"
-            className="rounded-lg p-1 text-stone-400 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-500/15"
+            className="rounded-lg p-1 text-slate-400 hover:bg-rose-500/15 hover:text-rose-600 dark:hover:text-rose-300"
           >
             <Trash2 className="h-3.5 w-3.5" />
           </button>
         </div>
 
-        <span className="inline-flex items-center gap-1 rounded-md border border-amber-300/80 bg-amber-50/90 px-2 py-0.5 text-[10px] font-semibold text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-200">
+        <span className="inline-flex items-center gap-1 rounded-md border border-amber-400/45 bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold text-amber-900 dark:text-amber-200">
           <UserCheck className="h-3 w-3" />
           <span>用户自己上传</span>
         </span>

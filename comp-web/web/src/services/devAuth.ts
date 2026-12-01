@@ -96,7 +96,7 @@ export function sha256Hex(message: string): string {
 export const DEV_CODE_SALT = 'comphub-dev-gate-v1::';
 export const DEV_HASH_ROUNDS = 1000;
 export const BUILTIN_DEV_CODE_HASH =
-  'b4dce4816034d0dc19ea29895886532c3904a51186a6ff713943c941574c38da';
+  '606ef79fda56dfa81df6ce7a761c39fcc6d680b4db7118a2b3b9e9d0925bb2a7';
 
 export function hashDevCode(input: string): string {
   let digest = input.trim();

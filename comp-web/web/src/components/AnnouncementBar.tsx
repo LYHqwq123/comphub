@@ -7,21 +7,21 @@ import { formatTimestamp } from '../utils/dates';
 const LEVEL_META: Record<AnnouncementLevel, { label: string; badgeClass: string; boxClass: string }> = {
   important: {
     label: '重要通知',
-    badgeClass: 'bg-rose-600 text-white',
+    badgeClass: 'bg-rose-500 text-white',
     boxClass:
-      'border-rose-300/90 bg-rose-50/85 text-rose-950 dark:border-rose-500/40 dark:bg-rose-950/30 dark:text-rose-100',
+      'glass-panel border-rose-300/70 bg-rose-500/10 text-rose-950 dark:border-rose-400/30 dark:text-rose-100',
   },
   update: {
     label: '版本更新',
-    badgeClass: 'bg-brand-600 text-white',
+    badgeClass: 'bg-brand-500 text-white',
     boxClass:
-      'border-brand-300/90 bg-brand-50/85 text-brand-950 dark:border-brand-700/60 dark:bg-brand-950/30 dark:text-brand-100',
+      'glass-panel border-brand-300/70 bg-brand-500/10 text-brand-950 dark:border-brand-400/30 dark:text-brand-100',
   },
   info: {
     label: '平台公告',
-    badgeClass: 'bg-stone-700 text-white dark:bg-stone-200 dark:text-stone-900',
+    badgeClass: 'bg-slate-700 text-white dark:bg-slate-200 dark:text-slate-900',
     boxClass:
-      'border-stone-200/90 bg-white text-stone-900 dark:border-stone-700 dark:bg-canvas-darkCard dark:text-stone-100',
+      'glass-panel text-slate-900 dark:text-slate-100',
   },
 };
 
@@ -154,7 +154,7 @@ export function AnnouncementModal({
         aria-modal="true"
         aria-label="平台公告栏"
         onClick={(e) => e.stopPropagation()}
-        className="max-h-[85vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-stone-200 bg-white p-5 shadow-2xl dark:border-stone-700 dark:bg-canvas-darkCard"
+        className="glass-modal max-h-[85vh] w-full max-w-xl overflow-y-auto rounded-3xl p-5"
       >
         <div className="mb-4 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">

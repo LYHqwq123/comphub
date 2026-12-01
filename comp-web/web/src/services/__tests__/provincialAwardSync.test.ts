@@ -120,9 +120,15 @@ describe('provincial award sync & 3-tier honors summary', () => {
       provincialCount: 1,
       schoolCount: 1,
       provincialTotalEntries: 2,
+      firstPrizeCount: 1,
+      secondPrizeCount: 1,
+      thirdPrizeCount: 1,
       national_2: 1,
+      nationalOther: 0,
       provincial_3: 1,
+      provincialOther: 0,
       school_1: 1,
+      schoolOther: 0,
     });
 
     const shareAll = formatHonorsShareText({
@@ -132,6 +138,7 @@ describe('provincial award sync & 3-tier honors summary', () => {
       manualAwards,
       todayIso: '2026-12-01',
     });
+    expect(shareAll).toContain('奖项分布：一等奖 1 · 二等奖 1 · 三等奖 1');
     expect(shareAll).toContain('[国赛] 第十七届蓝桥杯全国总决赛');
     expect(shareAll).toContain('[省赛] 2026年辽宁省两岸新锐设计竞赛“华灿奖”');
     expect(shareAll).toContain('[校赛] 辽东学院数学建模校赛');

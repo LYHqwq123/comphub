@@ -58,14 +58,14 @@ export function UrgentStrip({
   if (urgentItems.length === 0) return null;
 
   return (
-    <section className="rounded-2xl border border-rose-200/80 bg-gradient-to-r from-rose-50/75 via-amber-50/40 to-white p-3.5 shadow-card dark:border-rose-800/45 dark:from-rose-950/25 dark:via-canvas-darkCard dark:to-canvas-darkCard">
+    <section className="glass-panel rounded-2xl border-rose-300/55 bg-gradient-to-r from-rose-500/10 via-pink-500/5 to-white/55 p-3.5 dark:border-rose-400/25 dark:from-rose-950/35 dark:via-slate-900/55 dark:to-slate-900/50">
       <div className="mb-2.5 flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5">
           <Flame className="h-4 w-4 text-rose-600 dark:text-rose-400" />
-          <h2 className="text-xs font-bold text-stone-900 sm:text-sm dark:text-stone-50">
+          <h2 className="text-xs font-bold text-slate-900 sm:text-sm dark:text-slate-50">
             近期紧急截止 / 进行中速览
           </h2>
-          <span className="tabular-nums rounded-full bg-rose-600 px-1.5 py-0.5 text-[10px] font-bold text-white">
+          <span className="tabular-nums rounded-full bg-rose-500 px-1.5 py-0.5 text-[10px] font-bold text-white">
             {urgentItems.length}
           </span>
         </div>
@@ -82,36 +82,36 @@ export function UrgentStrip({
         {urgentItems.map(({ item, badge, urgent }) => (
           <div
             key={item.id}
-            className="flex w-64 shrink-0 flex-col justify-between rounded-xl border border-stone-200/90 bg-white p-3 shadow-sm dark:border-stone-700 dark:bg-canvas-darkSurface"
+            className="glass-card glass-card-hover flex w-64 shrink-0 flex-col justify-between rounded-xl p-3"
           >
             <div>
               <div className="mb-1.5 flex items-center justify-between gap-1.5">
                 <span
                   className={`tabular-nums inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-semibold ${
                     urgent
-                      ? 'bg-rose-600 text-white'
-                      : 'bg-brand-100 text-brand-800 dark:bg-brand-500/20 dark:text-brand-200'
+                      ? 'bg-rose-500 text-white'
+                      : 'bg-brand-500/15 text-brand-800 dark:text-brand-200'
                   }`}
                 >
                   <Clock className="h-2.5 w-2.5" />
                   {badge}
                 </span>
-                <span className="truncate text-[10px] text-stone-400">{item.sourceName}</span>
+                <span className="truncate text-[10px] text-slate-400">{item.sourceName}</span>
               </div>
               <button
                 type="button"
                 onClick={() => (onOpenDetail ? onOpenDetail(item) : void openExternalUrl(item.url))}
-                className="line-clamp-2 text-left text-xs font-semibold leading-snug text-stone-900 hover:text-brand-700 dark:text-stone-100 dark:hover:text-brand-300"
+                className="line-clamp-2 text-left text-xs font-semibold leading-snug text-slate-900 hover:text-brand-700 dark:text-slate-100 dark:hover:text-brand-300"
               >
                 {item.title}
               </button>
             </div>
 
-            <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-stone-100 pt-2 dark:border-stone-800">
+            <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-white/45 pt-2 dark:border-white/10">
               <button
                 type="button"
                 onClick={() => onSummarize(item)}
-                className="inline-flex items-center gap-1 rounded-md bg-brand-50 px-2 py-0.5 text-[11px] font-semibold text-brand-700 hover:bg-brand-100 dark:bg-brand-500/20 dark:text-brand-200"
+                className="inline-flex items-center gap-1 rounded-md bg-brand-500/15 px-2 py-0.5 text-[11px] font-semibold text-brand-700 hover:bg-brand-500/25 dark:text-brand-200"
               >
                 <Sparkles className="h-3 w-3" />
                 <span>AI 总结</span>
@@ -119,7 +119,7 @@ export function UrgentStrip({
               <button
                 type="button"
                 onClick={() => void openExternalUrl(item.url)}
-                className="inline-flex items-center gap-0.5 text-[11px] font-medium text-stone-500 hover:text-brand-700 dark:text-stone-400"
+                className="inline-flex items-center gap-0.5 text-[11px] font-medium text-slate-500 hover:text-brand-700 dark:text-slate-400"
               >
                 <span>去报名</span>
                 <ExternalLink className="h-3 w-3" />

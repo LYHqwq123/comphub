@@ -564,9 +564,10 @@ export default function App() {
 
   if (!dataset) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-canvas-light dark:bg-canvas-dark">
-        <div className="flex flex-col items-center gap-3 text-stone-500 dark:text-stone-400">
-          <RefreshCw className="h-6 w-6 animate-spin text-brand-600" />
+      <div className="relative flex min-h-screen items-center justify-center">
+        <div className="axolotl-bg" />
+        <div className="glass-panel flex flex-col items-center gap-3 rounded-3xl px-8 py-6 text-slate-600 dark:text-slate-300">
+          <RefreshCw className="h-6 w-6 animate-spin text-brand-500" />
           <p className="text-sm font-medium">正在同步校赛与省赛数据…</p>
         </div>
       </div>
@@ -577,7 +578,8 @@ export default function App() {
   const remainingCount = filteredCompetitions.length - pagedCompetitions.length;
 
   return (
-    <div className="min-h-screen bg-canvas-light pb-20 text-[#16211B] md:pb-10 dark:bg-canvas-dark dark:text-[#EAF1EC]">
+    <div className="relative min-h-screen pb-24 text-slate-900 md:pb-10 dark:text-slate-100">
+      <div className="axolotl-bg" />
       <Header
         activeTab={activeTab}
         onChangeTab={setActiveTab}
@@ -610,7 +612,7 @@ export default function App() {
 
           {/* Fallback Mode Notice */}
           {dataset.isMockFallback && (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-amber-300/90 bg-amber-50/90 px-4 py-2.5 text-xs text-amber-950 dark:border-amber-500/35 dark:bg-amber-500/10 dark:text-amber-100">
+            <div className="glass-panel flex flex-wrap items-center justify-between gap-2 rounded-2xl border-amber-300/60 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-950 dark:border-amber-400/30 dark:text-amber-100">
               <div className="flex items-center gap-2">
                 <AlertCircle className="h-4 w-4 shrink-0 text-amber-700 dark:text-amber-300" />
                 <span>
@@ -622,7 +624,7 @@ export default function App() {
                 type="button"
                 onClick={() => void refreshData()}
                 disabled={refreshing}
-                className="inline-flex items-center gap-1 rounded-lg bg-amber-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-amber-700 disabled:opacity-50"
+                className="inline-flex items-center gap-1 rounded-lg bg-amber-500 px-2.5 py-1 text-xs font-semibold text-white hover:bg-amber-600 disabled:opacity-50"
               >
                 <RefreshCw className={`h-3 w-3 ${refreshing ? 'animate-spin' : ''}`} />
                 <span>检测真实数据</span>
@@ -699,7 +701,7 @@ export default function App() {
               />
 
               {newIds.size > 0 && (
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-emerald-300/80 bg-emerald-50/85 px-4 py-2.5 text-xs text-emerald-950 dark:border-emerald-700/60 dark:bg-emerald-950/35 dark:text-emerald-100">
+                <div className="glass-panel flex flex-wrap items-center justify-between gap-2 rounded-2xl border-emerald-400/45 bg-emerald-500/10 px-4 py-2.5 text-xs text-emerald-950 dark:border-emerald-400/30 dark:text-emerald-100">
                   <div className="flex items-center gap-2">
                     <Sparkles className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
                     <span>
@@ -717,7 +719,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={markAllSeen}
-                      className="inline-flex items-center gap-1 rounded-lg border border-emerald-300 bg-white px-2.5 py-1 font-medium text-emerald-800 hover:bg-emerald-100 dark:border-emerald-700 dark:bg-canvas-darkSurface dark:text-emerald-200"
+                      className="glass-pill-btn inline-flex items-center gap-1 rounded-lg px-2.5 py-1 font-medium"
                     >
                       <CheckCheck className="h-3.5 w-3.5" />
                       <span>全部标为已阅</span>
@@ -743,9 +745,9 @@ export default function App() {
                 focusCategoryCount={focusCategories.length}
               />
 
-              <div className="flex flex-wrap items-center justify-between gap-2 px-0.5 text-xs text-stone-500 dark:text-stone-400">
+              <div className="flex flex-wrap items-center justify-between gap-2 px-0.5 text-xs text-slate-600 dark:text-slate-300">
                 <span className="tabular-nums">
-                  共找到 <strong className="text-stone-900 dark:text-stone-100">{filteredCompetitions.length}</strong> 项赛事
+                  共找到 <strong className="text-slate-900 dark:text-slate-50">{filteredCompetitions.length}</strong> 项赛事
                   {filters.category !== 'all' || filters.tier !== 'all' || filters.query.trim()
                     ? '（已按条件筛选）'
                     : ''}
@@ -760,25 +762,25 @@ export default function App() {
               </div>
 
               {filteredCompetitions.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-stone-300 bg-white px-6 py-12 text-center dark:border-stone-700 dark:bg-canvas-darkCard">
-                  <p className="text-sm font-semibold text-stone-700 dark:text-stone-200">
+                <div className="glass-panel rounded-3xl px-6 py-12 text-center">
+                  <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">
                     没有符合当前筛选条件的比赛
                   </p>
-                  <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
+                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                     可以尝试重置筛选条件，或前往「白名单目录」查看往年惯例赛程与官方网站。
                   </p>
                   <div className="mt-4 flex justify-center gap-2">
                     <button
                       type="button"
                       onClick={() => setFilters(DEFAULT_FILTERS)}
-                      className="rounded-xl bg-brand-600 px-4 py-2 text-xs font-semibold text-white hover:bg-brand-700"
+                      className="glass-btn-primary rounded-xl px-4 py-2 text-xs"
                     >
                       重置全部筛选
                     </button>
                     <button
                       type="button"
                       onClick={() => setActiveTab('catalog')}
-                      className="rounded-xl border border-stone-200 px-4 py-2 text-xs font-semibold text-stone-700 hover:bg-canvas-surface dark:border-stone-700 dark:text-stone-200"
+                      className="glass-pill-btn rounded-xl px-4 py-2 text-xs font-semibold"
                     >
                       查看白名单目录
                     </button>
@@ -810,7 +812,7 @@ export default function App() {
                       <button
                         type="button"
                         onClick={() => setVisibleLimit((prev) => prev + PAGE_SIZE)}
-                        className="rounded-xl border border-stone-300 bg-white px-5 py-2 text-xs font-semibold text-stone-700 shadow-sm transition-colors hover:border-brand-400 hover:text-brand-700 dark:border-stone-700 dark:bg-canvas-darkCard dark:text-stone-200"
+                        className="glass-pill-btn rounded-xl px-5 py-2 text-xs font-semibold shadow-sm"
                       >
                         加载更多（剩余 {remainingCount} 项）
                       </button>
@@ -926,7 +928,7 @@ export default function App() {
           )}
 
           {/* Footer Disclaimer */}
-          <footer className="border-t border-stone-200/80 pt-5 text-center text-[11px] leading-relaxed text-stone-500 dark:border-stone-800 dark:text-stone-400">
+          <footer className="border-t border-white/50 pt-5 text-center text-[11px] leading-relaxed text-slate-500 dark:border-white/10 dark:text-slate-400">
             <p>{dataset.catalog.disclaimer || OFFICIAL_DISCLAIMER}</p>
             <p className="mt-1">
               报名资格、实际截止时间与附件材料请以各主办平台网页为准 · CompHub{' '}
@@ -1020,27 +1022,27 @@ function KpiTile({
   onClick: () => void;
 }) {
   const iconTone = {
-    neutral: 'bg-canvas-surface text-stone-700 dark:bg-canvas-darkSurface dark:text-stone-200',
-    brand: 'bg-brand-100 text-brand-700 dark:bg-brand-500/20 dark:text-brand-300',
-    emerald: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300',
-    amber: 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300',
+    neutral: 'bg-white/75 text-slate-700 border border-white/80 dark:bg-white/10 dark:text-slate-100 dark:border-white/15',
+    brand: 'bg-brand-500/15 text-brand-700 border border-brand-400/30 dark:text-brand-200',
+    emerald: 'bg-emerald-500/15 text-emerald-700 border border-emerald-400/30 dark:text-emerald-200',
+    amber: 'bg-amber-500/15 text-amber-800 border border-amber-400/35 dark:text-amber-200',
   }[accent];
 
   return (
     <button
       type="button"
       onClick={onClick}
-      className="flex items-center gap-3 rounded-2xl border border-stone-200/80 bg-white p-3.5 text-left shadow-card transition-all hover:border-brand-300 hover:shadow-card-hover dark:border-stone-800 dark:bg-canvas-darkCard dark:hover:border-brand-700"
+      className="glass-card glass-card-hover flex items-center gap-3 rounded-2xl p-3.5 text-left"
     >
-      <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${iconTone}`}>
+      <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl backdrop-blur-md ${iconTone}`}>
         <Icon className="h-5 w-5" />
       </span>
       <div className="min-w-0">
-        <p className="text-[11px] font-medium text-stone-500 dark:text-stone-400">{label}</p>
-        <p className="tabular-nums text-xl font-bold leading-tight text-stone-900 dark:text-stone-50">
+        <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">{label}</p>
+        <p className="tabular-nums text-xl font-bold leading-tight text-slate-900 dark:text-slate-50">
           {value}
         </p>
-        <p className="truncate text-[10px] text-stone-400 dark:text-stone-500">{sub}</p>
+        <p className="truncate text-[10px] text-slate-400 dark:text-slate-500">{sub}</p>
       </div>
     </button>
   );

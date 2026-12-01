@@ -257,15 +257,15 @@ export function CalendarView({
   return (
     <div className="space-y-3 sm:space-y-4">
       {/* Compact single-row mobile toolbar (equal width with calendar card) */}
-      <div className="flex items-center justify-between gap-2 rounded-2xl border border-stone-200/80 bg-white px-3 py-2 shadow-card lg:hidden dark:border-stone-800 dark:bg-canvas-darkCard">
-        <div className="inline-flex shrink-0 rounded-lg bg-canvas-surface p-0.5 dark:bg-canvas-darkSurface">
+      <div className="glass-panel flex items-center justify-between gap-2 rounded-2xl px-3 py-2 lg:hidden">
+        <div className="glass-sub inline-flex shrink-0 rounded-lg p-0.5">
           <button
             type="button"
             onClick={() => setViewMode('month')}
             className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${
               viewMode === 'month'
-                ? 'bg-white text-brand-700 shadow-sm dark:bg-canvas-darkCard dark:text-brand-300'
-                : 'text-stone-600 dark:text-stone-400'
+                ? 'bg-white/85 text-brand-700 shadow-sm dark:bg-white/15 dark:text-brand-200'
+                : 'text-slate-600 dark:text-slate-400'
             }`}
           >
             <CalendarIcon className="h-3.5 w-3.5" />
@@ -276,8 +276,8 @@ export function CalendarView({
             onClick={() => setViewMode('timeline')}
             className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${
               viewMode === 'timeline'
-                ? 'bg-white text-brand-700 shadow-sm dark:bg-canvas-darkCard dark:text-brand-300'
-                : 'text-stone-600 dark:text-stone-400'
+                ? 'bg-white/85 text-brand-700 shadow-sm dark:bg-white/15 dark:text-brand-200'
+                : 'text-slate-600 dark:text-slate-400'
             }`}
           >
             <ListTree className="h-3.5 w-3.5" />
@@ -286,12 +286,12 @@ export function CalendarView({
         </div>
 
         <div className="flex items-center gap-1.5">
-          <label className="inline-flex cursor-pointer select-none items-center gap-1 rounded-lg border border-amber-300/80 bg-amber-50/70 px-2 py-1 text-[11px] font-medium text-amber-900 dark:border-amber-500/35 dark:bg-amber-500/10 dark:text-amber-200">
+          <label className="inline-flex cursor-pointer select-none items-center gap-1 rounded-lg border border-amber-400/40 bg-amber-500/15 px-2 py-1 text-[11px] font-medium text-amber-900 dark:text-amber-200">
             <input
               type="checkbox"
               checked={showPrepReference}
               onChange={(e) => setShowPrepReference(e.target.checked)}
-              className="h-3 w-3 rounded accent-amber-600"
+              className="h-3 w-3 rounded accent-amber-500"
             />
             <span>备赛</span>
           </label>
@@ -299,10 +299,10 @@ export function CalendarView({
           <button
             type="button"
             onClick={() => setMobileFiltersOpen((v) => !v)}
-            className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors ${
+            className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors ${
               mobileFiltersOpen || activeFilterCount > 0
-                ? 'border-brand-500 bg-brand-50 text-brand-800 dark:border-brand-600 dark:bg-brand-500/20 dark:text-brand-200'
-                : 'border-stone-200 bg-white text-stone-700 dark:border-stone-700 dark:bg-canvas-darkSurface dark:text-stone-200'
+                ? 'border border-brand-400/60 bg-brand-500/20 text-brand-800 dark:text-brand-200'
+                : 'glass-pill-btn'
             }`}
           >
             <SlidersHorizontal className="h-3.5 w-3.5" />
@@ -369,7 +369,7 @@ export function CalendarView({
       {viewMode === 'month' ? (
         <div className="grid gap-3.5 sm:gap-4 lg:grid-cols-12">
           {/* Month Grid Panel */}
-          <div className="min-w-0 rounded-2xl border border-stone-200/80 bg-white p-3 shadow-card sm:p-5 lg:col-span-7 dark:border-stone-800 dark:bg-canvas-darkCard">
+          <div className="glass-panel min-w-0 rounded-3xl p-3 sm:p-5 lg:col-span-7">
             <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 sm:mb-3">
               <div className="flex items-center gap-1.5 sm:gap-2">
                 <button
@@ -532,7 +532,7 @@ export function CalendarView({
 
           {/* Side Detail Panel */}
           <div className="min-w-0 space-y-4 lg:col-span-5">
-            <div className="rounded-2xl border border-stone-200/80 bg-white p-4 shadow-card sm:p-5 dark:border-stone-800 dark:bg-canvas-darkCard">
+            <div className="glass-panel rounded-3xl p-4 sm:p-5">
               <div className="mb-3 flex items-center justify-between gap-2">
                 <div>
                   <h3 className="tabular-nums text-sm font-bold text-stone-900 dark:text-stone-50">
@@ -619,7 +619,7 @@ export function CalendarView({
       ) : (
         /* Annual Timeline View */
         <div className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-stone-200/80 bg-white px-4 py-3 shadow-card dark:border-stone-800 dark:bg-canvas-darkCard">
+          <div className="glass-panel flex flex-wrap items-center justify-between gap-2 rounded-2xl px-4 py-3">
             <div className="flex items-center gap-2">
               <button
                 type="button"
@@ -678,10 +678,10 @@ export function CalendarView({
               return (
                 <div
                   key={m}
-                  className={`rounded-2xl border p-4 transition-colors ${
+                  className={`glass-panel rounded-2xl p-4 transition-colors ${
                     isCurrent
-                      ? 'border-brand-400 bg-white shadow-card dark:border-brand-600 dark:bg-canvas-darkCard'
-                      : 'border-stone-200/80 bg-white dark:border-stone-800 dark:bg-canvas-darkCard'
+                      ? 'border-brand-400/75 ring-1 ring-brand-400/35'
+                      : ''
                   }`}
                 >
                   <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -760,7 +760,7 @@ export function CalendarView({
             aria-modal="true"
             aria-label={`${selectedDay} 当日赛事`}
             onClick={(e) => e.stopPropagation()}
-            className="pb-safe flex max-h-[76vh] w-full flex-col rounded-t-2xl border-t border-stone-200 bg-white shadow-2xl dark:border-stone-700 dark:bg-canvas-darkCard"
+            className="glass-modal pb-safe flex max-h-[76vh] w-full flex-col rounded-t-3xl"
           >
             <div className="flex items-center justify-between border-b border-stone-100 px-4 py-3 dark:border-stone-800">
               <div>

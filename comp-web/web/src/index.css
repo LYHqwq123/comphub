@@ -16,6 +16,69 @@
   }
 }
 
+/* Axolotl Launcher inspired frosted acrylic ambient backdrop */
+.axolotl-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: #edf4f8;
+  background-image:
+    radial-gradient(62% 52% at 8% 6%, rgba(244, 114, 182, 0.24), transparent 62%),
+    radial-gradient(58% 50% at 92% 10%, rgba(56, 189, 248, 0.26), transparent 64%),
+    radial-gradient(55% 48% at 75% 88%, rgba(45, 212, 191, 0.22), transparent 62%),
+    radial-gradient(48% 42% at 18% 85%, rgba(167, 139, 250, 0.16), transparent 60%),
+    linear-gradient(155deg, #f3f8fc 0%, #eaf2f9 48%, #edf5f4 100%);
+}
+
+.dark .axolotl-bg {
+  background-color: #070d14;
+  background-image:
+    radial-gradient(60% 50% at 10% 8%, rgba(236, 72, 153, 0.2), transparent 62%),
+    radial-gradient(56% 52% at 90% 12%, rgba(56, 189, 248, 0.2), transparent 64%),
+    radial-gradient(54% 48% at 74% 88%, rgba(20, 184, 166, 0.18), transparent 62%),
+    radial-gradient(45% 40% at 16% 84%, rgba(129, 140, 248, 0.14), transparent 60%),
+    linear-gradient(160deg, #060b12 0%, #0b1522 50%, #081219 100%);
+}
+
+@layer components {
+  .glass-panel {
+    @apply border border-white/75 bg-white/60 backdrop-blur-xl shadow-glass dark:border-white/[0.12] dark:bg-slate-900/55;
+  }
+
+  .glass-card {
+    @apply border border-white/75 bg-white/55 backdrop-blur-lg shadow-glass transition-all duration-200 dark:border-white/[0.12] dark:bg-slate-900/50;
+  }
+
+  .glass-card-hover {
+    @apply hover:border-brand-300/80 hover:bg-white/75 hover:shadow-glass-hover dark:hover:border-brand-400/40 dark:hover:bg-slate-900/70;
+  }
+
+  .glass-sub {
+    @apply border border-white/65 bg-white/45 backdrop-blur-md dark:border-white/10 dark:bg-white/[0.05];
+  }
+
+  .glass-nav {
+    @apply border-white/75 bg-white/70 backdrop-blur-2xl shadow-[0_8px_32px_rgba(15,23,42,0.08)] dark:border-white/[0.12] dark:bg-[#09111E]/75;
+  }
+
+  .glass-modal {
+    @apply border border-white/80 bg-white/85 backdrop-blur-2xl shadow-2xl dark:border-white/15 dark:bg-slate-900/90;
+  }
+
+  .glass-input {
+    @apply rounded-xl border border-white/80 bg-white/65 px-3 py-2 text-slate-900 placeholder:text-slate-400 backdrop-blur-md transition-colors focus:border-brand-400 focus:bg-white/90 focus:outline-none focus:ring-2 focus:ring-brand-400/25 dark:border-white/15 dark:bg-slate-950/45 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-brand-400/70 dark:focus:bg-slate-900/70;
+  }
+
+  .glass-pill-btn {
+    @apply border border-white/75 bg-white/60 text-slate-700 backdrop-blur-md transition-all hover:border-brand-300 hover:bg-white/85 hover:text-brand-700 dark:border-white/15 dark:bg-white/10 dark:text-slate-200 dark:hover:border-brand-400/50 dark:hover:bg-white/15 dark:hover:text-white;
+  }
+
+  .glass-btn-primary {
+    @apply bg-gradient-to-r from-brand-500 via-teal-500 to-sky-500 font-semibold text-white shadow-[0_6px_20px_rgba(20,170,154,0.32)] transition-all hover:brightness-105 active:scale-[0.98];
+  }
+}
+
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }

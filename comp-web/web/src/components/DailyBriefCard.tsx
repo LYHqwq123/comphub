@@ -68,15 +68,15 @@ export function DailyBriefCard({
   }, [catalogItems, competitions, favoriteCompetitions, focusCategories, newIds.size, todayIso]);
 
   return (
-    <section className="rounded-2xl border border-brand-200/80 bg-white/95 px-3.5 py-2.5 shadow-card dark:border-brand-800/60 dark:bg-canvas-darkCard">
+    <section className="glass-panel rounded-2xl px-3.5 py-2.5">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-brand-100 text-brand-700 dark:bg-brand-500/20 dark:text-brand-300">
+          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-brand-500/15 text-brand-700 dark:text-brand-300">
             <Compass className="h-3.5 w-3.5" />
           </span>
           <div className="flex flex-wrap items-center gap-1.5 text-xs">
-            <span className="font-bold text-stone-900 dark:text-stone-50">今日备赛简报</span>
-            <span className="text-[11px] text-stone-400">
+            <span className="font-bold text-slate-900 dark:text-slate-50">今日备赛简报</span>
+            <span className="text-[11px] text-slate-400">
               {brief.scopedByFocus ? '（已按我的专业统计）' : todayIso}
             </span>
           </div>
@@ -86,7 +86,7 @@ export function DailyBriefCard({
           type="button"
           onClick={() => setCollapsed((v) => !v)}
           aria-label={collapsed ? '展开备赛简报' : '收起备赛简报'}
-          className="rounded-lg p-1 text-stone-400 hover:bg-stone-100 hover:text-stone-700 dark:hover:bg-stone-800"
+          className="rounded-lg p-1 text-slate-400 hover:bg-white/60 hover:text-slate-700 dark:hover:bg-white/10"
         >
           {collapsed ? <ChevronDown className="h-4 w-4" /> : <ChevronUp className="h-4 w-4" />}
         </button>
@@ -99,8 +99,8 @@ export function DailyBriefCard({
             onClick={onFilterEndingSoon}
             className={`tabular-nums inline-flex items-center gap-1 rounded-lg px-2.5 py-1 font-semibold transition-colors ${
               brief.deadline7d > 0
-                ? 'bg-rose-50 text-rose-700 hover:bg-rose-100 dark:bg-rose-500/15 dark:text-rose-200'
-                : 'bg-canvas-surface text-stone-600 dark:bg-canvas-darkSurface dark:text-stone-300'
+                ? 'bg-rose-500/15 text-rose-700 hover:bg-rose-500/25 dark:text-rose-200'
+                : 'glass-sub text-slate-600 dark:text-slate-300'
             }`}
           >
             <span>7天内截止</span>
@@ -110,7 +110,7 @@ export function DailyBriefCard({
           <button
             type="button"
             onClick={onFilterActive}
-            className="tabular-nums inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-2.5 py-1 font-semibold text-emerald-800 hover:bg-emerald-100 dark:bg-emerald-500/15 dark:text-emerald-200"
+            className="tabular-nums inline-flex items-center gap-1 rounded-lg bg-emerald-500/15 px-2.5 py-1 font-semibold text-emerald-800 hover:bg-emerald-500/25 dark:text-emerald-200"
           >
             <span>进行中</span>
             <strong>{brief.ongoing}</strong>
@@ -120,7 +120,7 @@ export function DailyBriefCard({
             <button
               type="button"
               onClick={onFilterNew}
-              className="tabular-nums inline-flex items-center gap-1 rounded-lg bg-brand-50 px-2.5 py-1 font-semibold text-brand-800 hover:bg-brand-100 dark:bg-brand-500/20 dark:text-brand-200"
+              className="tabular-nums inline-flex items-center gap-1 rounded-lg bg-brand-500/15 px-2.5 py-1 font-semibold text-brand-800 hover:bg-brand-500/25 dark:text-brand-200"
             >
               <Sparkles className="h-3 w-3" />
               <span>新增 {brief.newCount}</span>
@@ -130,7 +130,7 @@ export function DailyBriefCard({
           <button
             type="button"
             onClick={onOpenMyTracking}
-            className="tabular-nums inline-flex items-center gap-1 rounded-lg bg-amber-50 px-2.5 py-1 font-semibold text-amber-800 hover:bg-amber-100 dark:bg-amber-500/15 dark:text-amber-200"
+            className="tabular-nums inline-flex items-center gap-1 rounded-lg bg-amber-500/15 px-2.5 py-1 font-semibold text-amber-800 hover:bg-amber-500/25 dark:text-amber-200"
           >
             <span>关注临近</span>
             <strong>{brief.favUrgent14d}</strong>
@@ -139,7 +139,7 @@ export function DailyBriefCard({
           <button
             type="button"
             onClick={onOpenCalendar}
-            className="tabular-nums inline-flex items-center gap-1 rounded-lg bg-canvas-surface px-2.5 py-1 font-medium text-stone-700 hover:bg-stone-200/70 dark:bg-canvas-darkSurface dark:text-stone-300"
+            className="glass-sub tabular-nums inline-flex items-center gap-1 rounded-lg px-2.5 py-1 font-medium text-slate-700 hover:bg-white/75 dark:text-slate-200"
           >
             <span>{brief.currentMonth}月惯例报名</span>
             <strong>{brief.prepThisMonth}</strong>

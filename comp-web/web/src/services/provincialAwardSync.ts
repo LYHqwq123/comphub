@@ -299,15 +299,21 @@ export interface HonorsSummary {
   provincialCount: number;
   schoolCount: number;
   provincialTotalEntries: number;
+  firstPrizeCount: number;
+  secondPrizeCount: number;
+  thirdPrizeCount: number;
   national_1: number;
   national_2: number;
   national_3: number;
+  nationalOther: number;
   provincial_1: number;
   provincial_2: number;
   provincial_3: number;
+  provincialOther: number;
   school_1: number;
   school_2: number;
   school_3: number;
+  schoolOther: number;
   other: number;
 }
 
@@ -325,15 +331,21 @@ export function summarizeHonors(
     provincialCount: provAwarded.length,
     schoolCount: schManual.length,
     provincialTotalEntries: provincialRecords.length,
+    firstPrizeCount: 0,
+    secondPrizeCount: 0,
+    thirdPrizeCount: 0,
     national_1: 0,
     national_2: 0,
     national_3: 0,
+    nationalOther: 0,
     provincial_1: 0,
     provincial_2: 0,
     provincial_3: 0,
+    provincialOther: 0,
     school_1: 0,
     school_2: 0,
     school_3: 0,
+    schoolOther: 0,
     other: 0,
   };
 
@@ -344,7 +356,10 @@ export function summarizeHonors(
     else if (item.awardLevel === 'provincial_1') summary.provincial_1++;
     else if (item.awardLevel === 'provincial_2') summary.provincial_2++;
     else if (item.awardLevel === 'provincial_3') summary.provincial_3++;
-    else summary.other++;
+    else {
+      summary.provincialOther++;
+      summary.other++;
+    }
   }
 
   for (const m of manualAwards) {
@@ -357,8 +372,16 @@ export function summarizeHonors(
     else if (m.awardLevel === 'school_1') summary.school_1++;
     else if (m.awardLevel === 'school_2') summary.school_2++;
     else if (m.awardLevel === 'school_3') summary.school_3++;
-    else summary.other++;
+    else {
+      if (m.scope === 'national') summary.nationalOther++;
+      else summary.schoolOther++;
+      summary.other++;
+    }
   }
+
+  summary.firstPrizeCount = summary.national_1 + summary.provincial_1 + summary.school_1;
+  summary.secondPrizeCount = summary.national_2 + summary.provincial_2 + summary.school_2;
+  summary.thirdPrizeCount = summary.national_3 + summary.provincial_3 + summary.school_3;
 
   return summary;
 }
@@ -432,10 +455,19 @@ export function formatHonorsShareText(options: {
     single: '个人竞赛获奖战绩',
   };
 
+  const summary = summarizeHonors(provList, [...natList, ...schList]);
+  const tierParts = [
+    `一等奖 ${summary.firstPrizeCount}`,
+    `二等奖 ${summary.secondPrizeCount}`,
+    `三等奖 ${summary.thirdPrizeCount}`,
+    ...(summary.other > 0 ? [`其他/优秀 ${summary.other}`] : []),
+  ];
+
   const lines: string[] = [
     `【${titleMap[scope]}】`,
     `参赛人：${owner} · 统计日期：${todayIso}`,
     `共 ${natList.length + provList.length + schList.length} 项获奖（国赛 ${natList.length} · 省赛 ${provList.length} · 校赛 ${schList.length}）`,
+    `奖项分布：${tierParts.join(' · ')}`,
     '',
   ];
 

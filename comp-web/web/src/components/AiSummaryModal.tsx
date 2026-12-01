@@ -110,7 +110,7 @@ export function AiSummaryModal({
         aria-modal="true"
         aria-label="AI 赛事内容总结"
         onClick={(e) => e.stopPropagation()}
-        className="max-h-[86vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-stone-200 bg-white p-5 shadow-2xl dark:border-stone-700 dark:bg-canvas-darkCard"
+        className="glass-modal max-h-[86vh] w-full max-w-xl overflow-y-auto rounded-3xl p-5"
       >
         <div className="mb-3 flex items-start justify-between gap-2">
           <div className="flex items-start gap-2.5">

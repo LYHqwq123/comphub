@@ -91,7 +91,7 @@ export function CompetitionDetailModal({
         aria-modal="true"
         aria-label={item.title}
         onClick={(e) => e.stopPropagation()}
-        className="flex max-h-[88vh] w-full max-w-2xl flex-col rounded-t-2xl border border-stone-200 bg-white shadow-2xl sm:rounded-2xl dark:border-stone-700 dark:bg-canvas-darkCard"
+        className="glass-modal flex max-h-[88vh] w-full max-w-2xl flex-col rounded-t-3xl sm:rounded-3xl"
       >
         {/* Header */}
         <div className="flex items-start justify-between gap-2 border-b border-stone-100 px-4 py-3.5 sm:px-5 dark:border-stone-800">
