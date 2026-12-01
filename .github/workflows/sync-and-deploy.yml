@@ -3,6 +3,11 @@ name: Sync competitions and deploy CompHub
 on:
   schedule:
     - cron: "0 0 * * *" # 08:00 Asia/Shanghai
+  push:
+    branches:
+      - main
+    paths:
+      - "comp-web/data/provincial_snapshot.json"
   issues:
     types: [opened, edited, closed, reopened, labeled, unlabeled, deleted]
   workflow_dispatch:
@@ -40,7 +45,7 @@ jobs:
         run: python -m pytest -q pipeline/tests
       - name: Refresh school competition source
         if: github.event_name != 'issues'
-        run: python pipeline/build_data.py --out web/public/data --prev web/public/data/competitions.json --sources liaodong_school
+        run: python pipeline/build_data.py --out web/public/data --prev web/public/data/competitions.json --sources liaodong_school --provincial-snapshot data/provincial_snapshot.json
       - name: Validate generated contracts
         if: github.event_name != 'issues'
         run: python -m pipeline.validate --out web/public/data
@@ -80,6 +85,8 @@ jobs:
           cache-dependency-path: comp-web/web/package-lock.json
       - run: npm ci
       - run: npm run build
+        env:
+          VITE_DEV_CODE_HASH: ${{ secrets.VITE_DEV_CODE_HASH }}
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: comp-web/web/dist

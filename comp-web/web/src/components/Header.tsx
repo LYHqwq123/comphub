@@ -74,20 +74,20 @@ export function Header({
   return (
     <>
       <header className="pt-safe sticky top-0 z-30 border-b border-stone-200/80 bg-canvas-light/85 backdrop-blur-md dark:border-stone-800/80 dark:bg-canvas-dark/85">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="flex h-14 items-center justify-between gap-3 md:h-16">
+        <div className="mx-auto max-w-7xl px-3 sm:px-6">
+          <div className="flex h-14 min-w-0 items-center justify-between gap-1.5 sm:gap-3 md:h-16">
             {/* Brand */}
             <button
               type="button"
               onClick={() => onChangeTab('overview')}
-              className="flex shrink-0 items-center gap-2.5 text-left focus:outline-none"
+              className="flex min-w-0 shrink-0 items-center gap-2 text-left focus:outline-none sm:gap-2.5"
             >
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-600 text-white shadow-sm">
-                <CalendarDays className="h-5 w-5" />
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-white shadow-sm sm:h-9 sm:w-9">
+                <CalendarDays className="h-4 w-4 sm:h-5 sm:w-5" />
               </span>
-              <div className="leading-tight">
+              <div className="min-w-0 leading-tight">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-base font-bold tracking-tight text-stone-900 dark:text-stone-50">
+                  <span className="text-sm font-bold tracking-tight text-stone-900 sm:text-base dark:text-stone-50">
                     CompHub
                   </span>
                   <span className="hidden rounded-md bg-brand-100 px-1.5 py-0.5 text-[10px] font-semibold tracking-wider text-brand-800 sm:inline-block dark:bg-brand-500/20 dark:text-brand-200">
@@ -141,7 +141,7 @@ export function Header({
             </nav>
 
             {/* Right controls */}
-            <div className="flex items-center gap-1.5 sm:gap-2">
+            <div className="flex shrink-0 items-center gap-1 sm:gap-2">
               <div className="relative hidden w-48 lg:block xl:w-64">
                 <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
                 <input
@@ -174,7 +174,7 @@ export function Header({
                 disabled={refreshing}
                 aria-label="刷新数据源"
                 title="立即同步校赛与省赛数据"
-                className="flex h-8 w-8 items-center justify-center rounded-xl border border-stone-200 bg-white text-stone-600 transition-colors hover:border-brand-400 hover:text-brand-700 disabled:opacity-50 dark:border-stone-700 dark:bg-canvas-darkSurface dark:text-stone-300 dark:hover:text-white"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-stone-200 bg-white text-stone-600 transition-colors hover:border-brand-400 hover:text-brand-700 disabled:opacity-50 dark:border-stone-700 dark:bg-canvas-darkSurface dark:text-stone-300 dark:hover:text-white"
               >
                 <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />
               </button>
@@ -183,7 +183,7 @@ export function Header({
                 type="button"
                 onClick={onOpenSources}
                 title="查看数据源同步状态"
-                className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-stone-200 bg-white px-2.5 py-1.5 text-xs font-medium text-stone-700 transition-colors hover:border-brand-400 hover:text-brand-700 dark:border-stone-700 dark:bg-canvas-darkSurface dark:text-stone-200 dark:hover:border-brand-500"
+                className="flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-stone-200 bg-white px-2 text-xs font-medium text-stone-700 transition-colors hover:border-brand-400 hover:text-brand-700 sm:px-2.5 dark:border-stone-700 dark:bg-canvas-darkSurface dark:text-stone-200 dark:hover:border-brand-500"
               >
                 <span
                   className={`h-2 w-2 rounded-full ${
@@ -199,17 +199,18 @@ export function Header({
               <button
                 type="button"
                 onClick={onOpenSubscribe}
-                className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl bg-brand-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-brand-700"
+                className="flex h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-xl bg-brand-600 px-2.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-brand-700 sm:gap-1.5 sm:px-3"
               >
-                <CalendarPlus className="h-3.5 w-3.5" />
-                <span>订阅日历</span>
+                <CalendarPlus className="h-3.5 w-3.5 shrink-0" />
+                <span className="sm:hidden">订阅</span>
+                <span className="hidden sm:inline">订阅日历</span>
               </button>
 
               <button
                 type="button"
                 onClick={onToggleTheme}
                 aria-label={dark ? '切换到浅色模式' : '切换到深色模式'}
-                className="flex h-8 w-8 items-center justify-center rounded-xl border border-stone-200 bg-white text-stone-600 transition-colors hover:text-stone-900 dark:border-stone-700 dark:bg-canvas-darkSurface dark:text-stone-300 dark:hover:text-white"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-stone-200 bg-white text-stone-600 transition-colors hover:text-stone-900 dark:border-stone-700 dark:bg-canvas-darkSurface dark:text-stone-300 dark:hover:text-white"
               >
                 {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
               </button>

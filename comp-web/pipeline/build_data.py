@@ -97,6 +97,64 @@ def _load_previous_snapshot(
     return prev_first_seen, prev_by_source, prev_source_meta
 
 
+def _load_provincial_snapshot(path: Path | None) -> tuple[list[dict], str, str] | None:
+    raw = _read_json_optional(path)
+    if not raw or raw.get("sourceId") != "liaoning_provincial":
+        return None
+    fetched_at = raw.get("fetchedAt")
+    if not _is_valid_timestamp(fetched_at):
+        return None
+    rows = raw.get("competitions")
+    if not isinstance(rows, list) or not rows:
+        return None
+
+    cleaned: list[dict] = []
+    for item in rows:
+        if not isinstance(item, dict):
+            continue
+        row_id = item.get("id")
+        title = item.get("title")
+        url = item.get("url")
+        if (
+            not isinstance(row_id, str)
+            or not row_id.startswith("provincial:")
+            or not isinstance(title, str)
+            or not title.strip()
+            or not isinstance(url, str)
+            or not url.startswith("https://cxcy.upln.cn/")
+        ):
+            continue
+        year = item.get("year")
+        cleaned.append({
+            "id": row_id,
+            "title": title.strip(),
+            "url": url,
+            "sourceId": "liaoning_provincial",
+            "sourceName": "辽宁省大创竞赛平台",
+            "sourceCategory": "provincial",
+            "organizer": item.get("organizer") if isinstance(item.get("organizer"), str) else None,
+            "year": year if type(year) is int else None,
+            "status": item.get("status") if isinstance(item.get("status"), str) else "unknown",
+            "registrationDeadline": item.get("registrationDeadline")
+            if isinstance(item.get("registrationDeadline"), str)
+            else None,
+            "registrationDeadlineRaw": item.get("registrationDeadlineRaw")
+            if isinstance(item.get("registrationDeadlineRaw"), str)
+            else None,
+            "startDate": item.get("startDate") if isinstance(item.get("startDate"), str) else None,
+            "endDate": item.get("endDate") if isinstance(item.get("endDate"), str) else None,
+            "scheduleText": item.get("scheduleText") if isinstance(item.get("scheduleText"), str) else None,
+        })
+
+    if not cleaned:
+        return None
+
+    years = sorted({r["year"] for r in cleaned if isinstance(r.get("year"), int)})
+    year_label = f"{'–'.join(map(str, years))} 年" if years else ""
+    message = f"已同步移动端回传的 {year_label}公开省赛 {len(cleaned)} 项".strip()
+    return cleaned, fetched_at, message
+
+
 def _finalize_row(
     raw: dict,
     source_spec: dict,
@@ -197,6 +255,7 @@ def build_snapshot(
     data_dir: Path | None = None,
     now: datetime | None = None,
     registry: dict[str, SourceEntry] | None = None,
+    provincial_snapshot_path: Path | None = None,
 ) -> dict:
     active_registry = registry if registry is not None else SOURCES
     selected_ids = _parse_source_selection(sources_arg, active_registry)
@@ -209,6 +268,7 @@ def build_snapshot(
     catalog_raw, overrides = _load_catalog_and_overrides(resolved_data_dir)
     catalog_items = catalog_raw["items"]
     prev_first_seen, prev_by_source, prev_source_meta = _load_previous_snapshot(prev_path)
+    provincial_snapshot = _load_provincial_snapshot(provincial_snapshot_path)
 
     collected_by_id: dict[str, dict] = {}
     source_metas: list[dict] = []
@@ -216,13 +276,39 @@ def build_snapshot(
     for source_id, (source_spec, fetch_fn) in active_registry.items():
         prev_rows = prev_by_source.get(source_id, [])
         prev_meta = prev_source_meta.get(source_id, {})
-        prev_fetched_at = (
-            prev_meta.get("fetchedAt")
-            if _is_valid_timestamp(prev_meta.get("fetchedAt"))
-            else generated_at
-        )
+        has_prev_ts = _is_valid_timestamp(prev_meta.get("fetchedAt"))
+        prev_fetched_at = prev_meta.get("fetchedAt") if has_prev_ts else generated_at
 
         if source_id not in selected_ids:
+            if source_id == "liaoning_provincial" and provincial_snapshot is not None:
+                snap_rows, snap_fetched_at, snap_message = provincial_snapshot
+                use_snapshot = (
+                    not prev_rows
+                    or not has_prev_ts
+                    or datetime.fromisoformat(snap_fetched_at) >= datetime.fromisoformat(prev_fetched_at)
+                )
+                if use_snapshot:
+                    kept = _rehydrate_cached_rows(
+                        snap_rows,
+                        source_spec,
+                        today,
+                        generated_at,
+                        prev_first_seen,
+                        catalog_items,
+                        overrides,
+                    )
+                    for row in kept:
+                        collected_by_id[row["id"]] = row
+                    source_metas.append({
+                        **source_spec,
+                        "status": "ok",
+                        "count": len(kept),
+                        "fetchedAt": snap_fetched_at,
+                        "degradedFromCache": False,
+                        "message": snap_message,
+                    })
+                    continue
+
             if not prev_rows:
                 continue
             kept = _rehydrate_cached_rows(
@@ -380,6 +466,12 @@ def main(argv: list[str] | None = None) -> int:
         default=ROOT / "data",
         help="静态白名单目录与覆写配置所在目录",
     )
+    parser.add_argument(
+        "--provincial-snapshot",
+        type=Path,
+        default=None,
+        help="移动端回传的公开省赛快照路径（未直连省赛源时优先采用）",
+    )
     args = parser.parse_args(argv)
     prev_path = args.prev if args.prev is not None else (args.out / "competitions.json")
 
@@ -388,6 +480,7 @@ def main(argv: list[str] | None = None) -> int:
         prev_path=prev_path,
         sources_arg=args.sources,
         data_dir=args.data_dir,
+        provincial_snapshot_path=args.provincial_snapshot,
     )
     summary = ", ".join(f"{src['id']}={src['status']}({src['count']})" for src in meta["sources"])
     print(

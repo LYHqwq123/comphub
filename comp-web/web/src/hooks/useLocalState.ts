@@ -1,12 +1,17 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type {
+  AdminSyncConfig,
   AiConfig,
   AiSummaryEntry,
+  AwardLevel,
   CategoryId,
   CompetitionItem,
   CustomBookmark,
+  ManualAwardEntry,
+  ManualAwardScope,
   ParticipationRecord,
   ParticipationStage,
+  ProvincialAwardStore,
   ReminderConfig,
   RemoteSourceConfig,
   UserBackupPayload,
@@ -16,6 +21,7 @@ import { DEFAULT_REMOTE_DATA_BASE } from '../services/dataLoader';
 import { inferStatus, shanghaiNowIso } from '../services/dateParser';
 import { DEFAULT_REMINDER_CONFIG } from '../services/notificationService';
 import { sanitizeHttpUrl } from '../utils/filters';
+import { maskPersonName, sanitizeDesensitizedText } from '../utils/privacy';
 
 const THEME_KEY = 'comphub:theme:v1';
 const FAVORITES_KEY = 'comphub:favorites:v1';
@@ -29,6 +35,28 @@ const AI_CACHE_KEY = 'comphub:ai-cache:v1';
 const REMINDER_KEY = 'comphub:reminder-config:v1';
 const REMOTE_SOURCE_KEY = 'comphub:remote-source:v1';
 const DISMISSED_ANN_KEY = 'comphub:dismissed-announcements:v1';
+const PROVINCIAL_AWARDS_KEY = 'comphub:provincial-awards:v1';
+const MANUAL_AWARDS_KEY = 'comphub:manual-awards:v1';
+const DEV_UNLOCKED_KEY = 'comphub:dev-unlocked:v1';
+const ADMIN_SYNC_KEY = 'comphub:admin-sync:v1';
+
+export const EMPTY_PROVINCIAL_AWARD_STORE: ProvincialAwardStore = {
+  syncedAt: null,
+  accountLabel: '',
+  yearsScanned: [],
+  records: [],
+};
+
+export const DEFAULT_ADMIN_SYNC_CONFIG: AdminSyncConfig = {
+  repo: 'LYHqwq123/comphub',
+  branch: 'main',
+  githubToken: '',
+  apiBaseUrl: 'https://api.github.com',
+  lastPushedAt: null,
+  lastPushedCount: 0,
+  lastCommitUrl: null,
+  lastContentHash: null,
+};
 
 export const PARTICIPATION_STAGES: { id: ParticipationStage; label: string; badgeClass: string }[] = [
   {
@@ -369,6 +397,176 @@ export function useReadAnnouncements() {
   return { dismissedAnnouncementIds: dismissedSet, dismissAnnouncement };
 }
 
+export function useProvincialAwardStore() {
+  const [store, setStoreState] = useState<ProvincialAwardStore>(() => {
+    const raw = readStorageJson<Partial<ProvincialAwardStore>>(
+      PROVINCIAL_AWARDS_KEY,
+      EMPTY_PROVINCIAL_AWARD_STORE,
+    );
+    return {
+      syncedAt: typeof raw.syncedAt === 'string' ? raw.syncedAt : null,
+      accountLabel: typeof raw.accountLabel === 'string' ? raw.accountLabel : '',
+      yearsScanned: Array.isArray(raw.yearsScanned)
+        ? raw.yearsScanned.filter((y): y is number => typeof y === 'number')
+        : [],
+      records: Array.isArray(raw.records) ? raw.records : [],
+    };
+  });
+
+  const setProvincialStore = useCallback((next: ProvincialAwardStore) => {
+    setStoreState(next);
+    writeStorageJson(PROVINCIAL_AWARDS_KEY, next);
+  }, []);
+
+  const clearProvincialStore = useCallback(() => {
+    setStoreState(EMPTY_PROVINCIAL_AWARD_STORE);
+    writeStorageJson(PROVINCIAL_AWARDS_KEY, EMPTY_PROVINCIAL_AWARD_STORE);
+  }, []);
+
+  return { provincialAwardStore: store, setProvincialStore, clearProvincialStore };
+}
+
+function normalizeManualAwardInput(
+  entry: Omit<ManualAwardEntry, 'id' | 'userUploaded' | 'createdAt' | 'updatedAt'>,
+): Omit<ManualAwardEntry, 'id' | 'userUploaded' | 'createdAt' | 'updatedAt'> {
+  const scope: ManualAwardScope = entry.scope === 'national' ? 'national' : 'school';
+  const awardDate = entry.awardDate.trim();
+  const parsedYear = /^\d{4}/.test(awardDate) ? Number(awardDate.slice(0, 4)) : entry.year;
+  return {
+    scope,
+    competitionTitle: sanitizeDesensitizedText(entry.competitionTitle),
+    projectName: sanitizeDesensitizedText(entry.projectName),
+    awardLevel: entry.awardLevel,
+    awardLevelText: sanitizeDesensitizedText(entry.awardLevelText),
+    awardDate,
+    year: typeof parsedYear === 'number' && Number.isFinite(parsedYear) ? parsedYear : null,
+    teamRole: sanitizeDesensitizedText(entry.teamRole),
+    advisorMasked: maskPersonName(entry.advisorMasked),
+    note: sanitizeDesensitizedText(entry.note),
+    linkedCompetitionId: entry.linkedCompetitionId || null,
+  };
+}
+
+export function useManualAwards() {
+  const [awards, setAwards] = useState<ManualAwardEntry[]>(() => {
+    const raw = readStorageJson<unknown[]>(MANUAL_AWARDS_KEY, []);
+    if (!Array.isArray(raw)) return [];
+    return raw
+      .filter((item): item is ManualAwardEntry =>
+        Boolean(item && typeof item === 'object' && typeof (item as ManualAwardEntry).competitionTitle === 'string'),
+      )
+      .map((item) => ({
+        ...item,
+        scope: (item.scope === 'national' ? 'national' : 'school') as ManualAwardScope,
+        advisorMasked: maskPersonName(item.advisorMasked),
+        note: sanitizeDesensitizedText(item.note),
+        userUploaded: true as const,
+      }));
+  });
+
+  const persist = useCallback((next: ManualAwardEntry[]) => {
+    setAwards(next);
+    writeStorageJson(MANUAL_AWARDS_KEY, next);
+  }, []);
+
+  const addManualAward = useCallback(
+    (entry: Omit<ManualAwardEntry, 'id' | 'userUploaded' | 'createdAt' | 'updatedAt'>) => {
+      const now = shanghaiNowIso();
+      const normalized = normalizeManualAwardInput(entry);
+      const created: ManualAwardEntry = {
+        ...normalized,
+        id: `manual_${normalized.scope}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        userUploaded: true,
+        createdAt: now,
+        updatedAt: now,
+      };
+      setAwards((prev) => {
+        const next = [created, ...prev];
+        writeStorageJson(MANUAL_AWARDS_KEY, next);
+        return next;
+      });
+      return created;
+    },
+    [],
+  );
+
+  const updateManualAward = useCallback(
+    (
+      id: string,
+      patch: Omit<ManualAwardEntry, 'id' | 'userUploaded' | 'createdAt' | 'updatedAt'>,
+    ) => {
+      const now = shanghaiNowIso();
+      const normalized = normalizeManualAwardInput(patch);
+      setAwards((prev) => {
+        const next = prev.map((item) =>
+          item.id === id
+            ? {
+                ...item,
+                ...normalized,
+                userUploaded: true as const,
+                updatedAt: now,
+              }
+            : item,
+        );
+        writeStorageJson(MANUAL_AWARDS_KEY, next);
+        return next;
+      });
+    },
+    [],
+  );
+
+  const removeManualAward = useCallback((id: string) => {
+    setAwards((prev) => {
+      const next = prev.filter((item) => item.id !== id);
+      writeStorageJson(MANUAL_AWARDS_KEY, next);
+      return next;
+    });
+  }, []);
+
+  return {
+    manualAwards: awards,
+    addManualAward,
+    updateManualAward,
+    removeManualAward,
+    replaceManualAwards: persist,
+  };
+}
+
+export function useDeveloperMode() {
+  const [devUnlocked, setDevUnlockedState] = useState<boolean>(() =>
+    readStorageJson<boolean>(DEV_UNLOCKED_KEY, false),
+  );
+
+  const setDevUnlocked = useCallback((unlocked: boolean) => {
+    setDevUnlockedState(unlocked);
+    writeStorageJson(DEV_UNLOCKED_KEY, unlocked);
+  }, []);
+
+  return { devUnlocked, setDevUnlocked };
+}
+
+export function useAdminSyncConfig() {
+  const [adminSyncConfig, setAdminSyncState] = useState<AdminSyncConfig>(() => ({
+    ...DEFAULT_ADMIN_SYNC_CONFIG,
+    ...readStorageJson<Partial<AdminSyncConfig>>(ADMIN_SYNC_KEY, {}),
+  }));
+
+  const setAdminSyncConfig = useCallback((next: AdminSyncConfig) => {
+    setAdminSyncState(next);
+    writeStorageJson(ADMIN_SYNC_KEY, next);
+  }, []);
+
+  const clearAdminToken = useCallback(() => {
+    setAdminSyncState((prev) => {
+      const next: AdminSyncConfig = { ...prev, githubToken: '' };
+      writeStorageJson(ADMIN_SYNC_KEY, next);
+      return next;
+    });
+  }, []);
+
+  return { adminSyncConfig, setAdminSyncConfig, clearAdminToken };
+}
+
 export function buildUserBackupPayload(input: {
   favoriteList: string[];
   participation: Record<string, ParticipationRecord>;
@@ -379,9 +577,11 @@ export function buildUserBackupPayload(input: {
   remoteConfig: RemoteSourceConfig;
   aiConfig: AiConfig;
   includeApiKey: boolean;
+  manualAwards?: ManualAwardEntry[];
+  provincialAwardStore?: ProvincialAwardStore;
 }): UserBackupPayload {
   return {
-    schemaVersion: '1.0',
+    schemaVersion: '1.1',
     exportedAt: shanghaiNowIso(),
     favoriteIds: input.favoriteList,
     participation: input.participation,
@@ -393,6 +593,8 @@ export function buildUserBackupPayload(input: {
     aiConfig: input.includeApiKey
       ? input.aiConfig
       : { ...input.aiConfig, apiKey: '' },
+    manualAwards: input.manualAwards,
+    provincialAwardStore: input.provincialAwardStore,
   };
 }
 
@@ -410,6 +612,42 @@ export function parseUserBackupPayload(rawText: string): UserBackupPayload {
   if (!Array.isArray(obj.favoriteIds) || !Array.isArray(obj.bookmarks)) {
     throw new Error('备份文件缺少收藏或书签字段');
   }
+  const parsedManualAwards: ManualAwardEntry[] | undefined = Array.isArray(obj.manualAwards)
+    ? obj.manualAwards
+        .filter((a): a is ManualAwardEntry =>
+          Boolean(a && typeof a === 'object' && typeof a.competitionTitle === 'string'),
+        )
+        .map((a) => ({
+          ...a,
+          scope: (a.scope === 'national' ? 'national' : 'school') as ManualAwardScope,
+          awardLevel: (a.awardLevel || 'school_1') as AwardLevel,
+          advisorMasked: maskPersonName(a.advisorMasked),
+          note: sanitizeDesensitizedText(a.note),
+          userUploaded: true as const,
+        }))
+    : undefined;
+  const parsedProvincialStore: ProvincialAwardStore | undefined =
+    obj.provincialAwardStore &&
+    typeof obj.provincialAwardStore === 'object' &&
+    Array.isArray(obj.provincialAwardStore.records)
+      ? {
+          syncedAt:
+            typeof obj.provincialAwardStore.syncedAt === 'string'
+              ? obj.provincialAwardStore.syncedAt
+              : null,
+          accountLabel:
+            typeof obj.provincialAwardStore.accountLabel === 'string'
+              ? obj.provincialAwardStore.accountLabel
+              : '',
+          yearsScanned: Array.isArray(obj.provincialAwardStore.yearsScanned)
+            ? obj.provincialAwardStore.yearsScanned.filter(
+                (y): y is number => typeof y === 'number',
+              )
+            : [],
+          records: obj.provincialAwardStore.records,
+        }
+      : undefined;
+
   return {
     schemaVersion: typeof obj.schemaVersion === 'string' ? obj.schemaVersion : '1.0',
     exportedAt: typeof obj.exportedAt === 'string' ? obj.exportedAt : shanghaiNowIso(),
@@ -430,6 +668,8 @@ export function parseUserBackupPayload(rawText: string): UserBackupPayload {
       ...(obj.remoteSourceConfig ?? {}),
     },
     aiConfig: obj.aiConfig ? { ...DEFAULT_AI_CONFIG, ...obj.aiConfig } : undefined,
+    manualAwards: parsedManualAwards,
+    provincialAwardStore: parsedProvincialStore,
   };
 }
 

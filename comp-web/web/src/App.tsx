@@ -23,6 +23,7 @@ import {
   fetchCompetitionDetailText,
   summarizeWithAi,
 } from './services/aiSummarizer';
+import { pushProvincialSnapshotToGitHub } from './services/adminPublisher';
 import {
   loadCompHubDataset,
   readCachedNativeDataset,
@@ -43,12 +44,16 @@ import {
 } from './utils/filters';
 import {
   customBookmarksToCompetitions,
+  useAdminSyncConfig,
   useAiConfig,
   useAiSummaryCache,
   useCustomBookmarks,
+  useDeveloperMode,
   useFavorites,
   useFocusCategories,
+  useManualAwards,
   useParticipationMap,
+  useProvincialAwardStore,
   useReadAnnouncements,
   useReminderConfig,
   useRemoteSourceConfig,
@@ -92,6 +97,20 @@ export default function App() {
   const { bookmarks, addBookmark, removeBookmark, replaceBookmarks } = useCustomBookmarks();
   const { participation, updateParticipation, replaceParticipation } = useParticipationMap();
   const {
+    provincialAwardStore,
+    setProvincialStore,
+    clearProvincialStore,
+  } = useProvincialAwardStore();
+  const {
+    manualAwards,
+    addManualAward,
+    updateManualAward,
+    removeManualAward,
+    replaceManualAwards,
+  } = useManualAwards();
+  const { devUnlocked, setDevUnlocked } = useDeveloperMode();
+  const { adminSyncConfig, setAdminSyncConfig, clearAdminToken } = useAdminSyncConfig();
+  const {
     focusCategories,
     applyFocusOnStart,
     toggleFocusCategory,
@@ -109,7 +128,7 @@ export default function App() {
   );
   const [refreshing, setRefreshing] = useState(false);
   const [activeTab, setActiveTab] = useState<ActiveTab>('overview');
-  const [myHubSection, setMyHubSection] = useState<MyHubSection>('tracking');
+  const [myHubSection, setMyHubSection] = useState<MyHubSection>('awards');
   const [filters, setFilters] = useState<FilterState>(() => ({
     ...DEFAULT_FILTERS,
     onlyMyCategories: applyFocusOnStart && focusCategories.length > 0,
@@ -507,6 +526,42 @@ export default function App() {
     [showToast],
   );
 
+  const handlePushProvincialToWebsite = useCallback(
+    async ({ refreshFirst, force }: { refreshFirst: boolean; force: boolean }) => {
+      let targetDataset = dataset;
+      if (refreshFirst) {
+        setRefreshing(true);
+        try {
+          targetDataset = await loadCompHubDataset(remoteConfigRef.current);
+          setDataset(targetDataset);
+        } finally {
+          setRefreshing(false);
+        }
+      }
+      const comps = targetDataset?.competitions.competitions ?? [];
+      const provSource = targetDataset?.meta.sources.find((s) => s.id === 'liaoning_provincial');
+      const res = await pushProvincialSnapshotToGitHub(adminSyncConfig, comps, {
+        force,
+        fetchedAt: provSource?.fetchedAt,
+      });
+
+      setAdminSyncConfig({
+        ...adminSyncConfig,
+        lastPushedAt: res.fetchedAt,
+        lastPushedCount: res.count,
+        lastCommitUrl: res.commitUrl,
+        lastContentHash: res.contentHash,
+      });
+
+      if (res.skippedUnchanged) {
+        showToast(`官网省赛数据已是最新（${res.count} 项），无需重复提交`);
+      } else {
+        showToast(`已回传 ${res.count} 项省赛到官网，GitHub Actions 正在自动部署`);
+      }
+    },
+    [adminSyncConfig, dataset, setAdminSyncConfig, showToast],
+  );
+
   if (!dataset) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-canvas-light dark:bg-canvas-dark">
@@ -804,6 +859,8 @@ export default function App() {
             <MyHubView
               section={myHubSection}
               onChangeSection={setMyHubSection}
+              allCompetitions={allCompetitions}
+              catalogItems={catalogItems}
               favoriteCompetitions={favoriteCompetitions}
               favoriteList={favoriteList}
               sources={dataset.meta.sources}
@@ -813,6 +870,10 @@ export default function App() {
               newIds={newIds}
               favoriteIds={favoriteIds}
               participation={participation}
+              provincialAwardStore={provincialAwardStore}
+              manualAwards={manualAwards}
+              devUnlocked={devUnlocked}
+              adminSyncConfig={adminSyncConfig}
               focusCategories={focusCategories}
               applyFocusOnStart={applyFocusOnStart}
               aiConfig={aiConfig}
@@ -821,6 +882,16 @@ export default function App() {
               remoteConfig={remoteConfig}
               onToggleFavorite={toggleFavorite}
               onUpdateParticipation={updateParticipation}
+              onSaveProvincialStore={setProvincialStore}
+              onClearProvincialStore={clearProvincialStore}
+              onAddManualAward={addManualAward}
+              onUpdateManualAward={updateManualAward}
+              onRemoveManualAward={removeManualAward}
+              onUnlockDev={() => setDevUnlocked(true)}
+              onLockDev={() => setDevUnlocked(false)}
+              onChangeAdminSyncConfig={setAdminSyncConfig}
+              onClearAdminToken={clearAdminToken}
+              onPushProvincialToWebsite={handlePushProvincialToWebsite}
               onAddBookmark={addBookmark}
               onRemoveBookmark={removeBookmark}
               onToggleFocusCategory={toggleFocusCategory}
@@ -834,6 +905,8 @@ export default function App() {
                 replaceFavorites(payload.favoriteIds);
                 replaceParticipation(payload.participation);
                 replaceBookmarks(payload.bookmarks);
+                if (payload.manualAwards) replaceManualAwards(payload.manualAwards);
+                if (payload.provincialAwardStore) setProvincialStore(payload.provincialAwardStore);
                 setFocusList(payload.focusCategories);
                 setApplyFocusOnStart(payload.applyFocusOnStart);
                 setReminderConfig(payload.reminderConfig);

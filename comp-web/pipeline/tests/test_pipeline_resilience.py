@@ -212,3 +212,56 @@ def test_legacy_tls_adapter_keeps_full_certificate_verification():
     assert ctx.check_hostname is True
     assert bool(ctx.options & getattr(ssl, "OP_LEGACY_SERVER_CONNECT", 0x4))
 
+
+def test_mobile_provincial_snapshot_is_adopted_when_fresh_and_ignored_when_corrupt(tmp_path):
+    out = tmp_path / "data"
+    t1 = datetime(2026, 11, 15, 8, 0, tzinfo=SHANGHAI)
+    t2 = datetime(2026, 11, 16, 9, 0, tzinfo=SHANGHAI)
+
+    build_data.build_snapshot(out, now=t1, registry=_registry())
+
+    snap_path = tmp_path / "provincial_snapshot.json"
+    prov_rows, _, _ = _fixture_province_fetch(t2.date())
+    snap_path.write_text(
+        json.dumps({
+            "schemaVersion": "1.0",
+            "sourceId": "liaoning_provincial",
+            "fetchedAt": t2.isoformat(),
+            "count": len(prov_rows),
+            "competitions": prov_rows,
+        }, ensure_ascii=False),
+        encoding="utf-8",
+    )
+
+    def must_not_call(_today: date):
+        pytest.fail("Unselected provincial source should not be fetched")
+
+    meta = build_data.build_snapshot(
+        out,
+        prev_path=out / "competitions.json",
+        sources_arg="liaodong_school",
+        now=t2,
+        registry=_registry(province_fn=must_not_call),
+        provincial_snapshot_path=snap_path,
+    )
+    validate.validate_directory(out)
+    sources = {s["id"]: s for s in meta["sources"]}
+    assert sources["liaoning_provincial"]["status"] == "ok"
+    assert sources["liaoning_provincial"]["degradedFromCache"] is False
+    assert sources["liaoning_provincial"]["fetchedAt"] == t2.isoformat()
+    assert "移动端回传" in sources["liaoning_provincial"]["message"]
+
+    # Corrupt snapshot falls back cleanly to prev cache
+    snap_path.write_text("{corrupt", encoding="utf-8")
+    meta_fb = build_data.build_snapshot(
+        out,
+        prev_path=out / "competitions.json",
+        sources_arg="liaodong_school",
+        now=t2,
+        registry=_registry(province_fn=must_not_call),
+        provincial_snapshot_path=snap_path,
+    )
+    sources_fb = {s["id"]: s for s in meta_fb["sources"]}
+    assert sources_fb["liaoning_provincial"]["status"] == "fallback_cached"
+    assert sources_fb["liaoning_provincial"]["degradedFromCache"] is True
+

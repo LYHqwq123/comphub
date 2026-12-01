@@ -40,6 +40,8 @@ jobs:
           cache: gradle
 
       - name: Install dependencies and run checks
+        env:
+          VITE_DEV_CODE_HASH: ${{ secrets.VITE_DEV_CODE_HASH }}
         run: |
           npm ci
           npm run test

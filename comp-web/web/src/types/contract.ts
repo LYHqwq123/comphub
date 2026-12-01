@@ -231,6 +231,74 @@ export interface UpdateCheckResult {
   publishedAt: string | null;
 }
 
+export type ProvincialAwardStatusCode =
+  | 'CERTIFICATE_PUBLISHED'
+  | 'CERTIFICATE_PENDING'
+  | 'AWARDED_LEGACY'
+  | 'FINALIST'
+  | 'WAIT_PUBLICITY'
+  | 'NOT_AWARDED'
+  | 'REGISTERED';
+
+export interface ProvincialAwardRecord {
+  id: string;
+  competitionId: string;
+  itemId: string;
+  year: number | null;
+  competitionName: string;
+  projectName: string;
+  trackName: string | null;
+  awardLevelName: string | null;
+  awardLevel: AwardLevel | '';
+  isAwarded: boolean;
+  statusCode: ProvincialAwardStatusCode;
+  statusText: string;
+  awardDate: string | null;
+  certificateNoMasked: string | null;
+  competitionStatus: string | null;
+  canDownload: boolean;
+  sourceKind: 'match' | 'annual';
+  syncedAt: string;
+}
+
+export interface ProvincialAwardStore {
+  syncedAt: string | null;
+  accountLabel: string;
+  yearsScanned: number[];
+  records: ProvincialAwardRecord[];
+}
+
+export type ManualAwardScope = 'national' | 'school';
+
+export interface ManualAwardEntry {
+  id: string;
+  scope: ManualAwardScope;
+  competitionTitle: string;
+  projectName: string;
+  awardLevel: AwardLevel;
+  awardLevelText: string;
+  awardDate: string;
+  year: number | null;
+  teamRole: string;
+  advisorMasked: string;
+  note: string;
+  linkedCompetitionId: string | null;
+  userUploaded: true;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AdminSyncConfig {
+  repo: string;
+  branch: string;
+  githubToken: string;
+  apiBaseUrl: string;
+  lastPushedAt: string | null;
+  lastPushedCount: number;
+  lastCommitUrl: string | null;
+  lastContentHash: string | null;
+}
+
 export interface UserBackupPayload {
   schemaVersion: string;
   exportedAt: string;
@@ -242,6 +310,8 @@ export interface UserBackupPayload {
   reminderConfig: ReminderConfig;
   remoteSourceConfig: RemoteSourceConfig;
   aiConfig?: AiConfig;
+  manualAwards?: ManualAwardEntry[];
+  provincialAwardStore?: ProvincialAwardStore;
 }
 
 export type ActiveTab = 'overview' | 'calendar' | 'catalog' | 'my';

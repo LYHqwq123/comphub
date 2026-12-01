@@ -24,14 +24,18 @@ import {
   Upload,
 } from 'lucide-react';
 import type {
+  AdminSyncConfig,
   AiConfig,
   AnnouncementItem,
   AwardLevel,
+  CatalogItem,
   CategoryId,
   CompetitionItem,
   CustomBookmark,
+  ManualAwardEntry,
   ParticipationRecord,
   ParticipationStage,
+  ProvincialAwardStore,
   ReminderConfig,
   RemoteSourceConfig,
   SourceMeta,
@@ -57,12 +61,16 @@ import { formatAwardsResumeMarkdown, summarizeAwardCounts } from '../utils/award
 import { sanitizeHttpUrl } from '../utils/filters';
 import { downloadIcsFile } from '../utils/ics';
 import { CompetitionCard } from './CompetitionCard';
+import { DeveloperOptionsSection } from './DeveloperOptionsSection';
+import { HonorsWallSection } from './HonorsWallSection';
 
-export type MyHubSection = 'tracking' | 'bookmarks' | 'settings';
+export type MyHubSection = 'awards' | 'tracking' | 'bookmarks' | 'settings';
 
 interface MyHubViewProps {
   section: MyHubSection;
   onChangeSection: (section: MyHubSection) => void;
+  allCompetitions: CompetitionItem[];
+  catalogItems: CatalogItem[];
   favoriteCompetitions: CompetitionItem[];
   favoriteList: string[];
   sources: SourceMeta[];
@@ -72,6 +80,10 @@ interface MyHubViewProps {
   newIds: Set<string>;
   favoriteIds: Set<string>;
   participation: Record<string, ParticipationRecord>;
+  provincialAwardStore: ProvincialAwardStore;
+  manualAwards: ManualAwardEntry[];
+  devUnlocked: boolean;
+  adminSyncConfig: AdminSyncConfig;
   focusCategories: CategoryId[];
   applyFocusOnStart: boolean;
   aiConfig: AiConfig;
@@ -83,6 +95,24 @@ interface MyHubViewProps {
     id: string,
     patch: Partial<Omit<ParticipationRecord, 'updatedAt'>>,
   ) => void;
+  onSaveProvincialStore: (next: ProvincialAwardStore) => void;
+  onClearProvincialStore: () => void;
+  onAddManualAward: (
+    entry: Omit<ManualAwardEntry, 'id' | 'userUploaded' | 'createdAt' | 'updatedAt'>,
+  ) => void;
+  onUpdateManualAward: (
+    id: string,
+    patch: Omit<ManualAwardEntry, 'id' | 'userUploaded' | 'createdAt' | 'updatedAt'>,
+  ) => void;
+  onRemoveManualAward: (id: string) => void;
+  onUnlockDev: () => void;
+  onLockDev: () => void;
+  onChangeAdminSyncConfig: (next: AdminSyncConfig) => void;
+  onClearAdminToken: () => void;
+  onPushProvincialToWebsite: (options: {
+    refreshFirst: boolean;
+    force: boolean;
+  }) => Promise<void>;
   onAddBookmark: (entry: Omit<CustomBookmark, 'id' | 'createdAt'>) => void;
   onRemoveBookmark: (id: string) => void;
   onToggleFocusCategory: (cat: CategoryId) => void;
@@ -111,6 +141,8 @@ const LEAD_DAY_OPTIONS = [
 export function MyHubView({
   section,
   onChangeSection,
+  allCompetitions,
+  catalogItems,
   favoriteCompetitions,
   favoriteList,
   sources,
@@ -120,6 +152,10 @@ export function MyHubView({
   newIds,
   favoriteIds,
   participation,
+  provincialAwardStore,
+  manualAwards,
+  devUnlocked,
+  adminSyncConfig,
   focusCategories,
   applyFocusOnStart,
   aiConfig,
@@ -128,6 +164,16 @@ export function MyHubView({
   remoteConfig,
   onToggleFavorite,
   onUpdateParticipation,
+  onSaveProvincialStore,
+  onClearProvincialStore,
+  onAddManualAward,
+  onUpdateManualAward,
+  onRemoveManualAward,
+  onUnlockDev,
+  onLockDev,
+  onChangeAdminSyncConfig,
+  onClearAdminToken,
+  onPushProvincialToWebsite,
   onAddBookmark,
   onRemoveBookmark,
   onToggleFocusCategory,
@@ -275,6 +321,8 @@ export function MyHubView({
       remoteConfig,
       aiConfig,
       includeApiKey: includeApiKeyInBackup,
+      manualAwards,
+      provincialAwardStore,
     });
     const filename = `comphub-backup-${todayIso}.json`;
     await exportTextFile(
@@ -313,13 +361,18 @@ export function MyHubView({
     }
   };
 
+  const totalAwardsCount =
+    provincialAwardStore.records.filter((r) => r.isAwarded).length + manualAwards.length;
+  const provSourceMeta = sources.find((s) => s.id === 'liaoning_provincial');
+
   return (
     <div className="space-y-5">
       {/* Sub-navigation tabs */}
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-stone-200/80 bg-white p-2 shadow-card dark:border-stone-800 dark:bg-canvas-darkCard">
-        <div className="grid w-full grid-cols-3 gap-1.5 sm:flex sm:w-auto">
+        <div className="grid w-full grid-cols-2 gap-1.5 sm:flex sm:w-auto sm:flex-wrap">
           {(
             [
+              { id: 'awards', label: `获奖战绩 (${totalAwardsCount})` },
               { id: 'tracking', label: `参赛跟进 (${favoriteCompetitions.length})` },
               { id: 'bookmarks', label: `自建与平台 (${bookmarks.length})` },
               { id: 'settings', label: 'AI 与 App 设置' },
@@ -349,6 +402,23 @@ export function MyHubView({
           <span>公告栏 ({announcements.length})</span>
         </button>
       </div>
+
+      {/* Section 0: Honors Wall (Provincial Sync + National/School User-Uploaded) */}
+      {section === 'awards' && (
+        <HonorsWallSection
+          allCompetitions={allCompetitions}
+          catalogItems={catalogItems}
+          provincialAwardStore={provincialAwardStore}
+          manualAwards={manualAwards}
+          todayIso={todayIso}
+          onSaveProvincialStore={onSaveProvincialStore}
+          onClearProvincialStore={onClearProvincialStore}
+          onAddManualAward={onAddManualAward}
+          onUpdateManualAward={onUpdateManualAward}
+          onRemoveManualAward={onRemoveManualAward}
+          onNotifyToast={onNotifyToast}
+        />
+      )}
 
       {/* Section 1: Favorites & Participation Tracking */}
       {section === 'tracking' && (
@@ -1193,6 +1263,22 @@ export function MyHubView({
               )}
             </div>
           </section>
+
+          {/* Developer Options (Passcode-Gated Admin Website Sync) */}
+          <DeveloperOptionsSection
+            devUnlocked={devUnlocked}
+            adminSyncConfig={adminSyncConfig}
+            localProvincialCount={
+              allCompetitions.filter((c) => c.sourceId === 'liaoning_provincial').length
+            }
+            provincialFetchedAt={provSourceMeta?.fetchedAt ?? null}
+            onUnlock={onUnlockDev}
+            onLock={onLockDev}
+            onChangeAdminSyncConfig={onChangeAdminSyncConfig}
+            onClearAdminToken={onClearAdminToken}
+            onPushProvincialToWebsite={onPushProvincialToWebsite}
+            onNotifyToast={onNotifyToast}
+          />
         </div>
       )}
     </div>
