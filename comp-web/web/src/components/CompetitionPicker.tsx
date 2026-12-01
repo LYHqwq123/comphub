@@ -200,7 +200,7 @@ export function CompetitionPicker({
                         </span>
                         {opt.badge && (
                           <span
-                            className={`shrink-0 rounded border px-1.5 py-0.2 text-[10px] font-semibold ${
+                            className={`shrink-0 rounded border px-1.5 py-0.5 text-[10px] font-semibold ${
                               BADGE_STYLE[opt.badgeTone ?? 'teal']
                             }`}
                           >

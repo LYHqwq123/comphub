@@ -15,6 +15,7 @@ import {
   GraduationCap,
   Link2,
   Megaphone,
+  Palette,
   Plus,
   RefreshCw,
   Server,
@@ -27,11 +28,13 @@ import type {
   AdminSyncConfig,
   AiConfig,
   AnnouncementItem,
+  AppearanceConfig,
   AwardLevel,
   CatalogItem,
   CategoryId,
   CompetitionItem,
   CustomBookmark,
+  GlassIntensity,
   ManualAwardEntry,
   ParticipationRecord,
   ParticipationStage,
@@ -39,6 +42,7 @@ import type {
   ReminderConfig,
   RemoteSourceConfig,
   SourceMeta,
+  UiThemePreset,
   UpdateCheckResult,
 } from '../types/contract';
 import {
@@ -84,6 +88,7 @@ interface MyHubViewProps {
   manualAwards: ManualAwardEntry[];
   devUnlocked: boolean;
   adminSyncConfig: AdminSyncConfig;
+  appearance: AppearanceConfig;
   focusCategories: CategoryId[];
   applyFocusOnStart: boolean;
   aiConfig: AiConfig;
@@ -122,6 +127,7 @@ interface MyHubViewProps {
   onClearAiCache: () => void;
   onChangeReminderConfig: (next: ReminderConfig) => void;
   onChangeRemoteConfig: (next: RemoteSourceConfig) => void;
+  onChangeAppearance: (next: AppearanceConfig) => void;
   onRestoreBackup: (payload: ReturnType<typeof parseUserBackupPayload>) => void;
   onOpenDetail?: (item: CompetitionItem) => void;
   onSummarize: (item: CompetitionItem) => void;
@@ -130,6 +136,24 @@ interface MyHubViewProps {
   onRefreshData: () => void;
   onNotifyToast: (msg: string) => void;
 }
+
+const THEME_PRESET_OPTIONS: {
+  id: UiThemePreset;
+  label: string;
+  desc: string;
+  swatch: string;
+}[] = [
+  { id: 'axolotl', label: '樱粉美西螈', desc: '粉青极光', swatch: 'from-pink-400 to-teal-400' },
+  { id: 'glacier', label: '薄荷冰川', desc: '冰蓝清透', swatch: 'from-emerald-400 to-sky-400' },
+  { id: 'obsidian', label: '星夜紫晶', desc: '幻紫流光', swatch: 'from-violet-500 to-pink-500' },
+  { id: 'minimal', label: '纯澈极简', desc: '纯净素雅', swatch: 'from-slate-300 to-slate-500' },
+];
+
+const GLASS_INTENSITY_OPTIONS: { id: GlassIntensity; label: string }[] = [
+  { id: 'clear', label: '高透冰晶' },
+  { id: 'frosted', label: '经典毛玻璃' },
+  { id: 'solid', label: '高对比实感' },
+];
 
 const LEAD_DAY_OPTIONS = [
   { day: 7, label: '提前 7 天' },
@@ -156,6 +180,7 @@ export function MyHubView({
   manualAwards,
   devUnlocked,
   adminSyncConfig,
+  appearance,
   focusCategories,
   applyFocusOnStart,
   aiConfig,
@@ -183,6 +208,7 @@ export function MyHubView({
   onClearAiCache,
   onChangeReminderConfig,
   onChangeRemoteConfig,
+  onChangeAppearance,
   onRestoreBackup,
   onOpenDetail,
   onSummarize,
@@ -367,40 +393,43 @@ export function MyHubView({
 
   return (
     <div className="space-y-5">
-      {/* Sub-navigation tabs */}
-      <div className="glass-panel flex flex-wrap items-center justify-between gap-2 rounded-2xl p-2">
-        <div className="grid w-full grid-cols-2 gap-1.5 sm:flex sm:w-auto sm:flex-wrap">
+      {/* Compact 1-row Sub-navigation tabs */}
+      <div className="glass-panel flex flex-wrap items-center justify-between gap-2 rounded-2xl p-1.5 sm:p-2">
+        <div className="grid w-full grid-cols-4 gap-1 sm:flex sm:w-auto sm:flex-wrap sm:gap-1.5">
           {(
             [
-              { id: 'awards', label: `获奖战绩 (${totalAwardsCount})` },
-              { id: 'tracking', label: `参赛跟进 (${favoriteCompetitions.length})` },
-              { id: 'bookmarks', label: `自建与平台 (${bookmarks.length})` },
-              { id: 'settings', label: 'AI 与 App 设置' },
+              { id: 'awards', label: `获奖战绩 (${totalAwardsCount})`, mobile: `战绩 ${totalAwardsCount}` },
+              { id: 'tracking', label: `参赛跟进 (${favoriteCompetitions.length})`, mobile: `跟进 ${favoriteCompetitions.length}` },
+              { id: 'bookmarks', label: `自建与平台 (${bookmarks.length})`, mobile: `书签 ${bookmarks.length}` },
+              { id: 'settings', label: 'AI 与 App 设置', mobile: '设置' },
             ] as const
           ).map((tab) => (
             <button
               key={tab.id}
               type="button"
               onClick={() => onChangeSection(tab.id)}
-              className={`rounded-xl px-3 py-2 text-xs font-semibold transition-all ${
+              className={`rounded-xl px-1.5 py-2 text-[11px] font-semibold transition-all sm:px-3 sm:text-xs ${
                 section === tab.id
                   ? 'glass-btn-primary'
                   : 'text-slate-600 hover:bg-white/60 dark:text-slate-300 dark:hover:bg-white/10'
               }`}
             >
-              {tab.label}
+              <span className="sm:hidden">{tab.mobile}</span>
+              <span className="hidden sm:inline">{tab.label}</span>
             </button>
           ))}
         </div>
 
-        <button
-          type="button"
-          onClick={onOpenAnnouncements}
-          className="glass-pill-btn inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium"
-        >
-          <Megaphone className="h-3.5 w-3.5 text-brand-600 dark:text-brand-400" />
-          <span>公告栏 ({announcements.length})</span>
-        </button>
+        {announcements.length > 0 && (
+          <button
+            type="button"
+            onClick={onOpenAnnouncements}
+            className="glass-pill-btn inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium"
+          >
+            <Megaphone className="h-3.5 w-3.5 text-brand-600 dark:text-brand-400" />
+            <span>公告栏 ({announcements.length})</span>
+          </button>
+        )}
       </div>
 
       {/* Section 0: Honors Wall (Provincial Sync + National/School User-Uploaded) */}
@@ -408,6 +437,7 @@ export function MyHubView({
         <HonorsWallSection
           allCompetitions={allCompetitions}
           catalogItems={catalogItems}
+          participation={participation}
           provincialAwardStore={provincialAwardStore}
           manualAwards={manualAwards}
           todayIso={todayIso}
@@ -424,7 +454,7 @@ export function MyHubView({
       {section === 'tracking' && (
         <div className="space-y-4">
           {awardCounts.total > 0 && (
-            <section className="glass-panel flex flex-wrap items-center justify-between gap-3 rounded-2xl border-amber-300/60 bg-gradient-to-r from-amber-500/12 via-white/55 to-brand-500/10 p-4 dark:border-amber-400/25 dark:from-amber-950/30 dark:via-slate-900/55 dark:to-slate-900/55">
+            <section className="glass-panel flex flex-wrap items-center justify-between gap-3 rounded-2xl border-amber-300/60 bg-gradient-to-r from-amber-500/15 via-white/55 to-brand-500/10 p-4 dark:border-amber-400/25 dark:from-amber-950/30 dark:via-slate-900/55 dark:to-slate-900/55">
               <div className="flex items-center gap-2.5">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-500 text-white shadow-sm">
                   <Award className="h-5 w-5" />
@@ -819,9 +849,99 @@ export function MyHubView({
         </div>
       )}
 
-      {/* Section 3: AI API, Reminders, Focus Discipline, Backup & Updates */}
+      {/* Section 3: Appearance, AI API, Reminders, Focus Discipline, Backup & Updates */}
       {section === 'settings' && (
         <div className="grid gap-5 lg:grid-cols-2">
+          {/* Axolotl Appearance & Glassmorphism Settings */}
+          <section className="glass-panel min-w-0 rounded-2xl p-4 sm:p-5 lg:col-span-2">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Palette className="h-5 w-5 text-brand-600 dark:text-brand-400" />
+                <div>
+                  <h2 className="text-base font-bold text-slate-900 dark:text-slate-50">
+                    美西螈界面主题与毛玻璃风格
+                  </h2>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    实时切换背景光晕配色与卡片透明质感（自动保存本机）
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={onOpenAnnouncements}
+                className="glass-pill-btn inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium"
+              >
+                <Megaphone className="h-3.5 w-3.5 text-brand-600 dark:text-brand-400" />
+                <span>平台公告栏 ({announcements.length})</span>
+              </button>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <p className="mb-2 text-xs font-semibold text-slate-700 dark:text-slate-200">
+                  界面配色预设
+                </p>
+                <div className="grid grid-cols-2 gap-2">
+                  {THEME_PRESET_OPTIONS.map((opt) => {
+                    const active = appearance.preset === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => {
+                          onChangeAppearance({ ...appearance, preset: opt.id });
+                          onNotifyToast(`已切换「${opt.label}」主题`);
+                        }}
+                        className={`flex items-center gap-2.5 rounded-xl border px-3 py-2 text-left transition-all ${
+                          active
+                            ? 'border-brand-500 bg-brand-500/15 text-brand-900 shadow-sm dark:text-brand-100'
+                            : 'glass-sub text-slate-700 hover:bg-white/80 dark:text-slate-200'
+                        }`}
+                      >
+                        <span
+                          className={`h-5 w-5 shrink-0 rounded-full bg-gradient-to-br ${opt.swatch} ring-2 ring-white/80 dark:ring-white/20`}
+                        />
+                        <div className="min-w-0">
+                          <p className="truncate text-xs font-bold">{opt.label}</p>
+                          <p className="truncate text-[10px] text-slate-500 dark:text-slate-400">
+                            {opt.desc}
+                          </p>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div>
+                <p className="mb-2 text-xs font-semibold text-slate-700 dark:text-slate-200">
+                  卡片毛玻璃通透度
+                </p>
+                <div className="grid grid-cols-3 gap-2">
+                  {GLASS_INTENSITY_OPTIONS.map((opt) => {
+                    const active = appearance.glass === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => onChangeAppearance({ ...appearance, glass: opt.id })}
+                        className={`rounded-xl px-2.5 py-2.5 text-xs font-semibold transition-all ${
+                          active ? 'glass-btn-primary' : 'glass-pill-btn'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+                <p className="mt-2 text-[11px] text-slate-500 dark:text-slate-400">
+                  如果在强光或浅色壁纸下觉得背景透色偏多，可切换为「高对比实感」。
+                </p>
+              </div>
+            </div>
+          </section>
+
           {/* AI API Config */}
           <section className="glass-panel min-w-0 rounded-2xl p-4 sm:p-5">
             <div className="mb-3 flex items-center gap-2">

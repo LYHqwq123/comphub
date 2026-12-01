@@ -3,10 +3,12 @@ import type {
   AdminSyncConfig,
   AiConfig,
   AiSummaryEntry,
+  AppearanceConfig,
   AwardLevel,
   CategoryId,
   CompetitionItem,
   CustomBookmark,
+  GlassIntensity,
   ManualAwardEntry,
   ManualAwardScope,
   ParticipationRecord,
@@ -14,6 +16,7 @@ import type {
   ProvincialAwardStore,
   ReminderConfig,
   RemoteSourceConfig,
+  UiThemePreset,
   UserBackupPayload,
 } from '../types/contract';
 import { DEFAULT_AI_CONFIG } from '../services/aiSummarizer';
@@ -39,6 +42,12 @@ const PROVINCIAL_AWARDS_KEY = 'comphub:provincial-awards:v1';
 const MANUAL_AWARDS_KEY = 'comphub:manual-awards:v1';
 const DEV_UNLOCKED_KEY = 'comphub:dev-unlocked:v1';
 const ADMIN_SYNC_KEY = 'comphub:admin-sync:v1';
+const APPEARANCE_KEY = 'comphub:appearance:v1';
+
+export const DEFAULT_APPEARANCE_CONFIG: AppearanceConfig = {
+  preset: 'axolotl',
+  glass: 'frosted',
+};
 
 export const EMPTY_PROVINCIAL_AWARD_STORE: ProvincialAwardStore = {
   syncedAt: null,
@@ -728,4 +737,32 @@ export function useSeenTracker(competitions: CompetitionItem[], generatedAt: str
   }, [competitions]);
 
   return { newIds, markAllSeen };
+}
+
+const VALID_THEME_PRESETS: UiThemePreset[] = ['axolotl', 'glacier', 'obsidian', 'minimal'];
+const VALID_GLASS_INTENSITY: GlassIntensity[] = ['clear', 'frosted', 'solid'];
+
+export function useAppearanceConfig() {
+  const [appearance, setAppearanceState] = useState<AppearanceConfig>(() => {
+    const raw = readStorageJson<Partial<AppearanceConfig>>(APPEARANCE_KEY, {});
+    const preset = VALID_THEME_PRESETS.includes(raw.preset as UiThemePreset)
+      ? (raw.preset as UiThemePreset)
+      : DEFAULT_APPEARANCE_CONFIG.preset;
+    const glass = VALID_GLASS_INTENSITY.includes(raw.glass as GlassIntensity)
+      ? (raw.glass as GlassIntensity)
+      : DEFAULT_APPEARANCE_CONFIG.glass;
+    return { preset, glass };
+  });
+
+  useEffect(() => {
+    document.documentElement.dataset.themePreset = appearance.preset;
+    document.documentElement.dataset.glass = appearance.glass;
+    writeStorageJson(APPEARANCE_KEY, appearance);
+  }, [appearance]);
+
+  const setAppearance = useCallback((next: AppearanceConfig) => {
+    setAppearanceState(next);
+  }, []);
+
+  return { appearance, setAppearance };
 }

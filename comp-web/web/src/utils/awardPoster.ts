@@ -6,8 +6,17 @@ import {
 } from '../services/provincialAwardSync';
 import { sanitizeDesensitizedText } from './privacy';
 
+export type PosterTheme = 'obsidian_gold' | 'axolotl_glass' | 'frost_light';
+
+export const POSTER_THEME_OPTIONS: { id: PosterTheme; label: string; swatch: string }[] = [
+  { id: 'axolotl_glass', label: '粉青美西螈', swatch: 'from-pink-400 to-teal-400' },
+  { id: 'obsidian_gold', label: '黑金荣誉', swatch: 'from-amber-400 to-stone-900' },
+  { id: 'frost_light', label: '极简白玻璃', swatch: 'from-sky-200 to-white' },
+];
+
 export interface HonorPosterOptions {
   scope: HonorShareScope;
+  theme?: PosterTheme;
   displayName?: string;
   provincialRecords: ProvincialAwardRecord[];
   manualAwards: ManualAwardEntry[];
@@ -25,6 +34,130 @@ interface PosterRow {
   dateText: string;
   userUploaded: boolean;
 }
+
+interface PosterPalette {
+  bgStops: [string, string, string];
+  orbA: [string, string];
+  orbB: [string, string];
+  orbC: [string, string];
+  frameFill: string;
+  frameStroke: string;
+  tabActiveFill: string;
+  tabActiveStroke: string;
+  tabActiveText: string;
+  tabInactiveFill: string;
+  tabInactiveStroke: string;
+  tabInactiveText: string;
+  headingText: string;
+  subtitleText: string;
+  mutedText: string;
+  cardFill: string;
+  cardStroke: string;
+  kpiLabelText: string;
+  kpiAccents: [string, string, string, string];
+  awardPillFill: string;
+  awardPillStroke: string;
+  awardPillText: string;
+  rowBadgeFill: string;
+  footerDivider: string;
+  footerBrandText: string;
+  stampFill: string;
+  stampStroke: string;
+  stampText: string;
+}
+
+const POSTER_PALETTES: Record<PosterTheme, PosterPalette> = {
+  axolotl_glass: {
+    bgStops: ['#070E1A', '#0D1E2E', '#08121E'],
+    orbA: ['rgba(244, 114, 182, 0.25)', 'rgba(244, 114, 182, 0)'],
+    orbB: ['rgba(45, 212, 191, 0.25)', 'rgba(45, 212, 191, 0)'],
+    orbC: ['rgba(251, 191, 36, 0.14)', 'rgba(251, 191, 36, 0)'],
+    frameFill: 'rgba(255, 255, 255, 0.04)',
+    frameStroke: 'rgba(255, 255, 255, 0.22)',
+    tabActiveFill: 'rgba(45, 212, 191, 0.25)',
+    tabActiveStroke: 'rgba(94, 234, 212, 0.65)',
+    tabActiveText: '#99F6E4',
+    tabInactiveFill: 'rgba(255, 255, 255, 0.08)',
+    tabInactiveStroke: 'rgba(255, 255, 255, 0.14)',
+    tabInactiveText: '#CBD5E1',
+    headingText: '#FFFFFF',
+    subtitleText: '#A5F3FC',
+    mutedText: '#94A3B8',
+    cardFill: 'rgba(255, 255, 255, 0.075)',
+    cardStroke: 'rgba(255, 255, 255, 0.16)',
+    kpiLabelText: '#CBD5E1',
+    kpiAccents: ['#F8FAFC', '#FBBF24', '#5EEAD4', '#F9A8D4'],
+    awardPillFill: 'rgba(245, 158, 11, 0.2)',
+    awardPillStroke: 'rgba(251, 191, 36, 0.45)',
+    awardPillText: '#FDE68A',
+    rowBadgeFill: 'rgba(255, 255, 255, 0.1)',
+    footerDivider: 'rgba(255, 255, 255, 0.12)',
+    footerBrandText: '#5EEAD4',
+    stampFill: 'rgba(245, 158, 11, 0.22)',
+    stampStroke: '#F59E0B',
+    stampText: '#FDE68A',
+  },
+  obsidian_gold: {
+    bgStops: ['#0A090D', '#19140E', '#0D0B09'],
+    orbA: ['rgba(245, 158, 11, 0.28)', 'rgba(245, 158, 11, 0)'],
+    orbB: ['rgba(217, 119, 6, 0.2)', 'rgba(217, 119, 6, 0)'],
+    orbC: ['rgba(253, 224, 71, 0.12)', 'rgba(253, 224, 71, 0)'],
+    frameFill: 'rgba(255, 248, 235, 0.035)',
+    frameStroke: 'rgba(251, 191, 36, 0.35)',
+    tabActiveFill: 'rgba(245, 158, 11, 0.28)',
+    tabActiveStroke: 'rgba(251, 191, 36, 0.7)',
+    tabActiveText: '#FDE68A',
+    tabInactiveFill: 'rgba(255, 255, 255, 0.07)',
+    tabInactiveStroke: 'rgba(255, 255, 255, 0.14)',
+    tabInactiveText: '#D6D3D1',
+    headingText: '#FFFBEB',
+    subtitleText: '#FCD34D',
+    mutedText: '#A8A29E',
+    cardFill: 'rgba(255, 255, 255, 0.065)',
+    cardStroke: 'rgba(251, 191, 36, 0.22)',
+    kpiLabelText: '#E7E5E4',
+    kpiAccents: ['#FFFBEB', '#FBBF24', '#FDBA74', '#E7E5E4'],
+    awardPillFill: 'rgba(245, 158, 11, 0.25)',
+    awardPillStroke: 'rgba(251, 191, 36, 0.6)',
+    awardPillText: '#FEF3C7',
+    rowBadgeFill: 'rgba(255, 255, 255, 0.09)',
+    footerDivider: 'rgba(251, 191, 36, 0.2)',
+    footerBrandText: '#FCD34D',
+    stampFill: 'rgba(245, 158, 11, 0.25)',
+    stampStroke: '#F59E0B',
+    stampText: '#FEF3C7',
+  },
+  frost_light: {
+    bgStops: ['#F2F7FC', '#EAF3FB', '#F4F1FA'],
+    orbA: ['rgba(244, 114, 182, 0.22)', 'rgba(244, 114, 182, 0)'],
+    orbB: ['rgba(56, 189, 248, 0.24)', 'rgba(56, 189, 248, 0)'],
+    orbC: ['rgba(20, 184, 166, 0.18)', 'rgba(20, 184, 166, 0)'],
+    frameFill: 'rgba(255, 255, 255, 0.62)',
+    frameStroke: 'rgba(148, 163, 184, 0.35)',
+    tabActiveFill: 'rgba(13, 138, 128, 0.16)',
+    tabActiveStroke: 'rgba(13, 138, 128, 0.45)',
+    tabActiveText: '#0F6E68',
+    tabInactiveFill: 'rgba(255, 255, 255, 0.72)',
+    tabInactiveStroke: 'rgba(148, 163, 184, 0.3)',
+    tabInactiveText: '#475569',
+    headingText: '#0F172A',
+    subtitleText: '#0F6E68',
+    mutedText: '#64748B',
+    cardFill: 'rgba(255, 255, 255, 0.85)',
+    cardStroke: 'rgba(148, 163, 184, 0.3)',
+    kpiLabelText: '#334155',
+    kpiAccents: ['#0F172A', '#B45309', '#0D8A80', '#BE185D'],
+    awardPillFill: 'rgba(245, 158, 11, 0.15)',
+    awardPillStroke: 'rgba(217, 119, 6, 0.45)',
+    awardPillText: '#92400E',
+    rowBadgeFill: 'rgba(241, 245, 249, 0.95)',
+    footerDivider: 'rgba(148, 163, 184, 0.28)',
+    footerBrandText: '#0F6E68',
+    stampFill: 'rgba(245, 158, 11, 0.15)',
+    stampStroke: '#D97706',
+    stampText: '#92400E',
+  },
+};
 
 function drawRoundedRect(
   ctx: CanvasRenderingContext2D,
@@ -82,13 +215,19 @@ function wrapTextLines(
   return lines;
 }
 
-function buildPosterRows(options: HonorPosterOptions): {
+function buildPosterRows(
+  options: HonorPosterOptions,
+  isLight: boolean,
+): {
   rows: PosterRow[];
   hasUserUploaded: boolean;
   heading: string;
   subtitle: string;
 } {
   const { scope, provincialRecords, manualAwards, singleProvincial, singleManual } = options;
+  const natColor = isLight ? '#B45309' : '#FBBF24';
+  const provColor = isLight ? '#047857' : '#34D399';
+  const schColor = isLight ? '#0369A1' : '#38BDF8';
 
   if (scope === 'single' && singleProvincial) {
     return {
@@ -98,7 +237,7 @@ function buildPosterRows(options: HonorPosterOptions): {
       rows: [
         {
           badge: '省赛官方同步',
-          badgeColor: '#34D399',
+          badgeColor: provColor,
           title: singleProvincial.competitionName,
           sub: [singleProvincial.projectName, singleProvincial.trackName].filter(Boolean).join(' · '),
           awardText: singleProvincial.awardLevelName || '已获奖',
@@ -123,7 +262,7 @@ function buildPosterRows(options: HonorPosterOptions): {
       rows: [
         {
           badge: isNat ? '国赛 · 用户自己上传' : '校赛 · 用户自己上传',
-          badgeColor: isNat ? '#FBBF24' : '#38BDF8',
+          badgeColor: isNat ? natColor : schColor,
           title: singleManual.competitionTitle,
           sub:
             [singleManual.projectName, singleManual.teamRole].filter(Boolean).join(' · ') ||
@@ -146,7 +285,7 @@ function buildPosterRows(options: HonorPosterOptions): {
     for (const m of manualAwards.filter((x) => x.scope === 'national')) {
       rows.push({
         badge: '国赛 · 用户自己上传',
-        badgeColor: '#FBBF24',
+        badgeColor: natColor,
         title: m.competitionTitle,
         sub: [m.projectName, m.teamRole].filter(Boolean).join(' · ') || '国家级竞赛记录',
         awardText: getManualAwardDisplayLabel(m),
@@ -159,7 +298,7 @@ function buildPosterRows(options: HonorPosterOptions): {
     for (const p of provincialRecords.filter((x) => x.isAwarded)) {
       rows.push({
         badge: '省赛官方同步',
-        badgeColor: '#34D399',
+        badgeColor: provColor,
         title: p.competitionName,
         sub: [p.projectName, p.trackName].filter(Boolean).join(' · '),
         awardText: p.awardLevelName || '已获奖',
@@ -177,7 +316,7 @@ function buildPosterRows(options: HonorPosterOptions): {
     for (const m of manualAwards.filter((x) => x.scope === 'school')) {
       rows.push({
         badge: '校赛 · 用户自己上传',
-        badgeColor: '#38BDF8',
+        badgeColor: schColor,
         title: m.competitionTitle,
         sub: [m.projectName, m.teamRole].filter(Boolean).join(' · ') || '校级竞赛记录',
         awardText: getManualAwardDisplayLabel(m),
@@ -204,7 +343,11 @@ function buildPosterRows(options: HonorPosterOptions): {
 }
 
 export function renderHonorPosterDataUrl(options: HonorPosterOptions): string {
-  const { rows, hasUserUploaded, heading, subtitle } = buildPosterRows(options);
+  const theme: PosterTheme = options.theme ?? 'axolotl_glass';
+  const palette = POSTER_PALETTES[theme];
+  const isLight = theme === 'frost_light';
+
+  const { rows, hasUserUploaded, heading, subtitle } = buildPosterRows(options, isLight);
   const displayRows = rows.slice(0, 20);
   const overflowCount = Math.max(0, rows.length - displayRows.length);
   const ownerName = sanitizeDesensitizedText(options.displayName) || '竞赛认证选手（已脱敏）';
@@ -231,38 +374,38 @@ export function renderHonorPosterDataUrl(options: HonorPosterOptions): string {
   const fontSans =
     '"PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, sans-serif';
 
-  // Axolotl deep frosted glass background gradient
+  // Background gradient
   const bgGrad = ctx.createLinearGradient(0, 0, width, height);
-  bgGrad.addColorStop(0, '#070E1A');
-  bgGrad.addColorStop(0.45, '#0D1E2E');
-  bgGrad.addColorStop(1, '#08121E');
+  bgGrad.addColorStop(0, palette.bgStops[0]);
+  bgGrad.addColorStop(0.45, palette.bgStops[1]);
+  bgGrad.addColorStop(1, palette.bgStops[2]);
   ctx.fillStyle = bgGrad;
   ctx.fillRect(0, 0, width, height);
 
-  // Ambient glowing orbs (Sakura Pink + Glacier Cyan + Gold)
-  const orbPink = ctx.createRadialGradient(140, 80, 10, 140, 80, 320);
-  orbPink.addColorStop(0, 'rgba(244, 114, 182, 0.24)');
-  orbPink.addColorStop(1, 'rgba(244, 114, 182, 0)');
-  ctx.fillStyle = orbPink;
+  // Ambient glowing orbs
+  const orb1 = ctx.createRadialGradient(140, 80, 10, 140, 80, 320);
+  orb1.addColorStop(0, palette.orbA[0]);
+  orb1.addColorStop(1, palette.orbA[1]);
+  ctx.fillStyle = orb1;
   ctx.fillRect(0, 0, width, 440);
 
-  const orbCyan = ctx.createRadialGradient(width - 130, 110, 10, width - 130, 110, 320);
-  orbCyan.addColorStop(0, 'rgba(45, 212, 191, 0.24)');
-  orbCyan.addColorStop(1, 'rgba(45, 212, 191, 0)');
-  ctx.fillStyle = orbCyan;
+  const orb2 = ctx.createRadialGradient(width - 130, 110, 10, width - 130, 110, 320);
+  orb2.addColorStop(0, palette.orbB[0]);
+  orb2.addColorStop(1, palette.orbB[1]);
+  ctx.fillStyle = orb2;
   ctx.fillRect(0, 0, width, 460);
 
-  const orbGold = ctx.createRadialGradient(width / 2, 260, 10, width / 2, 260, 260);
-  orbGold.addColorStop(0, 'rgba(251, 191, 36, 0.12)');
-  orbGold.addColorStop(1, 'rgba(251, 191, 36, 0)');
-  ctx.fillStyle = orbGold;
+  const orb3 = ctx.createRadialGradient(width / 2, 260, 10, width / 2, 260, 260);
+  orb3.addColorStop(0, palette.orbC[0]);
+  orb3.addColorStop(1, palette.orbC[1]);
+  ctx.fillStyle = orb3;
   ctx.fillRect(0, 0, width, 520);
 
   // Outer specular frosted frame
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.035)';
+  ctx.fillStyle = palette.frameFill;
   drawRoundedRect(ctx, 20, 20, width - 40, height - 40, 28);
   ctx.fill();
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+  ctx.strokeStyle = palette.frameStroke;
   ctx.lineWidth = 1.5;
   ctx.stroke();
 
@@ -277,14 +420,14 @@ export function renderHonorPosterDataUrl(options: HonorPosterOptions): string {
   scopeTabs.forEach((tab) => {
     const active = options.scope === tab.key || (options.scope === 'single' && tab.key === 'all');
     const pillW = 74;
-    ctx.fillStyle = active ? 'rgba(45, 212, 191, 0.25)' : 'rgba(255, 255, 255, 0.08)';
+    ctx.fillStyle = active ? palette.tabActiveFill : palette.tabInactiveFill;
     drawRoundedRect(ctx, tabX, 46, pillW, 30, 15);
     ctx.fill();
-    ctx.strokeStyle = active ? 'rgba(94, 234, 212, 0.65)' : 'rgba(255, 255, 255, 0.14)';
+    ctx.strokeStyle = active ? palette.tabActiveStroke : palette.tabInactiveStroke;
     ctx.lineWidth = 1;
     ctx.stroke();
 
-    ctx.fillStyle = active ? '#99F6E4' : '#94A3B8';
+    ctx.fillStyle = active ? palette.tabActiveText : palette.tabInactiveText;
     ctx.font = `600 14px ${fontSans}`;
     ctx.textAlign = 'center';
     ctx.fillText(tab.label, tabX + pillW / 2, 66);
@@ -292,40 +435,40 @@ export function renderHonorPosterDataUrl(options: HonorPosterOptions): string {
     tabX += pillW + 8;
   });
 
-  ctx.fillStyle = '#94A3B8';
+  ctx.fillStyle = palette.mutedText;
   ctx.font = `500 15px ${fontSans}`;
   ctx.textAlign = 'right';
   ctx.fillText(`CompHub · ${options.todayIso}`, width - 52, 67);
   ctx.textAlign = 'left';
 
   // Heading & Owner
-  ctx.fillStyle = '#FFFFFF';
+  ctx.fillStyle = palette.headingText;
   ctx.font = `700 36px ${fontSans}`;
   ctx.fillText(heading, 48, 124);
 
-  ctx.fillStyle = '#A5F3FC';
+  ctx.fillStyle = palette.subtitleText;
   ctx.font = `500 18px ${fontSans}`;
   ctx.fillText(`${ownerName}  ·  ${subtitle}`, 48, 156);
 
-  // 4 Xiaoheihe-style Big Stat Tiles (累计获奖 · 一等奖 · 二等奖 · 三等奖)
+  // 4 Xiaoheihe-style Big Stat Tiles
   const stats = [
-    { label: '累计获奖', val: String(summary.totalAwards), accent: '#F8FAFC', sub: `其他/优秀 ${summary.other}` },
-    { label: '一等奖', val: String(summary.firstPrizeCount), accent: '#FBBF24', sub: `国${summary.national_1} 省${summary.provincial_1} 校${summary.school_1}` },
-    { label: '二等奖', val: String(summary.secondPrizeCount), accent: '#5EEAD4', sub: `国${summary.national_2} 省${summary.provincial_2} 校${summary.school_2}` },
-    { label: '三等奖', val: String(summary.thirdPrizeCount), accent: '#F9A8D4', sub: `国${summary.national_3} 省${summary.provincial_3} 校${summary.school_3}` },
+    { label: '累计获奖', val: String(summary.totalAwards), accent: palette.kpiAccents[0], sub: `其他/优秀 ${summary.other}` },
+    { label: '一等奖', val: String(summary.firstPrizeCount), accent: palette.kpiAccents[1], sub: `国${summary.national_1} 省${summary.provincial_1} 校${summary.school_1}` },
+    { label: '二等奖', val: String(summary.secondPrizeCount), accent: palette.kpiAccents[2], sub: `国${summary.national_2} 省${summary.provincial_2} 校${summary.school_2}` },
+    { label: '三等奖', val: String(summary.thirdPrizeCount), accent: palette.kpiAccents[3], sub: `国${summary.national_3} 省${summary.provincial_3} 校${summary.school_3}` },
   ];
   const statW = (width - 96 - 36) / 4;
   stats.forEach((st, idx) => {
     const sx = 48 + idx * (statW + 12);
     const sy = 182;
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.07)';
+    ctx.fillStyle = palette.cardFill;
     drawRoundedRect(ctx, sx, sy, statW, 96, 16);
     ctx.fill();
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+    ctx.strokeStyle = palette.cardStroke;
     ctx.lineWidth = 1;
     ctx.stroke();
 
-    ctx.fillStyle = '#CBD5E1';
+    ctx.fillStyle = palette.kpiLabelText;
     ctx.font = `500 14px ${fontSans}`;
     ctx.fillText(st.label, sx + 16, sy + 26);
 
@@ -333,31 +476,31 @@ export function renderHonorPosterDataUrl(options: HonorPosterOptions): string {
     ctx.font = `700 32px ${fontSans}`;
     ctx.fillText(st.val, sx + 16, sy + 64);
 
-    ctx.fillStyle = '#94A3B8';
+    ctx.fillStyle = palette.mutedText;
     ctx.font = `400 12px ${fontSans}`;
     ctx.fillText(st.sub, sx + 16, sy + 84);
   });
 
-  // Xiaoheihe-style segmented tier proportion bar (国赛 · 省赛 · 校赛)
+  // Xiaoheihe-style segmented tier proportion bar
   const barX = 48;
   const barY = 296;
   const barW = width - 96;
   const barH = 38;
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
+  ctx.fillStyle = palette.cardFill;
   drawRoundedRect(ctx, barX, barY, barW, barH, 12);
   ctx.fill();
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+  ctx.strokeStyle = palette.cardStroke;
   ctx.lineWidth = 1;
   ctx.stroke();
 
   const segItems = [
-    { label: `国赛 ${summary.nationalCount}项`, count: summary.nationalCount, color: 'rgba(245, 158, 11, 0.85)', text: '#FFFBEB' },
-    { label: `省赛 ${summary.provincialCount}项`, count: summary.provincialCount, color: 'rgba(16, 185, 129, 0.85)', text: '#ECFDF5' },
-    { label: `校赛 ${summary.schoolCount}项`, count: summary.schoolCount, color: 'rgba(56, 189, 248, 0.82)', text: '#F0F9FF' },
+    { label: `国赛 ${summary.nationalCount}项`, count: summary.nationalCount, color: 'rgba(245, 158, 11, 0.88)', text: '#FFFBEB' },
+    { label: `省赛 ${summary.provincialCount}项`, count: summary.provincialCount, color: 'rgba(16, 185, 129, 0.88)', text: '#ECFDF5' },
+    { label: `校赛 ${summary.schoolCount}项`, count: summary.schoolCount, color: 'rgba(14, 165, 233, 0.88)', text: '#F0F9FF' },
   ].filter((s) => s.count > 0);
 
   if (segItems.length === 0) {
-    ctx.fillStyle = '#94A3B8';
+    ctx.fillStyle = palette.mutedText;
     ctx.font = `500 14px ${fontSans}`;
     ctx.textAlign = 'center';
     ctx.fillText('暂无认证获奖分布', barX + barW / 2, barY + 24);
@@ -389,17 +532,17 @@ export function renderHonorPosterDataUrl(options: HonorPosterOptions): string {
   }
 
   // Section label above rows
-  ctx.fillStyle = '#94A3B8';
+  ctx.fillStyle = palette.mutedText;
   ctx.font = `600 14px ${fontSans}`;
   ctx.fillText(`认证荣誉明细（共 ${rows.length} 项）`, 48, 366);
 
   // Stacked Showcase Rows
   let cursorY = headerH;
   if (displayRows.length === 0) {
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
+    ctx.fillStyle = palette.cardFill;
     drawRoundedRect(ctx, 48, cursorY, width - 96, emptyH, 20);
     ctx.fill();
-    ctx.fillStyle = '#94A3B8';
+    ctx.fillStyle = palette.mutedText;
     ctx.font = `500 20px ${fontSans}`;
     ctx.textAlign = 'center';
     ctx.fillText('暂无符合当前范围的获奖记录', width / 2, cursorY + emptyH / 2 + 6);
@@ -407,10 +550,10 @@ export function renderHonorPosterDataUrl(options: HonorPosterOptions): string {
     cursorY += emptyH;
   } else {
     displayRows.forEach((row) => {
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.065)';
+      ctx.fillStyle = palette.cardFill;
       drawRoundedRect(ctx, 48, cursorY, width - 96, rowH, 18);
       ctx.fill();
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+      ctx.strokeStyle = palette.cardStroke;
       ctx.lineWidth = 1;
       ctx.stroke();
 
@@ -422,7 +565,7 @@ export function renderHonorPosterDataUrl(options: HonorPosterOptions): string {
       // Top badge
       ctx.font = `600 13px ${fontSans}`;
       const badgeW = Math.max(120, ctx.measureText(row.badge).width + 26);
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.1)';
+      ctx.fillStyle = palette.rowBadgeFill;
       drawRoundedRect(ctx, 72, cursorY + 14, badgeW, 26, 8);
       ctx.fill();
       ctx.fillStyle = row.badgeColor;
@@ -431,26 +574,26 @@ export function renderHonorPosterDataUrl(options: HonorPosterOptions): string {
       // Right-aligned award level pill
       ctx.font = `700 19px ${fontSans}`;
       const awardW = Math.max(106, ctx.measureText(row.awardText).width + 32);
-      ctx.fillStyle = 'rgba(245, 158, 11, 0.2)';
+      ctx.fillStyle = palette.awardPillFill;
       drawRoundedRect(ctx, width - 68 - awardW, cursorY + 16, awardW, 38, 11);
       ctx.fill();
-      ctx.strokeStyle = 'rgba(251, 191, 36, 0.45)';
+      ctx.strokeStyle = palette.awardPillStroke;
       ctx.lineWidth = 1;
       ctx.stroke();
 
-      ctx.fillStyle = '#FDE68A';
+      ctx.fillStyle = palette.awardPillText;
       ctx.textAlign = 'center';
       ctx.fillText(row.awardText, width - 68 - awardW / 2, cursorY + 42);
       ctx.textAlign = 'left';
 
       // Competition title
-      ctx.fillStyle = '#F8FAFC';
+      ctx.fillStyle = palette.headingText;
       ctx.font = `700 20px ${fontSans}`;
       const titleLines = wrapTextLines(ctx, row.title, width - 190 - awardW, 1);
       ctx.fillText(titleLines[0] ?? row.title, 72, cursorY + 72);
 
       // Project & Date line
-      ctx.fillStyle = '#94A3B8';
+      ctx.fillStyle = palette.mutedText;
       ctx.font = `400 15px ${fontSans}`;
       const subText = [row.sub, row.dateText].filter(Boolean).join('  ·  ');
       const subLines = wrapTextLines(ctx, subText, width - 140, 1);
@@ -463,7 +606,7 @@ export function renderHonorPosterDataUrl(options: HonorPosterOptions): string {
 
   if (overflowCount > 0) {
     cursorY += 20;
-    ctx.fillStyle = '#94A3B8';
+    ctx.fillStyle = palette.mutedText;
     ctx.font = `500 15px ${fontSans}`;
     ctx.textAlign = 'center';
     ctx.fillText(
@@ -477,14 +620,14 @@ export function renderHonorPosterDataUrl(options: HonorPosterOptions): string {
 
   // Footer
   const footerY = height - 70;
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+  ctx.strokeStyle = palette.footerDivider;
   ctx.lineWidth = 1;
   ctx.beginPath();
   ctx.moveTo(48, footerY - 18);
   ctx.lineTo(width - 48, footerY - 18);
   ctx.stroke();
 
-  ctx.fillStyle = '#5EEAD4';
+  ctx.fillStyle = palette.footerBrandText;
   ctx.font = `600 16px ${fontSans}`;
   ctx.fillText('CompHub 高校竞赛聚合 · 透明玻璃荣誉战绩卡', 48, footerY + 14);
 
@@ -496,19 +639,19 @@ export function renderHonorPosterDataUrl(options: HonorPosterOptions): string {
     const tagX = width - 48 - tagW;
     const tagY = footerY - 8;
 
-    ctx.fillStyle = 'rgba(245, 158, 11, 0.22)';
+    ctx.fillStyle = palette.stampFill;
     drawRoundedRect(ctx, tagX, tagY, tagW, 34, 10);
     ctx.fill();
-    ctx.strokeStyle = '#F59E0B';
+    ctx.strokeStyle = palette.stampStroke;
     ctx.lineWidth = 1.5;
     ctx.stroke();
 
-    ctx.fillStyle = '#FDE68A';
+    ctx.fillStyle = palette.stampText;
     ctx.textAlign = 'center';
     ctx.fillText(tagText, tagX + tagW / 2, tagY + 23);
     ctx.textAlign = 'left';
   } else {
-    ctx.fillStyle = '#94A3B8';
+    ctx.fillStyle = palette.mutedText;
     ctx.font = `500 15px ${fontSans}`;
     ctx.textAlign = 'right';
     ctx.fillText('辽宁省大创平台官方同步 · 隐私已脱敏', width - 48, footerY + 14);

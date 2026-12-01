@@ -1,5 +1,11 @@
 import { AWARD_LEVEL_OPTIONS, CATEGORY_MAP } from '../constants/taxonomy';
-import type { CompetitionItem, ParticipationRecord } from '../types/contract';
+import type {
+  AwardLevel,
+  CompetitionItem,
+  ManualAwardEntry,
+  ManualAwardScope,
+  ParticipationRecord,
+} from '../types/contract';
 
 export function getAwardLabel(level: ParticipationRecord['awardLevel']): string {
   if (!level) return '未填写奖项';
@@ -69,4 +75,85 @@ export function formatAwardsResumeMarkdown(
   });
 
   return lines.join('\n') + '\n';
+}
+
+/**
+ * Convert awarded items from Favorites/Participation tracking into importable
+ * ManualAwardEntry drafts, skipping items already present on the Honors Wall.
+ */
+export function buildImportableTrackingAwards(
+  competitions: CompetitionItem[],
+  participation: Record<string, ParticipationRecord>,
+  existingManualAwards: ManualAwardEntry[],
+): Omit<ManualAwardEntry, 'id' | 'userUploaded' | 'createdAt' | 'updatedAt'>[] {
+  const existingIds = new Set(
+    existingManualAwards.map((m) => m.linkedCompetitionId).filter((x): x is string => Boolean(x)),
+  );
+  const existingTitles = new Set(existingManualAwards.map((m) => m.competitionTitle.trim()));
+
+  const drafts: Omit<ManualAwardEntry, 'id' | 'userUploaded' | 'createdAt' | 'updatedAt'>[] = [];
+
+  for (const item of competitions) {
+    const rec = participation[item.id];
+    if (!rec || rec.stage !== 'awarded') continue;
+    if (existingIds.has(item.id) || existingTitles.has(item.title.trim())) continue;
+
+    const rawLevel = rec.awardLevel ?? '';
+    let scope: ManualAwardScope;
+    if (rawLevel.startsWith('national_')) {
+      scope = 'national';
+    } else if (rawLevel.startsWith('school_')) {
+      scope = 'school';
+    } else if (
+      item.inNationalWhitelist ||
+      item.tier === 'national_a_ref' ||
+      item.tier === 'national_b_ref'
+    ) {
+      scope = 'national';
+    } else {
+      scope = 'school';
+    }
+
+    let awardLevel: AwardLevel;
+    let awardLevelText = '';
+    if (rawLevel === 'excellence' || rawLevel === 'other') {
+      awardLevel = rawLevel;
+    } else if (
+      (rawLevel === 'national_1' || rawLevel === 'national_2' || rawLevel === 'national_3') &&
+      scope === 'national'
+    ) {
+      awardLevel = rawLevel;
+    } else if (
+      (rawLevel === 'school_1' || rawLevel === 'school_2' || rawLevel === 'school_3') &&
+      scope === 'school'
+    ) {
+      awardLevel = rawLevel;
+    } else if (rawLevel === 'provincial_1' || rawLevel === 'provincial_2' || rawLevel === 'provincial_3') {
+      const rank = rawLevel.slice(-1);
+      awardLevel = `${scope}_${rank}` as AwardLevel;
+      awardLevelText = getAwardLabel(rawLevel);
+    } else {
+      awardLevel = scope === 'national' ? 'national_1' : 'school_1';
+      awardLevelText = '已获奖';
+    }
+
+    const awardDate = (rec.awardDate || item.endDate || item.startDate || '').trim();
+    const year = /^\d{4}/.test(awardDate) ? Number(awardDate.slice(0, 4)) : item.year ?? null;
+
+    drafts.push({
+      scope,
+      competitionTitle: item.title,
+      projectName: '',
+      awardLevel,
+      awardLevelText,
+      awardDate,
+      year,
+      teamRole: rec.teamRole?.trim() ?? '',
+      advisorMasked: rec.advisor?.trim() ?? '',
+      note: rec.note?.trim() ?? '',
+      linkedCompetitionId: item.id,
+    });
+  }
+
+  return drafts;
 }

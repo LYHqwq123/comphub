@@ -54,7 +54,7 @@ export function DualMatchSection({
   const hiddenCount = sortedMatches.length - visibleMatches.length;
 
   return (
-    <section className="glass-panel rounded-3xl border-brand-300/55 bg-gradient-to-br from-brand-500/12 via-white/55 to-sky-500/10 p-4 sm:p-5 dark:border-brand-400/25 dark:from-brand-900/30 dark:via-slate-900/55 dark:to-sky-950/25">
+    <section className="glass-panel rounded-3xl border-brand-300/55 bg-gradient-to-br from-brand-500/15 via-white/55 to-sky-500/10 p-4 sm:p-5 dark:border-brand-400/25 dark:from-brand-900/30 dark:via-slate-900/55 dark:to-sky-950/25">
       <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-sky-500 text-white shadow-[0_4px_14px_rgba(20,170,154,0.3)]">

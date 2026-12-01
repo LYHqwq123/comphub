@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { AWARD_LEVEL_OPTIONS, MAJOR_PRESETS } from '../../constants/taxonomy';
-import type { CompetitionItem, ParticipationRecord } from '../../types/contract';
-import { formatAwardsResumeMarkdown, summarizeAwardCounts } from '../../utils/awards';
+import type { CompetitionItem, ManualAwardEntry, ParticipationRecord } from '../../types/contract';
+import {
+  buildImportableTrackingAwards,
+  formatAwardsResumeMarkdown,
+  summarizeAwardCounts,
+} from '../../utils/awards';
 import { extractParagraphsFromHtml } from '../aiSummarizer';
 
 function makeItem(id: string, title: string, inNationalWhitelist: boolean): CompetitionItem {
@@ -80,5 +84,74 @@ describe('awards resume, detail extractor, and major presets', () => {
     const paragraphs = extractParagraphsFromHtml('<p>一、报名时间</p><script>x()</script><p>即日起至12月5日。</p>');
     expect(paragraphs.join(' ')).toContain('报名时间');
     expect(paragraphs.join(' ')).not.toContain('x()');
+  });
+
+  it('builds importable honors drafts from awarded tracking items and skips duplicates', () => {
+    const items = [
+      makeItem('school:1', '第十七届蓝桥杯软件赛', true),
+      makeItem('school:2', '校内程序设计竞赛', false),
+      makeItem('school:3', '未获奖竞赛', false),
+    ];
+    const participation: Record<string, ParticipationRecord> = {
+      'school:1': {
+        stage: 'awarded',
+        schoolRegistered: true,
+        provincialRegistered: true,
+        note: 'Java B组',
+        awardLevel: 'provincial_1',
+        awardDate: '2026-05-20',
+        teamRole: '个人赛',
+        advisor: '王老师',
+        updatedAt: '2026-11-30T10:00:00+08:00',
+      },
+      'school:2': {
+        stage: 'awarded',
+        schoolRegistered: true,
+        provincialRegistered: false,
+        note: '',
+        awardLevel: 'school_2',
+        awardDate: '2026-04-10',
+        teamRole: '队长',
+        updatedAt: '2026-11-30T10:00:00+08:00',
+      },
+      'school:3': {
+        stage: 'registered',
+        schoolRegistered: true,
+        provincialRegistered: false,
+        note: '',
+        updatedAt: '2026-11-30T10:00:00+08:00',
+      },
+    };
+    const existing: ManualAwardEntry[] = [
+      {
+        id: 'manual_school_1',
+        scope: 'school',
+        competitionTitle: '校内程序设计竞赛',
+        projectName: '',
+        awardLevel: 'school_2',
+        awardLevelText: '',
+        awardDate: '2026-04-10',
+        year: 2026,
+        teamRole: '队长',
+        advisorMasked: '',
+        note: '',
+        linkedCompetitionId: 'school:2',
+        userUploaded: true,
+        createdAt: '2026-11-30T10:00:00+08:00',
+        updatedAt: '2026-11-30T10:00:00+08:00',
+      },
+    ];
+
+    const drafts = buildImportableTrackingAwards(items, participation, existing);
+    expect(drafts).toHaveLength(1);
+    expect(drafts[0]).toMatchObject({
+      scope: 'national',
+      competitionTitle: '第十七届蓝桥杯软件赛',
+      awardLevel: 'national_1',
+      awardLevelText: '省级一等奖',
+      awardDate: '2026-05-20',
+      year: 2026,
+      linkedCompetitionId: 'school:1',
+    });
   });
 });

@@ -245,9 +245,9 @@ export function Header({
         </div>
       </header>
 
-      {/* Mobile Floating Frosted Bottom Dock */}
-      <nav className="pb-safe pointer-events-none fixed inset-x-0 bottom-0 z-30 px-3 md:hidden">
-        <div className="glass-nav pointer-events-auto mx-auto grid max-w-md grid-cols-4 rounded-2xl border p-1.5 shadow-glass">
+      {/* Mobile Flush Frosted Bottom Dock */}
+      <nav className="pb-safe glass-nav fixed inset-x-0 bottom-0 z-30 rounded-t-2xl border-t md:hidden">
+        <div className="mx-auto grid max-w-md grid-cols-4 gap-1 px-2 pt-1.5">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.id;
@@ -265,7 +265,7 @@ export function Header({
                 className={`relative flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-[11px] font-semibold transition-all ${
                   active
                     ? 'bg-gradient-to-b from-brand-500/20 to-sky-500/15 text-brand-700 shadow-sm dark:from-brand-400/25 dark:to-sky-400/15 dark:text-brand-200'
-                    : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
+                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
                 }`}
               >
                 <span className="relative">

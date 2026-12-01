@@ -314,6 +314,15 @@ export interface UserBackupPayload {
   provincialAwardStore?: ProvincialAwardStore;
 }
 
+export type UiThemePreset = 'axolotl' | 'glacier' | 'obsidian' | 'minimal';
+
+export type GlassIntensity = 'clear' | 'frosted' | 'solid';
+
+export interface AppearanceConfig {
+  preset: UiThemePreset;
+  glass: GlassIntensity;
+}
+
 export type ActiveTab = 'overview' | 'calendar' | 'catalog' | 'my';
 
 export type TierFilter = 'all' | 'whitelist' | TierId;

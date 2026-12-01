@@ -5,6 +5,7 @@ import {
   ChevronRight,
   Copy,
   Crown,
+  Download,
   Edit3,
   GraduationCap,
   Image as ImageIcon,
@@ -28,6 +29,7 @@ import type {
   CompetitionItem,
   ManualAwardEntry,
   ManualAwardScope,
+  ParticipationRecord,
   ProvincialAwardRecord,
   ProvincialAwardStore,
 } from '../types/contract';
@@ -39,7 +41,12 @@ import {
   syncProvincialAwardsViaApp,
   type HonorShareScope,
 } from '../services/provincialAwardSync';
-import { renderHonorPosterDataUrl } from '../utils/awardPoster';
+import {
+  POSTER_THEME_OPTIONS,
+  renderHonorPosterDataUrl,
+  type PosterTheme,
+} from '../utils/awardPoster';
+import { buildImportableTrackingAwards } from '../utils/awards';
 import {
   buildNationalPickerOptions,
   buildSchoolPickerOptions,
@@ -51,6 +58,7 @@ import { CompetitionPicker } from './CompetitionPicker';
 interface HonorsWallSectionProps {
   allCompetitions: CompetitionItem[];
   catalogItems: CatalogItem[];
+  participation?: Record<string, ParticipationRecord>;
   provincialAwardStore: ProvincialAwardStore;
   manualAwards: ManualAwardEntry[];
   todayIso: string;
@@ -114,9 +122,9 @@ const SCOPE_TABS: {
     label: '总览',
     icon: Trophy,
     surfaceClass:
-      'border-white/25 bg-gradient-to-br from-[#0B1628]/92 via-[#112438]/88 to-[#0B1822]/92',
+      'border-white/25 bg-[#0C192C]/90 bg-gradient-to-br from-[#0B1628]/95 via-[#132944]/90 to-[#0C1F2E]/95',
     glowLeft: 'bg-pink-400/20',
-    glowRight: 'bg-teal-400/22',
+    glowRight: 'bg-teal-400/20',
     accentText: 'text-teal-200',
     subtitle: '国赛 · 省赛 · 校赛全维度认证档案',
   },
@@ -125,7 +133,7 @@ const SCOPE_TABS: {
     label: '国赛',
     icon: Crown,
     surfaceClass:
-      'border-amber-300/30 bg-gradient-to-br from-[#2B1B08]/92 via-[#3B260C]/88 to-[#1C1206]/92',
+      'border-amber-300/35 bg-[#2A1A08]/90 bg-gradient-to-br from-[#2E1C07]/95 via-[#43290A]/90 to-[#1E1205]/95',
     glowLeft: 'bg-amber-400/25',
     glowRight: 'bg-orange-400/20',
     accentText: 'text-amber-200',
@@ -136,8 +144,8 @@ const SCOPE_TABS: {
     label: '省赛',
     icon: ShieldCheck,
     surfaceClass:
-      'border-emerald-300/30 bg-gradient-to-br from-[#0B2C1A]/92 via-[#144329]/88 to-[#092014]/92',
-    glowLeft: 'bg-emerald-400/22',
+      'border-emerald-300/35 bg-[#0B2A19]/90 bg-gradient-to-br from-[#0A2C1A]/95 via-[#14472B]/90 to-[#082013]/95',
+    glowLeft: 'bg-emerald-400/25',
     glowRight: 'bg-teal-400/20',
     accentText: 'text-emerald-200',
     subtitle: '辽宁省大创竞赛平台官方同步 · 隐私已脱敏',
@@ -147,9 +155,9 @@ const SCOPE_TABS: {
     label: '校赛',
     icon: GraduationCap,
     surfaceClass:
-      'border-sky-300/30 bg-gradient-to-br from-[#0D2532]/92 via-[#17304A]/88 to-[#1F1A36]/92',
-    glowLeft: 'bg-sky-400/22',
-    glowRight: 'bg-pink-400/18',
+      'border-sky-300/35 bg-[#0D2333]/90 bg-gradient-to-br from-[#0C2538]/95 via-[#163454]/90 to-[#1F1C3D]/95',
+    glowLeft: 'bg-sky-400/25',
+    glowRight: 'bg-pink-400/20',
     accentText: 'text-sky-200',
     subtitle: '辽东学院校级竞赛认证 · 一/二/三等奖分布',
   },
@@ -158,6 +166,7 @@ const SCOPE_TABS: {
 export function HonorsWallSection({
   allCompetitions,
   catalogItems,
+  participation,
   provincialAwardStore,
   manualAwards,
   todayIso,
@@ -180,6 +189,7 @@ export function HonorsWallSection({
   // Share Poster Modal (defaults to combined 'all' so awards are shared together)
   const [shareOpen, setShareOpen] = useState(false);
   const [shareScope, setShareScope] = useState<HonorShareScope>('all');
+  const [posterTheme, setPosterTheme] = useState<PosterTheme>('axolotl_glass');
   const [shareNickname, setShareNickname] = useState('');
   const [singleProvincial, setSingleProvincial] = useState<ProvincialAwardRecord | null>(null);
   const [singleManual, setSingleManual] = useState<ManualAwardEntry | null>(null);
@@ -212,6 +222,18 @@ export function HonorsWallSection({
     () => buildSchoolPickerOptions(allCompetitions),
     [allCompetitions],
   );
+  const importableAwards = useMemo(
+    () => buildImportableTrackingAwards(allCompetitions, participation ?? {}, manualAwards),
+    [allCompetitions, manualAwards, participation],
+  );
+
+  const handleImportFromTracking = () => {
+    if (importableAwards.length === 0) return;
+    for (const draft of importableAwards) {
+      onAddManualAward(draft);
+    }
+    onNotifyToast(`已从「参赛跟进」导入 ${importableAwards.length} 项获奖记录（已自动脱敏）`);
+  };
 
   const filteredAwardOptions = useMemo(() => {
     if (form.scope === 'national') {
@@ -226,6 +248,7 @@ export function HonorsWallSection({
     try {
       const url = renderHonorPosterDataUrl({
         scope: shareScope,
+        theme: posterTheme,
         displayName:
           shareNickname.trim() || provincialAwardStore.accountLabel || '竞赛认证选手（已脱敏）',
         provincialRecords: provincialAwardStore.records,
@@ -240,6 +263,7 @@ export function HonorsWallSection({
     }
   }, [
     manualAwards,
+    posterTheme,
     provincialAwardStore.accountLabel,
     provincialAwardStore.records,
     shareNickname,
@@ -501,8 +525,8 @@ export function HonorsWallSection({
         />
 
         {/* Integrated Top Bar: 总览 / 国赛 / 省赛 / 校赛 Switcher */}
-        <div className="relative flex flex-wrap items-center justify-between gap-2 border-b border-white/15 pb-3">
-          <div className="no-scrollbar flex max-w-full items-center gap-1.5 overflow-x-auto">
+        <div className="relative border-b border-white/15 pb-3">
+          <div className="grid w-full grid-cols-4 gap-1 sm:inline-flex sm:w-auto sm:gap-1.5">
             {SCOPE_TABS.map((tab) => {
               const Icon = tab.icon;
               const isActive = activeScope === tab.id;
@@ -519,17 +543,17 @@ export function HonorsWallSection({
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveScope(tab.id)}
-                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all ${
+                  className={`inline-flex items-center justify-center gap-1 rounded-xl px-1.5 py-1.5 text-[11px] font-semibold transition-all sm:gap-1.5 sm:px-3.5 sm:text-xs ${
                     isActive
                       ? 'border border-white/35 bg-white/20 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]'
-                      : 'border border-transparent text-white/65 hover:bg-white/10 hover:text-white'
+                      : 'border border-transparent text-white/80 hover:bg-white/10 hover:text-white'
                   }`}
                 >
-                  <Icon className="h-3.5 w-3.5" />
+                  <Icon className="h-3.5 w-3.5 shrink-0" />
                   <span>{tab.label}</span>
                   <span
-                    className={`tabular-nums rounded-md px-1.5 py-0.2 text-[10px] ${
-                      isActive ? 'bg-white/25 text-white' : 'bg-white/10 text-white/70'
+                    className={`tabular-nums rounded-md px-1 py-0.5 text-[10px] leading-none sm:px-1.5 ${
+                      isActive ? 'bg-white/25 text-white' : 'bg-white/15 text-white/85'
                     }`}
                   >
                     {tabCount}
@@ -538,16 +562,6 @@ export function HonorsWallSection({
               );
             })}
           </div>
-
-          <button
-            type="button"
-            disabled={summary.totalAwards === 0}
-            onClick={() => openSummaryShare('all')}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-white/30 bg-white/15 px-3 py-1.5 text-xs font-bold text-white backdrop-blur-md transition-all hover:bg-white/25 disabled:cursor-not-allowed disabled:opacity-45"
-          >
-            <Share2 className="h-3.5 w-3.5" />
-            <span>一块分享全部获奖</span>
-          </button>
         </div>
 
         {/* Identity Row */}
@@ -612,18 +626,20 @@ export function HonorsWallSection({
           </div>
         </div>
 
-        {/* Big Xiaoheihe-Style Stat Strip: Total + 一等奖 / 二等奖 / 三等奖 */}
-        <div className="relative mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+        {/* Compact 1-Row 4-Column Xiaoheihe-Style Stat Strip: Total + 一等奖 / 二等奖 / 三等奖 */}
+        <div className="relative mt-3.5 grid grid-cols-4 gap-1.5 sm:gap-2.5">
           {heroMetrics.map((m) => (
             <div
               key={m.label}
-              className="rounded-2xl border border-white/15 bg-white/10 px-3.5 py-2.5 backdrop-blur-md"
+              className="rounded-2xl border border-white/15 bg-white/10 px-2 py-2 text-center backdrop-blur-md sm:px-3.5 sm:py-2.5 sm:text-left"
             >
-              <p className="tabular-nums text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-[26px]">
+              <p className="tabular-nums text-xl font-extrabold leading-tight tracking-tight text-white sm:text-[26px]">
                 {m.value}
               </p>
-              <p className="mt-0.5 text-xs font-semibold text-white/90">{m.label}</p>
-              <p className="tabular-nums mt-0.5 truncate text-[10px] text-white/60">{m.sub}</p>
+              <p className="mt-0.5 text-[11px] font-semibold text-white/95 sm:text-xs">{m.label}</p>
+              <p className="tabular-nums mt-0.5 hidden truncate text-[10px] text-white/75 sm:block">
+                {m.sub}
+              </p>
             </div>
           ))}
         </div>
@@ -632,7 +648,7 @@ export function HonorsWallSection({
         <div className="relative mt-4 border-t border-white/15 pt-3">
           {activeScope === 'all' ? (
             proportionTotal === 0 ? (
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-white/70">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-white/80">
                 <span>暂无已认证的获奖记录，点击下方按钮即可认证国赛/校赛或登录同步省赛</span>
               </div>
             ) : (
@@ -653,7 +669,7 @@ export function HonorsWallSection({
                     </button>
                   ))}
                 </div>
-                <p className="text-[10px] text-white/60">
+                <p className="text-[10px] text-white/75">
                   点击上方彩色条或顶栏可切换国赛 / 省赛 / 校赛单独查看与统计；点击「一块分享全部获奖」可合成一张总战绩海报
                 </p>
               </div>
@@ -729,7 +745,7 @@ export function HonorsWallSection({
         </div>
       </section>
 
-      {/* Glass Quick Certification & Combined Share Strip */}
+      {/* Glass Quick Certification, Tracking Import & Combined Share Strip */}
       <section className="glass-panel flex flex-wrap items-center justify-between gap-2 rounded-2xl px-3.5 py-2.5">
         <div className="flex flex-wrap items-center gap-1.5">
           <button
@@ -742,31 +758,32 @@ export function HonorsWallSection({
           </button>
           <button
             type="button"
-            disabled={syncingProv}
-            onClick={() => void handleProvincialSync(false)}
-            className="inline-flex items-center gap-1 rounded-xl border border-emerald-400/45 bg-emerald-500/15 px-3 py-1.5 text-xs font-semibold text-emerald-900 transition-colors hover:bg-emerald-500/25 disabled:opacity-60 dark:text-emerald-200"
-          >
-            <LogIn className="h-3.5 w-3.5" />
-            <span>省赛同步</span>
-          </button>
-          <button
-            type="button"
             onClick={() => openNewEditor('school')}
             className="inline-flex items-center gap-1 rounded-xl border border-sky-400/45 bg-sky-500/15 px-3 py-1.5 text-xs font-semibold text-sky-900 transition-colors hover:bg-sky-500/25 dark:text-sky-200"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>校赛认证</span>
           </button>
+          {importableAwards.length > 0 && (
+            <button
+              type="button"
+              onClick={handleImportFromTracking}
+              className="inline-flex items-center gap-1 rounded-xl border border-emerald-400/45 bg-emerald-500/15 px-3 py-1.5 text-xs font-semibold text-emerald-900 transition-colors hover:bg-emerald-500/25 dark:text-emerald-200"
+            >
+              <Download className="h-3.5 w-3.5" />
+              <span>从跟进导入 ({importableAwards.length})</span>
+            </button>
+          )}
         </div>
 
         <button
           type="button"
           disabled={summary.totalAwards === 0}
           onClick={() => openSummaryShare('all')}
-          className="glass-btn-primary inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs disabled:cursor-not-allowed disabled:opacity-45"
+          className="glass-btn-primary inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs disabled:cursor-not-allowed disabled:opacity-50"
         >
           <ImageIcon className="h-3.5 w-3.5" />
-          <span>合并海报 · 一块分享</span>
+          <span>一块分享全部获奖</span>
         </button>
       </section>
 
@@ -817,6 +834,16 @@ export function HonorsWallSection({
               >
                 <Plus className="h-3.5 w-3.5" />
                 <span>添加校赛认证</span>
+              </button>
+            )}
+            {importableAwards.length > 0 && (
+              <button
+                type="button"
+                onClick={handleImportFromTracking}
+                className="inline-flex items-center gap-1 rounded-xl border border-emerald-400/45 bg-emerald-500/15 px-3.5 py-2 text-xs font-semibold text-emerald-900 hover:bg-emerald-500/25 dark:text-emerald-200"
+              >
+                <Download className="h-3.5 w-3.5" />
+                <span>从「参赛跟进」导入 ({importableAwards.length})</span>
               </button>
             )}
           </div>
@@ -954,6 +981,25 @@ export function HonorsWallSection({
               onSubmit={handleSubmitEditor}
               className="flex-1 space-y-3 overflow-y-auto p-4 text-xs"
             >
+              {!form.editingId && importableAwards.length > 0 && (
+                <div className="glass-sub flex flex-wrap items-center justify-between gap-2 rounded-xl border-emerald-400/35 bg-emerald-500/10 px-3 py-2">
+                  <span className="text-[11px] font-medium text-emerald-900 dark:text-emerald-200">
+                    检测到你在「参赛跟进」中有 {importableAwards.length} 项已获奖赛事
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      handleImportFromTracking();
+                      setEditorOpen(false);
+                    }}
+                    className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-emerald-700"
+                  >
+                    <Download className="h-3 w-3" />
+                    <span>一键导入战绩墙</span>
+                  </button>
+                </div>
+              )}
+
               <div>
                 <span className="mb-1 block font-semibold text-slate-800 dark:text-slate-100">
                   赛事级别归属
@@ -1187,6 +1233,27 @@ export function HonorsWallSection({
                   ))}
                 </div>
               )}
+
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                  海报风格：
+                </span>
+                {POSTER_THEME_OPTIONS.map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => setPosterTheme(t.id)}
+                    className={`inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1 text-[11px] font-semibold transition-all ${
+                      posterTheme === t.id
+                        ? 'border border-brand-500 bg-brand-500/15 text-brand-800 dark:text-brand-200'
+                        : 'glass-pill-btn'
+                    }`}
+                  >
+                    <span className={`h-2.5 w-2.5 rounded-full bg-gradient-to-br ${t.swatch} ring-1 ring-black/15`} />
+                    <span>{t.label}</span>
+                  </button>
+                ))}
+              </div>
 
               <label className="block space-y-1">
                 <span className="font-semibold text-slate-800 dark:text-slate-100">

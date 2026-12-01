@@ -47,6 +47,7 @@ import {
   useAdminSyncConfig,
   useAiConfig,
   useAiSummaryCache,
+  useAppearanceConfig,
   useCustomBookmarks,
   useDeveloperMode,
   useFavorites,
@@ -93,6 +94,7 @@ const INITIAL_AI_MODAL: AiModalState = {
 
 export default function App() {
   const { dark, toggle: toggleTheme } = useTheme();
+  const { appearance, setAppearance } = useAppearanceConfig();
   const { favoriteIds, favoriteList, toggleFavorite, replaceFavorites } = useFavorites();
   const { bookmarks, addBookmark, removeBookmark, replaceBookmarks } = useCustomBookmarks();
   const { participation, updateParticipation, replaceParticipation } = useParticipationMap();
@@ -876,6 +878,7 @@ export default function App() {
               manualAwards={manualAwards}
               devUnlocked={devUnlocked}
               adminSyncConfig={adminSyncConfig}
+              appearance={appearance}
               focusCategories={focusCategories}
               applyFocusOnStart={applyFocusOnStart}
               aiConfig={aiConfig}
@@ -903,6 +906,7 @@ export default function App() {
               onClearAiCache={clearSummaries}
               onChangeReminderConfig={setReminderConfig}
               onChangeRemoteConfig={setRemoteConfig}
+              onChangeAppearance={setAppearance}
               onRestoreBackup={(payload) => {
                 replaceFavorites(payload.favoriteIds);
                 replaceParticipation(payload.participation);
