@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type {
   AdminSyncConfig,
   AiConfig,
@@ -15,6 +15,7 @@ import type {
   ProvincialAwardStore,
   ReminderConfig,
   RemoteSourceConfig,
+  TeamProfile,
   UiThemePreset,
   UserBackupPayload,
 } from '../types/contract';
@@ -43,6 +44,7 @@ const MANUAL_AWARDS_KEY = 'comphub:manual-awards:v1';
 const DEV_UNLOCKED_KEY = 'comphub:dev-unlocked:v1';
 const ADMIN_SYNC_KEY = 'comphub:admin-sync:v1';
 const APPEARANCE_KEY = 'comphub:appearance:v1';
+const TEAM_PROFILES_KEY = 'comphub:team-profiles:v1';
 
 export const DEFAULT_APPEARANCE_CONFIG: AppearanceConfig = {
   preset: 'axolotl',
@@ -131,8 +133,9 @@ export function useTheme() {
     }
   });
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     document.documentElement.classList.toggle('dark', dark);
+    document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
     try {
       window.localStorage.setItem(THEME_KEY, dark ? 'dark' : 'light');
     } catch {
@@ -141,7 +144,7 @@ export function useTheme() {
   }, [dark]);
 
   const toggle = useCallback(() => setDark((prev) => !prev), []);
-  return { dark, toggle };
+  return { dark, setDark, toggle };
 }
 
 export function useFavorites() {
@@ -554,6 +557,7 @@ export function buildUserBackupPayload(input: {
   includeApiKey: boolean;
   manualAwards?: ManualAwardEntry[];
   provincialAwardStore?: ProvincialAwardStore;
+  teamProfiles?: TeamProfile[];
 }): UserBackupPayload {
   return {
     schemaVersion: '1.1',
@@ -570,6 +574,7 @@ export function buildUserBackupPayload(input: {
       : { ...input.aiConfig, apiKey: '' },
     manualAwards: input.manualAwards,
     provincialAwardStore: input.provincialAwardStore,
+    teamProfiles: input.teamProfiles,
   };
 }
 
@@ -654,7 +659,7 @@ export function useAppearanceConfig() {
     return { preset, glass };
   });
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     document.documentElement.dataset.themePreset = appearance.preset;
     document.documentElement.dataset.glass = appearance.glass;
     writeStorageJson(APPEARANCE_KEY, appearance);
@@ -665,4 +670,91 @@ export function useAppearanceConfig() {
   }, []);
 
   return { appearance, setAppearance };
+}
+
+type TeamProfileInput = Omit<TeamProfile, 'id' | 'createdAt' | 'updatedAt'>;
+
+function normalizeTeamProfileInput(input: TeamProfileInput): TeamProfileInput {
+  return {
+    teamName: input.teamName.trim(),
+    school: input.school.trim(),
+    college: input.college.trim(),
+    advisorName: input.advisorName.trim(),
+    advisorTitle: input.advisorTitle.trim(),
+    advisorPhone: input.advisorPhone.trim(),
+    advisorEmail: input.advisorEmail.trim(),
+    note: input.note.trim(),
+    members: input.members
+      .map((m, idx) => ({
+        id: m.id.trim() || `member_${idx + 1}_${Math.random().toString(36).slice(2, 6)}`,
+        role: m.role.trim(),
+        name: m.name.trim(),
+        studentId: m.studentId.trim(),
+        majorClass: m.majorClass.trim(),
+        phone: m.phone.trim(),
+        email: m.email.trim(),
+      }))
+      .filter((m) => Boolean(m.name || m.studentId || m.phone || m.email || m.majorClass)),
+  };
+}
+
+export function useTeamProfiles() {
+  const [profiles, setProfiles] = useState<TeamProfile[]>(() =>
+    readStorageJson<TeamProfile[]>(TEAM_PROFILES_KEY, []),
+  );
+  const profilesRef = useRef(profiles);
+  profilesRef.current = profiles;
+
+  const persist = useCallback((next: TeamProfile[]): boolean => {
+    if (!writeStorageJson(TEAM_PROFILES_KEY, next)) return false;
+    profilesRef.current = next;
+    setProfiles(next);
+    return true;
+  }, []);
+
+  const addTeamProfile = useCallback(
+    (entry: TeamProfileInput): boolean => {
+      const now = shanghaiNowIso();
+      const normalized = normalizeTeamProfileInput(entry);
+      const created: TeamProfile = {
+        ...normalized,
+        id: `team_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        createdAt: now,
+        updatedAt: now,
+      };
+      return persist([created, ...profilesRef.current]);
+    },
+    [persist],
+  );
+
+  const updateTeamProfile = useCallback(
+    (id: string, patch: TeamProfileInput): boolean => {
+      const normalized = normalizeTeamProfileInput(patch);
+      return persist(
+        profilesRef.current.map((item) =>
+          item.id === id
+            ? {
+                ...item,
+                ...normalized,
+                updatedAt: shanghaiNowIso(),
+              }
+            : item,
+        ),
+      );
+    },
+    [persist],
+  );
+
+  const removeTeamProfile = useCallback(
+    (id: string): boolean => persist(profilesRef.current.filter((item) => item.id !== id)),
+    [persist],
+  );
+
+  return {
+    teamProfiles: profiles,
+    addTeamProfile,
+    updateTeamProfile,
+    removeTeamProfile,
+    replaceTeamProfiles: persist,
+  };
 }

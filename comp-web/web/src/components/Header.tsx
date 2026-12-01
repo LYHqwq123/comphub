@@ -10,6 +10,7 @@ import {
   RefreshCw,
   Search,
   Sun,
+  Wrench,
   X,
 } from 'lucide-react';
 import type { ActiveTab, MetaDocument } from '../types/contract';
@@ -35,6 +36,7 @@ const NAV_ITEMS: { id: ActiveTab; label: string; mobileLabel: string; icon: type
   { id: 'overview', label: '赛事总览', mobileLabel: '总览', icon: Compass },
   { id: 'calendar', label: '竞赛日历', mobileLabel: '日历', icon: CalendarDays },
   { id: 'catalog', label: '白名单目录', mobileLabel: '目录', icon: Award },
+  { id: 'tools', label: '工具箱', mobileLabel: '工具', icon: Wrench },
   { id: 'my', label: '我的与书签', mobileLabel: '我的', icon: Bookmark },
 ];
 
@@ -82,7 +84,7 @@ export function Header({
               onClick={() => onChangeTab('overview')}
               className="flex min-w-0 shrink-0 items-center gap-2 text-left focus:outline-none sm:gap-2.5"
             >
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 via-teal-400 to-pink-400 text-white shadow-[0_4px_14px_rgba(20,170,154,0.35)] sm:h-9 sm:w-9">
+              <span className="brand-logo-badge flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-white sm:h-9 sm:w-9">
                 <CalendarDays className="h-4 w-4 sm:h-5 sm:w-5" />
               </span>
               <div className="min-w-0 leading-tight">
@@ -116,7 +118,7 @@ export function Header({
                     key={item.id}
                     type="button"
                     onClick={() => onChangeTab(item.id)}
-                    className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 py-1.5 text-sm font-medium transition-all lg:px-3 ${
+                    className={`flex shrink-0 items-center gap-1 whitespace-nowrap rounded-xl px-2 py-1.5 text-xs font-medium transition-all lg:gap-1.5 lg:px-3 lg:text-sm ${
                       active
                         ? 'bg-white/85 text-brand-700 shadow-sm dark:bg-white/15 dark:text-brand-200'
                         : 'text-slate-600 hover:bg-white/40 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white'
@@ -210,6 +212,7 @@ export function Header({
                 type="button"
                 onClick={onToggleTheme}
                 aria-label={dark ? '切换到浅色模式' : '切换到深色模式'}
+                title={dark ? '切换到浅色模式' : '切换到深色模式'}
                 className="glass-pill-btn flex h-8 w-8 shrink-0 items-center justify-center rounded-xl"
               >
                 {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
@@ -247,7 +250,7 @@ export function Header({
 
       {/* Mobile Flush Frosted Bottom Dock */}
       <nav className="pb-safe glass-nav fixed inset-x-0 bottom-0 z-30 rounded-t-2xl border-t md:hidden">
-        <div className="mx-auto grid max-w-md grid-cols-4 gap-1 px-2 pt-1.5">
+        <div className="mx-auto grid max-w-md grid-cols-5 gap-1 px-1.5 pt-1.5">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.id;
@@ -264,7 +267,7 @@ export function Header({
                 onClick={() => onChangeTab(item.id)}
                 className={`relative flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-[11px] font-semibold transition-all ${
                   active
-                    ? 'bg-gradient-to-b from-brand-500/20 to-sky-500/15 text-brand-700 shadow-sm dark:from-brand-400/25 dark:to-sky-400/15 dark:text-brand-200'
+                    ? 'bg-gradient-to-b from-brand-500/20 to-brand-400/10 text-brand-700 shadow-sm dark:from-brand-400/25 dark:to-brand-300/10 dark:text-brand-200'
                     : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
                 }`}
               >

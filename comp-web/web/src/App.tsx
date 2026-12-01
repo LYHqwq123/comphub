@@ -18,6 +18,7 @@ import type {
   CompetitionItem,
   DualMatchItem,
   FilterState,
+  UiThemePreset,
 } from './types/contract';
 import { OFFICIAL_DISCLAIMER, TIER_MAP } from './constants/taxonomy';
 import {
@@ -66,6 +67,7 @@ import {
   useReminderConfig,
   useRemoteSourceConfig,
   useSeenTracker,
+  useTeamProfiles,
   useTheme,
 } from './hooks/useLocalState';
 import { Header } from './components/Header';
@@ -82,9 +84,18 @@ import { AiSummaryModal, type AiModalState } from './components/AiSummaryModal';
 import { CompetitionDetailModal } from './components/CompetitionDetailModal';
 import { DailyBriefCard } from './components/DailyBriefCard';
 import { PullToRefresh } from './components/PullToRefresh';
+import { ScrollToTopButton } from './components/ScrollToTopButton';
 import { Toast } from './components/Toast';
+import { ToolboxView } from './components/ToolboxView';
 
 const PAGE_SIZE = 36;
+
+const THEME_META_COLOR: Record<UiThemePreset, { light: string; dark: string }> = {
+  axolotl: { light: '#fdf2f8', dark: '#0d0812' },
+  glacier: { light: '#ebf8f7', dark: '#051116' },
+  obsidian: { light: '#f3f0ff', dark: '#090814' },
+  minimal: { light: '#f4f6f9', dark: '#090d14' },
+};
 
 const INITIAL_AI_MODAL: AiModalState = {
   open: false,
@@ -100,7 +111,7 @@ const INITIAL_AI_MODAL: AiModalState = {
 };
 
 export default function App() {
-  const { dark, toggle: toggleTheme } = useTheme();
+  const { dark, setDark, toggle: toggleTheme } = useTheme();
   const { appearance, setAppearance } = useAppearanceConfig();
   const { favoriteIds, favoriteList, toggleFavorite, replaceFavorites } = useFavorites();
   const { bookmarks, addBookmark, removeBookmark, replaceBookmarks } = useCustomBookmarks();
@@ -117,6 +128,13 @@ export default function App() {
     removeManualAward,
     replaceManualAwards,
   } = useManualAwards();
+  const {
+    teamProfiles,
+    addTeamProfile,
+    updateTeamProfile,
+    removeTeamProfile,
+    replaceTeamProfiles,
+  } = useTeamProfiles();
   const { devUnlocked, setDevUnlocked } = useDeveloperMode();
   const { adminSyncConfig, setAdminSyncConfig, clearAdminToken } = useAdminSyncConfig();
   const {
@@ -191,7 +209,12 @@ export default function App() {
 
   useEffect(() => {
     void syncSystemBars(dark);
-  }, [dark]);
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      const palette = THEME_META_COLOR[appearance.preset] ?? THEME_META_COLOR.axolotl;
+      metaTheme.setAttribute('content', dark ? palette.dark : palette.light);
+    }
+  }, [appearance.preset, dark]);
 
   useEffect(() => {
     setVisibleLimit(PAGE_SIZE);
@@ -606,7 +629,7 @@ export default function App() {
 
   if (!dataset) {
     return (
-      <div className="relative flex min-h-screen items-center justify-center">
+      <div className="relative isolate flex min-h-screen items-center justify-center">
         <div className="axolotl-bg" />
         <div className="glass-panel flex flex-col items-center gap-3 rounded-3xl px-8 py-6 text-slate-600 dark:text-slate-300">
           <RefreshCw className="h-6 w-6 animate-spin text-brand-500" />
@@ -620,7 +643,7 @@ export default function App() {
   const remainingCount = filteredCompetitions.length - pagedCompetitions.length;
 
   return (
-    <div className="relative min-h-screen pb-24 text-slate-900 md:pb-10 dark:text-slate-100">
+    <div className="relative isolate min-h-screen pb-24 text-slate-900 md:pb-10 dark:text-slate-100">
       <div className="axolotl-bg" />
       <Header
         activeTab={activeTab}
@@ -900,6 +923,17 @@ export default function App() {
             />
           )}
 
+          {/* Toolbox Tab */}
+          {activeTab === 'tools' && (
+            <ToolboxView
+              teamProfiles={teamProfiles}
+              onAddTeamProfile={addTeamProfile}
+              onUpdateTeamProfile={updateTeamProfile}
+              onRemoveTeamProfile={removeTeamProfile}
+              onNotifyToast={showToast}
+            />
+          )}
+
           {/* My Hub Tab */}
           {activeTab === 'my' && (
             <MyHubView
@@ -918,8 +952,10 @@ export default function App() {
               participation={participation}
               provincialAwardStore={provincialAwardStore}
               manualAwards={manualAwards}
+              teamProfiles={teamProfiles}
               devUnlocked={devUnlocked}
               adminSyncConfig={adminSyncConfig}
+              dark={dark}
               appearance={appearance}
               focusCategories={focusCategories}
               applyFocusOnStart={applyFocusOnStart}
@@ -948,6 +984,7 @@ export default function App() {
               onClearAiCache={clearSummaries}
               onChangeReminderConfig={setReminderConfig}
               onChangeRemoteConfig={setRemoteConfig}
+              onSetDark={setDark}
               onChangeAppearance={setAppearance}
               onRestoreBackup={(payload) => {
                 replaceFavorites(payload.favoriteIds);
@@ -955,6 +992,7 @@ export default function App() {
                 replaceBookmarks(payload.bookmarks);
                 if (payload.manualAwards) replaceManualAwards(payload.manualAwards);
                 if (payload.provincialAwardStore) setProvincialStore(payload.provincialAwardStore);
+                if (payload.teamProfiles) replaceTeamProfiles(payload.teamProfiles);
                 setFocusList(payload.focusCategories);
                 setApplyFocusOnStart(payload.applyFocusOnStart);
                 setReminderConfig(payload.reminderConfig);
@@ -1047,6 +1085,8 @@ export default function App() {
           setMyHubSection('settings');
         }}
       />
+
+      <ScrollToTopButton />
 
       <Toast message={toastMsg} />
     </div>

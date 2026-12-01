@@ -3,7 +3,7 @@ import type {
   AdminSyncConfig, AiConfig, AiSummaryEntry, AppearanceConfig, AwardLevel, CategoryId,
   CustomBookmark, ManualAwardEntry, ManualAwardScope, ParticipationRecord,
   ProvincialAwardRecord, ProvincialAwardStore, ReminderConfig, RemoteSourceConfig,
-  UserBackupPayload,
+  TeamMemberInfo, TeamProfile, UserBackupPayload,
 } from '../types/contract';
 import { sanitizeHttpUrl } from '../utils/filters';
 import { maskPersonName, sanitizeDesensitizedText } from '../utils/privacy';
@@ -251,6 +251,37 @@ function parseAppearance(value: unknown, path: string): AppearanceConfig {
   };
 }
 
+function parseTeamMember(value: unknown, path: string): TeamMemberInfo {
+  const v = object(value, path);
+  return {
+    id: identifier(v.id, `${path}.id`),
+    role: text(v.role, `${path}.role`, ''),
+    name: text(v.name, `${path}.name`, ''),
+    studentId: text(v.studentId, `${path}.studentId`, ''),
+    majorClass: text(v.majorClass, `${path}.majorClass`, ''),
+    phone: text(v.phone, `${path}.phone`, ''),
+    email: text(v.email, `${path}.email`, ''),
+  };
+}
+
+export function parseTeamProfile(value: unknown, path: string): TeamProfile {
+  const v = object(value, path);
+  return {
+    id: identifier(v.id, `${path}.id`),
+    teamName: identifier(v.teamName, `${path}.teamName`),
+    school: text(v.school, `${path}.school`, ''),
+    college: text(v.college, `${path}.college`, ''),
+    advisorName: text(v.advisorName, `${path}.advisorName`, ''),
+    advisorTitle: text(v.advisorTitle, `${path}.advisorTitle`, ''),
+    advisorPhone: text(v.advisorPhone, `${path}.advisorPhone`, ''),
+    advisorEmail: text(v.advisorEmail, `${path}.advisorEmail`, ''),
+    members: identifiedList(v.members ?? [], `${path}.members`, parseTeamMember),
+    note: text(v.note, `${path}.note`, ''),
+    createdAt: timestamp(v.createdAt, `${path}.createdAt`),
+    updatedAt: timestamp(v.updatedAt, `${path}.updatedAt`),
+  };
+}
+
 function parseAdmin(value: unknown, path: string): AdminSyncConfig {
   const v = object(value, path);
   return {
@@ -290,6 +321,7 @@ export function validateUserBackup(rawText: string, defaults: BackupDefaults): U
     aiConfig: optional(v.aiConfig, 'aiConfig', (x, p) => parseAi({ ...defaults.aiConfig, ...object(x, p) }, p)),
     manualAwards: optional(v.manualAwards, 'manualAwards', (x, p) => identifiedList(x, p, parseManualAward)),
     provincialAwardStore: optional(v.provincialAwardStore, 'provincialAwardStore', parseProvincialStore),
+    teamProfiles: optional(v.teamProfiles, 'teamProfiles', (x, p) => identifiedList(x, p, parseTeamProfile)),
   };
 }
 
@@ -350,6 +382,7 @@ export function recoverStoredUserState<T>(key: string, value: unknown, fallback:
     case 'comphub:remote-source:v1': recovered = recoverConfig(value, fallback as RemoteSourceConfig, parseRemote); break;
     case 'comphub:admin-sync:v1': recovered = recoverConfig(value, fallback as AdminSyncConfig, parseAdmin); break;
     case 'comphub:appearance:v1': recovered = recoverConfig(value, fallback as AppearanceConfig, parseAppearance); break;
+    case 'comphub:team-profiles:v1': recovered = recoverIdentifiedList(value, parseTeamProfile); break;
     case 'comphub:seen:v1': {
       try {
         const v = object(value, 'local');

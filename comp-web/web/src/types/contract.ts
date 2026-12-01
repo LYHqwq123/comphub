@@ -300,6 +300,31 @@ export interface AdminSyncConfig {
   lastContentHash: string | null;
 }
 
+export interface TeamMemberInfo {
+  id: string;
+  role: string;
+  name: string;
+  studentId: string;
+  majorClass: string;
+  phone: string;
+  email: string;
+}
+
+export interface TeamProfile {
+  id: string;
+  teamName: string;
+  school: string;
+  college: string;
+  advisorName: string;
+  advisorTitle: string;
+  advisorPhone: string;
+  advisorEmail: string;
+  members: TeamMemberInfo[];
+  note: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface UserBackupPayload {
   schemaVersion: string;
   exportedAt: string;
@@ -313,6 +338,7 @@ export interface UserBackupPayload {
   aiConfig?: AiConfig;
   manualAwards?: ManualAwardEntry[];
   provincialAwardStore?: ProvincialAwardStore;
+  teamProfiles?: TeamProfile[];
 }
 
 export type UiThemePreset = 'axolotl' | 'glacier' | 'obsidian' | 'minimal';
@@ -324,7 +350,7 @@ export interface AppearanceConfig {
   glass: GlassIntensity;
 }
 
-export type ActiveTab = 'overview' | 'calendar' | 'catalog' | 'my';
+export type ActiveTab = 'overview' | 'calendar' | 'catalog' | 'tools' | 'my';
 
 export type TierFilter = 'all' | 'whitelist' | TierId;
 

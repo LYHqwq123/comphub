@@ -15,12 +15,14 @@ import {
   GraduationCap,
   Link2,
   Megaphone,
+  Moon,
   Palette,
   Plus,
   RefreshCw,
   Server,
   ShieldCheck,
   Sparkles,
+  Sun,
   Trash2,
   Upload,
 } from 'lucide-react';
@@ -42,6 +44,7 @@ import type {
   ReminderConfig,
   RemoteSourceConfig,
   SourceMeta,
+  TeamProfile,
   UiThemePreset,
   UpdateCheckResult,
 } from '../types/contract';
@@ -87,8 +90,10 @@ interface MyHubViewProps {
   participation: Record<string, ParticipationRecord>;
   provincialAwardStore: ProvincialAwardStore;
   manualAwards: ManualAwardEntry[];
+  teamProfiles: TeamProfile[];
   devUnlocked: boolean;
   adminSyncConfig: AdminSyncConfig;
+  dark: boolean;
   appearance: AppearanceConfig;
   focusCategories: CategoryId[];
   applyFocusOnStart: boolean;
@@ -128,6 +133,7 @@ interface MyHubViewProps {
   onClearAiCache: () => void;
   onChangeReminderConfig: (next: ReminderConfig) => void;
   onChangeRemoteConfig: (next: RemoteSourceConfig) => void;
+  onSetDark: (dark: boolean) => void;
   onChangeAppearance: (next: AppearanceConfig) => void;
   onRestoreBackup: (payload: ReturnType<typeof parseUserBackupPayload>) => void;
   onOpenDetail?: (item: CompetitionItem) => void;
@@ -144,10 +150,10 @@ const THEME_PRESET_OPTIONS: {
   desc: string;
   swatch: string;
 }[] = [
-  { id: 'axolotl', label: '樱粉美西螈', desc: '粉青极光', swatch: 'from-pink-400 to-teal-400' },
-  { id: 'glacier', label: '薄荷冰川', desc: '冰蓝清透', swatch: 'from-emerald-400 to-sky-400' },
-  { id: 'obsidian', label: '星夜紫晶', desc: '幻紫流光', swatch: 'from-violet-500 to-pink-500' },
-  { id: 'minimal', label: '纯澈极简', desc: '纯净素雅', swatch: 'from-slate-300 to-slate-500' },
+  { id: 'axolotl', label: '樱粉美西螈', desc: '粉青极光', swatch: 'from-pink-500 via-rose-400 to-teal-400' },
+  { id: 'glacier', label: '薄荷冰川', desc: '冰蓝清透', swatch: 'from-teal-400 to-sky-500' },
+  { id: 'obsidian', label: '星夜紫晶', desc: '幻紫流光', swatch: 'from-violet-600 to-fuchsia-500' },
+  { id: 'minimal', label: '纯澈极简', desc: '纯净素雅', swatch: 'from-slate-500 to-slate-800' },
 ];
 
 const GLASS_INTENSITY_OPTIONS: { id: GlassIntensity; label: string }[] = [
@@ -179,8 +185,10 @@ export function MyHubView({
   participation,
   provincialAwardStore,
   manualAwards,
+  teamProfiles,
   devUnlocked,
   adminSyncConfig,
+  dark,
   appearance,
   focusCategories,
   applyFocusOnStart,
@@ -209,6 +217,7 @@ export function MyHubView({
   onClearAiCache,
   onChangeReminderConfig,
   onChangeRemoteConfig,
+  onSetDark,
   onChangeAppearance,
   onRestoreBackup,
   onOpenDetail,
@@ -350,6 +359,7 @@ export function MyHubView({
       includeApiKey: includeApiKeyInBackup,
       manualAwards,
       provincialAwardStore,
+      teamProfiles,
     });
     const filename = `comphub-backup-${todayIso}.json`;
     await exportTextFile(
@@ -375,8 +385,12 @@ export function MyHubView({
       ).totalAwards;
       const honorsSuffix =
         parsed.manualAwards || parsed.provincialAwardStore ? `、${restoredHonors} 项获奖记录` : '';
+      const teamSuffix =
+        parsed.teamProfiles && parsed.teamProfiles.length > 0
+          ? `、${parsed.teamProfiles.length} 张队伍卡片`
+          : '';
       onNotifyToast(
-        `已恢复 ${parsed.favoriteIds.length} 项收藏、${parsed.bookmarks.length} 条自建日程${honorsSuffix}`,
+        `已恢复 ${parsed.favoriteIds.length} 项收藏、${parsed.bookmarks.length} 条自建日程${honorsSuffix}${teamSuffix}`,
       );
     } catch (err) {
       onNotifyToast(err instanceof Error ? err.message : '备份恢复失败');
@@ -888,6 +902,40 @@ export function MyHubView({
               </button>
             </div>
 
+            <div className="mb-3 space-y-2">
+              <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">
+                明暗外观
+              </p>
+              <div className="grid grid-cols-2 gap-2 sm:max-w-xs">
+                <button
+                  type="button"
+                  onClick={() => {
+                    onSetDark(false);
+                    onNotifyToast('已切换为浅色模式');
+                  }}
+                  className={`flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition-all ${
+                    !dark ? 'glass-btn-primary' : 'glass-pill-btn'
+                  }`}
+                >
+                  <Sun className="h-3.5 w-3.5" />
+                  <span>浅色模式</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onSetDark(true);
+                    onNotifyToast('已切换为深色模式');
+                  }}
+                  className={`flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition-all ${
+                    dark ? 'glass-btn-primary' : 'glass-pill-btn'
+                  }`}
+                >
+                  <Moon className="h-3.5 w-3.5" />
+                  <span>深色模式</span>
+                </button>
+              </div>
+            </div>
+
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <p className="mb-2 text-xs font-semibold text-slate-700 dark:text-slate-200">
@@ -936,7 +984,10 @@ export function MyHubView({
                       <button
                         key={opt.id}
                         type="button"
-                        onClick={() => onChangeAppearance({ ...appearance, glass: opt.id })}
+                        onClick={() => {
+                          onChangeAppearance({ ...appearance, glass: opt.id });
+                          onNotifyToast(`已切换为「${opt.label}」质感`);
+                        }}
                         className={`rounded-xl px-2.5 py-2.5 text-xs font-semibold transition-all ${
                           active ? 'glass-btn-primary' : 'glass-pill-btn'
                         }`}

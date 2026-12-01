@@ -3,10 +3,27 @@
 @tailwind utilities;
 
 :root {
-  --glass-panel-bg: rgba(255, 255, 255, 0.76);
-  --glass-card-bg: rgba(255, 255, 255, 0.72);
+  /* Preset 1 (Default): Sakura Axolotl (樱粉美西螈) */
+  --brand-50: 253 242 248;
+  --brand-100: 252 231 243;
+  --brand-200: 251 207 232;
+  --brand-300: 249 168 212;
+  --brand-400: 244 114 182;
+  --brand-500: 236 72 153;
+  --brand-600: 219 39 119;
+  --brand-700: 190 24 93;
+  --brand-800: 157 23 77;
+  --brand-900: 131 24 67;
+  --brand-btn-gradient: linear-gradient(135deg, #ec4899 0%, #f43f5e 48%, #14b8a6 100%);
+  --brand-badge-gradient: linear-gradient(135deg, #ec4899 0%, #f472b6 50%, #2dd4bf 100%);
+  --brand-btn-shadow: 0 6px 20px rgba(236, 72, 153, 0.3);
+  --theme-canvas-bg: #fdf2f8;
+
+  /* Default Glass Intensity: Frosted */
+  --glass-panel-bg: rgba(255, 255, 255, 0.74);
+  --glass-card-bg: rgba(255, 255, 255, 0.7);
   --glass-card-hover-bg: rgba(255, 255, 255, 0.88);
-  --glass-sub-bg: rgba(255, 255, 255, 0.56);
+  --glass-sub-bg: rgba(255, 255, 255, 0.54);
   --glass-nav-bg: rgba(255, 255, 255, 0.82);
   --glass-border: rgba(255, 255, 255, 0.88);
   --glass-ring: rgba(148, 163, 184, 0.22);
@@ -14,8 +31,9 @@
 }
 
 .dark {
-  --glass-panel-bg: rgba(15, 23, 42, 0.62);
-  --glass-card-bg: rgba(15, 23, 42, 0.56);
+  --theme-canvas-bg: #0d0812;
+  --glass-panel-bg: rgba(15, 23, 42, 0.6);
+  --glass-card-bg: rgba(15, 23, 42, 0.54);
   --glass-card-hover-bg: rgba(15, 23, 42, 0.74);
   --glass-sub-bg: rgba(255, 255, 255, 0.06);
   --glass-nav-bg: rgba(9, 17, 30, 0.82);
@@ -24,39 +42,111 @@
   --glass-blur: 18px;
 }
 
+/* Preset 2: Mint Glacier (薄荷冰川) */
+[data-theme-preset='glacier'] {
+  --brand-50: 238 252 249;
+  --brand-100: 208 247 239;
+  --brand-200: 163 238 224;
+  --brand-300: 103 223 205;
+  --brand-400: 47 200 181;
+  --brand-500: 20 170 154;
+  --brand-600: 13 138 128;
+  --brand-700: 15 110 104;
+  --brand-800: 17 87 84;
+  --brand-900: 19 72 70;
+  --brand-btn-gradient: linear-gradient(135deg, #14aa9a 0%, #06b6d4 52%, #0284c7 100%);
+  --brand-badge-gradient: linear-gradient(135deg, #14aa9a 0%, #2dd4bf 50%, #38bdf8 100%);
+  --brand-btn-shadow: 0 6px 20px rgba(20, 170, 154, 0.32);
+  --theme-canvas-bg: #ebf8f7;
+}
+
+.dark[data-theme-preset='glacier'] {
+  --theme-canvas-bg: #051116;
+}
+
+/* Preset 3: Obsidian Violet (星夜紫晶) */
+[data-theme-preset='obsidian'] {
+  --brand-50: 245 243 255;
+  --brand-100: 237 233 254;
+  --brand-200: 221 214 254;
+  --brand-300: 196 181 253;
+  --brand-400: 167 139 250;
+  --brand-500: 139 92 246;
+  --brand-600: 124 58 237;
+  --brand-700: 109 40 217;
+  --brand-800: 91 33 182;
+  --brand-900: 76 29 149;
+  --brand-btn-gradient: linear-gradient(135deg, #7c3aed 0%, #9333ea 52%, #ec4899 100%);
+  --brand-badge-gradient: linear-gradient(135deg, #8b5cf6 0%, #a855f7 52%, #ec4899 100%);
+  --brand-btn-shadow: 0 6px 20px rgba(124, 58, 237, 0.32);
+  --theme-canvas-bg: #f3f0ff;
+}
+
+.dark[data-theme-preset='obsidian'] {
+  --theme-canvas-bg: #090814;
+}
+
+/* Preset 4: Minimal Crystal (纯澈极简) */
+[data-theme-preset='minimal'] {
+  --brand-50: 241 245 249;
+  --brand-100: 226 232 240;
+  --brand-200: 203 213 225;
+  --brand-300: 148 163 184;
+  --brand-400: 100 116 139;
+  --brand-500: 71 85 105;
+  --brand-600: 51 65 85;
+  --brand-700: 30 41 59;
+  --brand-800: 15 23 42;
+  --brand-900: 2 6 23;
+  --brand-btn-gradient: linear-gradient(135deg, #334155 0%, #475569 100%);
+  --brand-badge-gradient: linear-gradient(135deg, #334155 0%, #64748b 100%);
+  --brand-btn-shadow: 0 6px 18px rgba(51, 65, 85, 0.25);
+  --theme-canvas-bg: #f4f6f9;
+}
+
+.dark[data-theme-preset='minimal'] {
+  --brand-200: 226 232 240;
+  --brand-300: 203 213 225;
+  --brand-400: 148 163 184;
+  --brand-btn-gradient: linear-gradient(135deg, #475569 0%, #64748b 100%);
+  --brand-btn-shadow: 0 6px 18px rgba(15, 23, 42, 0.4);
+  --theme-canvas-bg: #090d14;
+}
+
+/* Glass Intensity Levels */
 [data-glass='clear'] {
-  --glass-panel-bg: rgba(255, 255, 255, 0.58);
-  --glass-card-bg: rgba(255, 255, 255, 0.54);
-  --glass-card-hover-bg: rgba(255, 255, 255, 0.75);
-  --glass-sub-bg: rgba(255, 255, 255, 0.42);
-  --glass-nav-bg: rgba(255, 255, 255, 0.68);
+  --glass-panel-bg: rgba(255, 255, 255, 0.5);
+  --glass-card-bg: rgba(255, 255, 255, 0.46);
+  --glass-card-hover-bg: rgba(255, 255, 255, 0.7);
+  --glass-sub-bg: rgba(255, 255, 255, 0.36);
+  --glass-nav-bg: rgba(255, 255, 255, 0.64);
   --glass-blur: 12px;
 }
 
 .dark[data-glass='clear'] {
-  --glass-panel-bg: rgba(15, 23, 42, 0.45);
-  --glass-card-bg: rgba(15, 23, 42, 0.42);
-  --glass-card-hover-bg: rgba(15, 23, 42, 0.6);
-  --glass-sub-bg: rgba(255, 255, 255, 0.05);
-  --glass-nav-bg: rgba(9, 17, 30, 0.68);
+  --glass-panel-bg: rgba(15, 23, 42, 0.38);
+  --glass-card-bg: rgba(15, 23, 42, 0.34);
+  --glass-card-hover-bg: rgba(15, 23, 42, 0.56);
+  --glass-sub-bg: rgba(255, 255, 255, 0.04);
+  --glass-nav-bg: rgba(9, 17, 30, 0.62);
   --glass-blur: 12px;
 }
 
 [data-glass='solid'] {
-  --glass-panel-bg: rgba(255, 255, 255, 0.92);
-  --glass-card-bg: rgba(255, 255, 255, 0.9);
-  --glass-card-hover-bg: rgba(255, 255, 255, 0.98);
-  --glass-sub-bg: rgba(241, 245, 249, 0.85);
-  --glass-nav-bg: rgba(255, 255, 255, 0.94);
+  --glass-panel-bg: rgba(255, 255, 255, 0.95);
+  --glass-card-bg: rgba(255, 255, 255, 0.93);
+  --glass-card-hover-bg: rgba(255, 255, 255, 0.99);
+  --glass-sub-bg: rgba(241, 245, 249, 0.9);
+  --glass-nav-bg: rgba(255, 255, 255, 0.96);
   --glass-blur: 24px;
 }
 
 .dark[data-glass='solid'] {
-  --glass-panel-bg: rgba(15, 23, 42, 0.88);
-  --glass-card-bg: rgba(15, 23, 42, 0.84);
-  --glass-card-hover-bg: rgba(15, 23, 42, 0.94);
-  --glass-sub-bg: rgba(30, 41, 59, 0.75);
-  --glass-nav-bg: rgba(9, 17, 30, 0.92);
+  --glass-panel-bg: rgba(15, 23, 42, 0.92);
+  --glass-card-bg: rgba(15, 23, 42, 0.9);
+  --glass-card-hover-bg: rgba(30, 41, 59, 0.96);
+  --glass-sub-bg: rgba(30, 41, 59, 0.82);
+  --glass-nav-bg: rgba(9, 17, 30, 0.95);
   --glass-blur: 24px;
 }
 
@@ -66,6 +156,7 @@
     max-width: 100%;
     overflow-x: clip;
     touch-action: manipulation;
+    background-color: var(--theme-canvas-bg);
   }
 
   html {
@@ -80,75 +171,76 @@
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background-color: #edf4f8;
+  background-color: var(--theme-canvas-bg);
   background-image:
-    radial-gradient(62% 52% at 8% 6%, rgba(244, 114, 182, 0.24), transparent 62%),
-    radial-gradient(58% 50% at 92% 10%, rgba(56, 189, 248, 0.26), transparent 64%),
-    radial-gradient(55% 48% at 75% 88%, rgba(45, 212, 191, 0.22), transparent 62%),
-    radial-gradient(48% 42% at 18% 85%, rgba(167, 139, 250, 0.16), transparent 60%),
-    linear-gradient(155deg, #f3f8fc 0%, #eaf2f9 48%, #edf5f4 100%);
+    radial-gradient(64% 54% at 8% 6%, rgba(244, 114, 182, 0.34), transparent 62%),
+    radial-gradient(58% 50% at 92% 10%, rgba(56, 189, 248, 0.3), transparent 64%),
+    radial-gradient(55% 48% at 75% 88%, rgba(45, 212, 191, 0.28), transparent 62%),
+    radial-gradient(48% 42% at 18% 85%, rgba(251, 113, 133, 0.22), transparent 60%),
+    linear-gradient(155deg, #fdf4f8 0%, #eef4fb 48%, #edf7f5 100%);
+  transition: background-color 0.25s ease;
 }
 
 .dark .axolotl-bg {
-  background-color: #070d14;
+  background-color: var(--theme-canvas-bg);
   background-image:
-    radial-gradient(60% 50% at 10% 8%, rgba(236, 72, 153, 0.22), transparent 62%),
-    radial-gradient(56% 52% at 90% 12%, rgba(56, 189, 248, 0.22), transparent 64%),
-    radial-gradient(54% 48% at 74% 88%, rgba(20, 184, 166, 0.2), transparent 62%),
-    radial-gradient(45% 40% at 16% 84%, rgba(129, 140, 248, 0.16), transparent 60%),
-    linear-gradient(160deg, #060b12 0%, #0b1522 50%, #081219 100%);
+    radial-gradient(60% 50% at 10% 8%, rgba(236, 72, 153, 0.3), transparent 62%),
+    radial-gradient(56% 52% at 90% 12%, rgba(56, 189, 248, 0.26), transparent 64%),
+    radial-gradient(54% 48% at 74% 88%, rgba(20, 184, 166, 0.26), transparent 62%),
+    radial-gradient(45% 40% at 16% 84%, rgba(244, 63, 94, 0.2), transparent 60%),
+    linear-gradient(160deg, #0b0711 0%, #111322 50%, #081219 100%);
 }
 
 /* Preset 2: Mint Glacier (薄荷冰川) */
 [data-theme-preset='glacier'] .axolotl-bg {
-  background-color: #ebf7f6;
+  background-color: var(--theme-canvas-bg);
   background-image:
-    radial-gradient(60% 50% at 12% 8%, rgba(20, 184, 166, 0.24), transparent 62%),
-    radial-gradient(58% 52% at 88% 12%, rgba(56, 189, 248, 0.28), transparent 64%),
-    radial-gradient(52% 48% at 70% 88%, rgba(16, 185, 129, 0.2), transparent 62%),
-    linear-gradient(155deg, #f0fbf9 0%, #e6f4fb 55%, #eaf8f4 100%);
+    radial-gradient(62% 52% at 12% 8%, rgba(20, 184, 166, 0.32), transparent 62%),
+    radial-gradient(58% 52% at 88% 12%, rgba(56, 189, 248, 0.34), transparent 64%),
+    radial-gradient(52% 48% at 70% 88%, rgba(16, 185, 129, 0.28), transparent 62%),
+    linear-gradient(155deg, #effcf9 0%, #e4f4fc 55%, #eaf9f4 100%);
 }
 
 .dark[data-theme-preset='glacier'] .axolotl-bg {
-  background-color: #051116;
+  background-color: var(--theme-canvas-bg);
   background-image:
-    radial-gradient(60% 50% at 10% 8%, rgba(16, 185, 129, 0.22), transparent 62%),
-    radial-gradient(58% 52% at 90% 14%, rgba(14, 165, 233, 0.24), transparent 64%),
-    radial-gradient(52% 48% at 72% 88%, rgba(45, 212, 191, 0.18), transparent 62%),
+    radial-gradient(60% 50% at 10% 8%, rgba(16, 185, 129, 0.28), transparent 62%),
+    radial-gradient(58% 52% at 90% 14%, rgba(14, 165, 233, 0.3), transparent 64%),
+    radial-gradient(52% 48% at 72% 88%, rgba(45, 212, 191, 0.24), transparent 62%),
     linear-gradient(160deg, #040d12 0%, #081c24 55%, #06151c 100%);
 }
 
 /* Preset 3: Obsidian Violet (星夜紫晶) */
 [data-theme-preset='obsidian'] .axolotl-bg {
-  background-color: #f2f1fa;
+  background-color: var(--theme-canvas-bg);
   background-image:
-    radial-gradient(62% 52% at 10% 8%, rgba(139, 92, 246, 0.22), transparent 62%),
-    radial-gradient(56% 50% at 90% 10%, rgba(236, 72, 153, 0.18), transparent 64%),
-    radial-gradient(54% 48% at 75% 88%, rgba(56, 189, 248, 0.2), transparent 62%),
-    linear-gradient(155deg, #f5f3ff 0%, #eef2ff 50%, #f0f9ff 100%);
+    radial-gradient(62% 52% at 10% 8%, rgba(139, 92, 246, 0.32), transparent 62%),
+    radial-gradient(56% 50% at 90% 10%, rgba(236, 72, 153, 0.26), transparent 64%),
+    radial-gradient(54% 48% at 75% 88%, rgba(56, 189, 248, 0.26), transparent 62%),
+    linear-gradient(155deg, #f5f2ff 0%, #edefff 50%, #eff8ff 100%);
 }
 
 .dark[data-theme-preset='obsidian'] .axolotl-bg {
-  background-color: #090814;
+  background-color: var(--theme-canvas-bg);
   background-image:
-    radial-gradient(60% 50% at 10% 8%, rgba(139, 92, 246, 0.25), transparent 62%),
-    radial-gradient(56% 52% at 90% 12%, rgba(236, 72, 153, 0.2), transparent 64%),
-    radial-gradient(54% 48% at 74% 88%, rgba(59, 130, 246, 0.18), transparent 62%),
+    radial-gradient(60% 50% at 10% 8%, rgba(139, 92, 246, 0.34), transparent 62%),
+    radial-gradient(56% 52% at 90% 12%, rgba(236, 72, 153, 0.26), transparent 64%),
+    radial-gradient(54% 48% at 74% 88%, rgba(59, 130, 246, 0.24), transparent 62%),
     linear-gradient(160deg, #070612 0%, #111026 52%, #0a1020 100%);
 }
 
 /* Preset 4: Minimal Crystal (纯澈极简) */
 [data-theme-preset='minimal'] .axolotl-bg {
-  background-color: #f3f6f9;
+  background-color: var(--theme-canvas-bg);
   background-image:
-    radial-gradient(55% 45% at 85% 10%, rgba(148, 163, 184, 0.16), transparent 60%),
+    radial-gradient(55% 45% at 85% 10%, rgba(148, 163, 184, 0.14), transparent 60%),
     linear-gradient(180deg, #f8fafc 0%, #eef2f6 100%);
 }
 
 .dark[data-theme-preset='minimal'] .axolotl-bg {
-  background-color: #090d14;
+  background-color: var(--theme-canvas-bg);
   background-image:
-    radial-gradient(55% 45% at 85% 10%, rgba(51, 65, 85, 0.25), transparent 60%),
+    radial-gradient(55% 45% at 85% 10%, rgba(51, 65, 85, 0.24), transparent 60%),
     linear-gradient(180deg, #090d14 0%, #0f172a 100%);
 }
 
@@ -190,17 +282,17 @@
 
   .glass-card-hover:hover {
     background-color: var(--glass-card-hover-bg);
-    border-color: rgba(20, 170, 154, 0.45);
+    border-color: rgb(var(--brand-500) / 0.45);
     box-shadow:
-      0 12px 32px rgba(20, 170, 154, 0.14),
+      0 12px 32px rgb(var(--brand-500) / 0.16),
       inset 0 1px 0 rgba(255, 255, 255, 0.8);
   }
 
   .dark .glass-card-hover:hover {
     background-color: var(--glass-card-hover-bg);
-    border-color: rgba(45, 212, 191, 0.4);
+    border-color: rgb(var(--brand-400) / 0.45);
     box-shadow:
-      0 12px 32px rgba(20, 184, 166, 0.18),
+      0 12px 32px rgb(var(--brand-500) / 0.2),
       inset 0 1px 0 rgba(255, 255, 255, 0.14);
   }
 
@@ -232,7 +324,14 @@
   }
 
   .glass-btn-primary {
-    @apply bg-gradient-to-r from-brand-500 via-teal-500 to-sky-500 font-semibold text-white shadow-[0_6px_20px_rgba(20,170,154,0.32)] transition-all hover:brightness-105 active:scale-[0.98];
+    @apply font-semibold text-white transition-all hover:brightness-105 active:scale-[0.98];
+    background-image: var(--brand-btn-gradient);
+    box-shadow: var(--brand-btn-shadow);
+  }
+
+  .brand-logo-badge {
+    background-image: var(--brand-badge-gradient);
+    box-shadow: var(--brand-btn-shadow);
   }
 }
 
@@ -255,4 +354,24 @@
 
 .pt-safe {
   padding-top: env(safe-area-inset-top);
+}
+
+.signature-checkerboard {
+  background-color: #ffffff;
+  background-image:
+    linear-gradient(45deg, #e2e8f0 25%, transparent 25%),
+    linear-gradient(-45deg, #e2e8f0 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #e2e8f0 75%),
+    linear-gradient(-45deg, transparent 75%, #e2e8f0 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+}
+
+.dark .signature-checkerboard {
+  background-color: #1e293b;
+  background-image:
+    linear-gradient(45deg, #334155 25%, transparent 25%),
+    linear-gradient(-45deg, #334155 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #334155 75%),
+    linear-gradient(-45deg, transparent 75%, #334155 75%);
 }
