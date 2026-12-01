@@ -7,6 +7,7 @@ import {
   CalendarPlus,
   Clock,
   ExternalLink,
+  Eye,
   Share2,
   Sparkles,
 } from 'lucide-react';
@@ -279,9 +280,10 @@ export function CompetitionCard({
               <button
                 type="button"
                 onClick={() => onOpenDetail(item)}
-                className="glass-pill-btn rounded-lg px-2.5 py-1.5 text-xs font-medium"
+                className="glass-pill-btn inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium"
               >
-                正文
+                <Eye className="h-3.5 w-3.5" />
+                <span>预览</span>
               </button>
             )}
             <button

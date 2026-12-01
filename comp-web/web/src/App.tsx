@@ -12,6 +12,7 @@ import {
 import type {
   ActiveTab,
   AiSummaryEntry,
+  CatalogItem,
   CategoryId,
   CompHubDataset,
   CompetitionItem,
@@ -37,6 +38,12 @@ import {
 } from './services/nativeBridge';
 import { syncCompetitionReminders } from './services/notificationService';
 import { formatTimestamp, todayShanghaiIso } from './utils/dates';
+import {
+  resolveCatalogPreview,
+  resolveCompetitionPreview,
+  resolveDualMatchPreview,
+  type CompetitionPreviewContext,
+} from './utils/competitionPreview';
 import {
   DEFAULT_FILTERS,
   matchesCompetitionFilters,
@@ -140,7 +147,7 @@ export default function App() {
   const [showSources, setShowSources] = useState(false);
   const [showAnnouncements, setShowAnnouncements] = useState(false);
   const [selectedAnnId, setSelectedAnnId] = useState<string | null>(null);
-  const [detailItem, setDetailItem] = useState<CompetitionItem | null>(null);
+  const [detailPreview, setDetailPreview] = useState<CompetitionPreviewContext | null>(null);
   const [calendarDaySheetOpen, setCalendarDaySheetOpen] = useState(false);
   const [aiModal, setAiModal] = useState<AiModalState>(INITIAL_AI_MODAL);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
@@ -198,8 +205,8 @@ export default function App() {
           setAiModal((prev) => ({ ...prev, open: false }));
           return true;
         }
-        if (detailItem) {
-          setDetailItem(null);
+        if (detailPreview) {
+          setDetailPreview(null);
           return true;
         }
         if (calendarDaySheetOpen && activeTab === 'calendar') {
@@ -230,7 +237,7 @@ export default function App() {
     activeTab,
     aiModal.open,
     calendarDaySheetOpen,
-    detailItem,
+    detailPreview,
     showAnnouncements,
     showSources,
     showSubscribe,
@@ -462,6 +469,39 @@ export default function App() {
       }
     },
     [aiConfig, saveSummary, summaryCache],
+  );
+
+  const handleOpenCompetitionPreview = useCallback(
+    (item: CompetitionItem) => {
+      if (item.sourceCategory === 'custom') return;
+      setDetailPreview(
+        resolveCompetitionPreview(
+          item,
+          allCompetitions,
+          allDualMatches,
+          competitionsById,
+          catalogById,
+        ),
+      );
+    },
+    [allCompetitions, allDualMatches, catalogById, competitionsById],
+  );
+
+  const handleOpenDualPreview = useCallback(
+    (match: DualMatchItem, school: CompetitionItem, provincial: CompetitionItem) => {
+      setDetailPreview(resolveDualMatchPreview(match, school, provincial, catalogById));
+    },
+    [catalogById],
+  );
+
+  const handleOpenCatalogPreview = useCallback(
+    (catalogItem: CatalogItem) => {
+      const ctx = resolveCatalogPreview(catalogItem, competitionsById, allDualMatches, catalogById);
+      if (ctx) {
+        setDetailPreview(ctx);
+      }
+    },
+    [allDualMatches, catalogById, competitionsById],
   );
 
   const handleSummarizeSingle = useCallback(
@@ -697,7 +737,7 @@ export default function App() {
               <UrgentStrip
                 competitions={allCompetitions}
                 todayIso={todayIso}
-                onOpenDetail={setDetailItem}
+                onOpenDetail={handleOpenCompetitionPreview}
                 onSummarize={handleSummarizeSingle}
                 onFilterActive={() => setFilters((prev) => ({ ...prev, hideEnded: true }))}
               />
@@ -734,6 +774,7 @@ export default function App() {
                 matches={filteredDualMatches}
                 byId={competitionsById}
                 totalMatchesCount={allDualMatches.length}
+                onOpenPreview={handleOpenDualPreview}
                 onSummarizeDual={handleSummarizeDual}
                 onShareDual={(m, s, p) => void handleShareDual(m, s, p)}
               />
@@ -801,7 +842,7 @@ export default function App() {
                         participationRecord={participation[item.id]}
                         hasAiSummary={Boolean(summaryCache[item.id])}
                         onToggleFavorite={toggleFavorite}
-                        onOpenDetail={setDetailItem}
+                        onOpenDetail={handleOpenCompetitionPreview}
                         onSummarize={handleSummarizeSingle}
                         onShare={(comp) => void handleShareCompetition(comp)}
                         onNotifyToast={showToast}
@@ -839,7 +880,7 @@ export default function App() {
               favoriteIds={favoriteIds}
               focusCategories={focusCategories}
               onToggleFavorite={toggleFavorite}
-              onOpenDetail={setDetailItem}
+              onOpenDetail={handleOpenCompetitionPreview}
               onSummarize={handleSummarizeSingle}
               onShare={(comp) => void handleShareCompetition(comp)}
               onNotifyToast={showToast}
@@ -855,6 +896,7 @@ export default function App() {
               competitionsById={competitionsById}
               query={filters.query}
               todayIso={todayIso}
+              onOpenPreview={handleOpenCatalogPreview}
             />
           )}
 
@@ -919,7 +961,7 @@ export default function App() {
                 setRemoteConfig(payload.remoteSourceConfig);
                 if (payload.aiConfig) setAiConfig(payload.aiConfig);
               }}
-              onOpenDetail={setDetailItem}
+              onOpenDetail={handleOpenCompetitionPreview}
               onSummarize={handleSummarizeSingle}
               onShare={(comp) => void handleShareCompetition(comp)}
               onOpenAnnouncements={() => {
@@ -970,11 +1012,12 @@ export default function App() {
       />
 
       <CompetitionDetailModal
-        item={detailItem}
-        isFavorite={detailItem ? favoriteIds.has(detailItem.id) : false}
-        onClose={() => setDetailItem(null)}
+        preview={detailPreview}
+        isFavorite={detailPreview ? favoriteIds.has(detailPreview.previewItem.id) : false}
+        onClose={() => setDetailPreview(null)}
         onToggleFavorite={toggleFavorite}
         onSummarize={handleSummarizeSingle}
+        onSummarizeDual={handleSummarizeDual}
         onShare={(comp) => void handleShareCompetition(comp)}
       />
 

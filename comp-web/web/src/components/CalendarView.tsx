@@ -661,6 +661,7 @@ export function CalendarView({
                     isNew={newIds.has(item.id)}
                     isFavorite={favoriteIds.has(item.id)}
                     onToggleFavorite={onToggleFavorite}
+                    onOpenDetail={onOpenDetail}
                     onSummarize={onSummarize}
                     onShare={onShare}
                     onNotifyToast={onNotifyToast}
@@ -721,6 +722,7 @@ export function CalendarView({
                               isNew={newIds.has(item.id)}
                               isFavorite={favoriteIds.has(item.id)}
                               onToggleFavorite={onToggleFavorite}
+                              onOpenDetail={onOpenDetail}
                               onSummarize={onSummarize}
                               onShare={onShare}
                               onNotifyToast={onNotifyToast}

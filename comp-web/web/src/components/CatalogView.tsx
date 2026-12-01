@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
-import { Award, CheckCircle2, ExternalLink, Info } from 'lucide-react';
-import type { CatalogDocument, CategoryId, CompetitionItem } from '../types/contract';
+import { Award, CheckCircle2, ExternalLink, Eye, Info } from 'lucide-react';
+import type { CatalogDocument, CatalogItem, CategoryId, CompetitionItem } from '../types/contract';
 import { CATEGORIES, CATEGORY_MAP, TIER_MAP } from '../constants/taxonomy';
 import { openExternalUrl } from '../services/nativeBridge';
 import { parseIsoParts } from '../utils/dates';
@@ -10,11 +10,18 @@ interface CatalogViewProps {
   competitionsById: Map<string, CompetitionItem>;
   query: string;
   todayIso: string;
+  onOpenPreview?: (item: CatalogItem) => void;
 }
 
 const MONTHS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 
-export function CatalogView({ catalog, competitionsById, query, todayIso }: CatalogViewProps) {
+export function CatalogView({
+  catalog,
+  competitionsById,
+  query,
+  todayIso,
+  onOpenPreview,
+}: CatalogViewProps) {
   const [selectedCategory, setSelectedCategory] = useState<'all' | CategoryId>('all');
   const [selectedTier, setSelectedTier] = useState<'all' | 'national_a_ref' | 'national_b_ref'>('all');
   const [onlyMatched, setOnlyMatched] = useState(false);
@@ -166,8 +173,18 @@ export function CatalogView({ catalog, competitionsById, query, todayIso }: Cata
                   )}
                 </div>
 
-                <h3 className="text-[15px] font-semibold text-stone-900 dark:text-stone-50">
-                  {item.canonicalName}
+                <h3 className="text-[15px] font-semibold text-slate-900 dark:text-slate-50">
+                  {matchedComps.length > 0 && onOpenPreview ? (
+                    <button
+                      type="button"
+                      onClick={() => onOpenPreview(item)}
+                      className="text-left transition-colors hover:text-brand-700 dark:hover:text-brand-300"
+                    >
+                      {item.canonicalName}
+                    </button>
+                  ) : (
+                    item.canonicalName
+                  )}
                 </h3>
 
                 {item.aliases.length > 0 && (
@@ -225,14 +242,24 @@ export function CatalogView({ catalog, competitionsById, query, todayIso }: Cata
                 </div>
               </div>
 
-              <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-stone-100 pt-3 dark:border-stone-800/80">
+              <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-white/45 pt-3 dark:border-white/10">
                 <div className="flex flex-wrap gap-1.5">
+                  {matchedComps.length > 0 && onOpenPreview && (
+                    <button
+                      type="button"
+                      onClick={() => onOpenPreview(item)}
+                      className="glass-btn-primary inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs"
+                    >
+                      <Eye className="h-3 w-3" />
+                      <span>预览比赛</span>
+                    </button>
+                  )}
                   {matchedComps.map((comp) => (
                     <button
                       key={comp.id}
                       type="button"
                       onClick={() => void openExternalUrl(comp.url)}
-                      className="inline-flex items-center gap-1 rounded-lg bg-brand-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-brand-700"
+                      className="glass-pill-btn inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold"
                     >
                       <span>{comp.sourceName}</span>
                       <ExternalLink className="h-3 w-3" />
@@ -243,7 +270,7 @@ export function CatalogView({ catalog, competitionsById, query, todayIso }: Cata
                   <button
                     type="button"
                     onClick={() => void openExternalUrl(item.officialUrl!)}
-                    className="ml-auto inline-flex items-center gap-1 rounded-lg border border-stone-200 px-2.5 py-1 text-xs font-medium text-stone-700 hover:border-brand-400 hover:text-brand-700 dark:border-stone-700 dark:text-stone-300"
+                    className="glass-pill-btn ml-auto inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium"
                   >
                     <span>官方网站</span>
                     <ExternalLink className="h-3 w-3" />

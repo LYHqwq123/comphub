@@ -237,8 +237,15 @@ export async function fetchCompetitionDetailReadable(
       throw new Error('省赛详情接口未返回正文数据');
     }
     const detailHtml = r.detail ?? '';
-    const paragraphs = extractParagraphsFromHtml(detailHtml, false);
-    const detailPlain = paragraphs.join('\n\n') || stripHtmlToText(detailHtml);
+    const rawParagraphs = extractParagraphsFromHtml(detailHtml, false);
+    const synopsisText = r.synopsis ? stripHtmlToText(r.synopsis) : '';
+    const paragraphs =
+      synopsisText &&
+      synopsisText !== (r.name || item.title) &&
+      !rawParagraphs[0]?.includes(synopsisText)
+        ? [`赛事简介：${synopsisText}`, ...rawParagraphs]
+        : rawParagraphs;
+    const detailPlain = paragraphs.join('\n\n') || stripHtmlToText(detailHtml) || synopsisText;
     const attachments = extractAttachmentsFromHtml(detailHtml, 'https://cxcy.upln.cn/');
     const metaLines = [
       `赛事名称：${r.name || item.title}`,

@@ -9,44 +9,56 @@ import {
   Clock,
   ExternalLink,
   FileText,
+  Globe,
   Loader2,
   Paperclip,
   RefreshCw,
   Share2,
+  ShieldCheck,
   X,
 } from 'lucide-react';
-import type { CompetitionItem } from '../types/contract';
+import type { CompetitionItem, DualMatchItem } from '../types/contract';
 import { STATUS_MAP, TIER_MAP } from '../constants/taxonomy';
 import {
   fetchCompetitionDetailReadable,
   type CompetitionDetailContent,
 } from '../services/aiSummarizer';
 import { openExternalUrl } from '../services/nativeBridge';
+import type { CompetitionPreviewContext } from '../utils/competitionPreview';
 
 const SECTION_HEADING_RE = /^(?:[一二三四五六七八九十]+、|（[一二三四五六七八九十\d]+）|\d+\.|第[一二三四五六七八九十]+部分)/;
 
 export function CompetitionDetailModal({
-  item,
+  preview,
   isFavorite,
   onClose,
   onToggleFavorite,
   onSummarize,
+  onSummarizeDual,
   onShare,
 }: {
-  item: CompetitionItem | null;
+  preview: CompetitionPreviewContext | null;
   isFavorite: boolean;
   onClose: () => void;
   onToggleFavorite: (id: string) => void;
   onSummarize: (item: CompetitionItem) => void;
+  onSummarizeDual?: (
+    match: DualMatchItem,
+    school: CompetitionItem,
+    provincial: CompetitionItem,
+  ) => void;
   onShare: (item: CompetitionItem) => void;
 }) {
   const [loading, setLoading] = useState(false);
   const [detail, setDetail] = useState<CompetitionDetailContent | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  const item = preview?.previewItem ?? null;
+
   const loadDetail = async (target: CompetitionItem, force = false) => {
     setLoading(true);
     setError(null);
+    setDetail(null);
     try {
       const res = await fetchCompetitionDetailReadable(target, force);
       setDetail(res);
@@ -64,7 +76,7 @@ export function CompetitionDetailModal({
       return;
     }
     void loadDetail(item, false);
-  }, [item]);
+  }, [item?.id]);
 
   useEffect(() => {
     if (!item) return;
@@ -75,33 +87,42 @@ export function CompetitionDetailModal({
     return () => window.removeEventListener('keydown', onKey);
   }, [item, onClose]);
 
-  if (!item) return null;
+  if (!preview || !item) return null;
 
   const tier = TIER_MAP[item.tier];
   const status = STATUS_MAP[item.status];
   const hasRealUrl = item.url !== 'https://comp.local/custom';
+  const provincial = preview.provincialItem;
+  const school = preview.schoolItem;
+  const officialUrl =
+    preview.officialUrl &&
+    preview.officialUrl !== provincial?.url &&
+    preview.officialUrl !== school?.url &&
+    preview.officialUrl !== item.url
+      ? preview.officialUrl
+      : null;
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/55 backdrop-blur-sm sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/60 backdrop-blur-sm sm:items-center sm:p-4"
       onClick={onClose}
     >
       <div
         role="dialog"
         aria-modal="true"
-        aria-label={item.title}
+        aria-label={preview.displayTitle}
         onClick={(e) => e.stopPropagation()}
         className="glass-modal flex max-h-[88vh] w-full max-w-2xl flex-col rounded-t-3xl sm:rounded-3xl"
       >
         {/* Header */}
-        <div className="flex items-start justify-between gap-2 border-b border-stone-100 px-4 py-3.5 sm:px-5 dark:border-stone-800">
+        <div className="flex items-start justify-between gap-2 border-b border-white/50 px-4 py-3.5 sm:px-5 dark:border-white/10">
           <div className="min-w-0 flex-1">
             <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
               <span className={`rounded-md px-2 py-0.5 text-[11px] font-semibold ${tier.badgeClass}`}>
                 {tier.label}
               </span>
               {item.inNationalWhitelist && (
-                <span className="inline-flex items-center gap-0.5 rounded-md bg-amber-50 px-1.5 py-0.5 text-[11px] font-medium text-amber-800 ring-1 ring-inset ring-amber-200/80 dark:bg-amber-500/10 dark:text-amber-300">
+                <span className="inline-flex items-center gap-0.5 rounded-md bg-amber-500/15 px-1.5 py-0.5 text-[11px] font-medium text-amber-800 ring-1 ring-inset ring-amber-400/35 dark:text-amber-300">
                   <Award className="h-3 w-3" />
                   白名单
                 </span>
@@ -110,9 +131,23 @@ export function CompetitionDetailModal({
                 <span className={`h-1.5 w-1.5 rounded-full ${status.dotClass}`} />
                 {status.label}
               </span>
+              {preview.prioritizedHigherTier ? (
+                <span className="inline-flex items-center gap-1 rounded-md border border-emerald-400/40 bg-emerald-500/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-800 dark:text-emerald-200">
+                  <ShieldCheck className="h-3 w-3" />
+                  已按高层优先预览省赛
+                </span>
+              ) : provincial ? (
+                <span className="rounded-md border border-sky-400/40 bg-sky-500/15 px-2 py-0.5 text-[11px] font-semibold text-sky-800 dark:text-sky-200">
+                  省赛正文预览
+                </span>
+              ) : school ? (
+                <span className="rounded-md border border-brand-400/40 bg-brand-500/15 px-2 py-0.5 text-[11px] font-semibold text-brand-800 dark:text-brand-200">
+                  校赛正文预览
+                </span>
+              ) : null}
             </div>
-            <h2 className="text-sm font-bold leading-snug text-stone-900 sm:text-base dark:text-stone-50">
-              {detail?.title || item.title}
+            <h2 className="text-sm font-bold leading-snug text-slate-900 sm:text-base dark:text-slate-50">
+              {detail?.title || preview.displayTitle}
             </h2>
           </div>
 
@@ -120,7 +155,7 @@ export function CompetitionDetailModal({
             type="button"
             onClick={onClose}
             aria-label="关闭详情"
-            className="rounded-lg p-1.5 text-stone-400 hover:bg-stone-100 hover:text-stone-700 dark:hover:bg-stone-800"
+            className="rounded-xl p-1.5 text-slate-400 hover:bg-white/60 hover:text-slate-700 dark:hover:bg-white/10"
           >
             <X className="h-4 w-4" />
           </button>
@@ -129,47 +164,77 @@ export function CompetitionDetailModal({
         {/* Scrollable Content */}
         <div className="flex-1 space-y-3.5 overflow-y-auto px-4 py-3.5 text-xs sm:px-5">
           {/* Meta summary box */}
-          <div className="space-y-1.5 rounded-xl bg-canvas-light/80 p-3 dark:bg-canvas-darkSurface/75">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-stone-600 dark:text-stone-300">
+          <div className="glass-sub space-y-2 rounded-2xl p-3">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-slate-700 dark:text-slate-200">
               <span className="font-semibold">{item.sourceName}</span>
               {(detail?.host || item.organizer) && (
                 <span className="inline-flex items-center gap-1">
-                  <Building2 className="h-3.5 w-3.5 text-stone-400" />
+                  <Building2 className="h-3.5 w-3.5 text-slate-400" />
                   主办：{detail?.host || item.organizer}
                 </span>
               )}
               {detail?.undertakeName && (
-                <span className="text-stone-500 dark:text-stone-400">
+                <span className="text-slate-500 dark:text-slate-400">
                   承办：{detail.undertakeName}
                 </span>
               )}
             </div>
-            {item.registrationDeadline && (
-              <p className="tabular-nums inline-flex items-center gap-1.5 font-medium text-rose-700 dark:text-rose-300">
-                <CalendarClock className="h-3.5 w-3.5 shrink-0" />
-                报名截止：{item.registrationDeadlineRaw || item.registrationDeadline}
-              </p>
-            )}
-            {item.scheduleText && (
-              <p className="tabular-nums flex items-center gap-1.5 text-stone-600 dark:text-stone-300">
-                <Clock className="h-3.5 w-3.5 shrink-0 text-brand-600 dark:text-brand-400" />
-                <span>{item.scheduleText}</span>
-              </p>
+
+            {provincial && school ? (
+              <div className="grid gap-1.5 rounded-xl border border-white/50 bg-white/40 p-2.5 text-[11px] sm:grid-cols-2 dark:border-white/10 dark:bg-white/5">
+                <div className="space-y-0.5">
+                  <span className="inline-block rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-bold text-emerald-800 dark:text-emerald-200">
+                    省赛（当前预览）
+                  </span>
+                  <p className="tabular-nums text-slate-700 dark:text-slate-200">
+                    {provincial.registrationDeadline
+                      ? `报名截止：${provincial.registrationDeadlineRaw || provincial.registrationDeadline}`
+                      : provincial.scheduleText ?? '时间见省赛平台'}
+                  </p>
+                </div>
+                <div className="space-y-0.5">
+                  <span className="inline-block rounded bg-brand-500/15 px-1.5 py-0.5 text-[10px] font-bold text-brand-800 dark:text-brand-200">
+                    校赛（同步关联）
+                  </span>
+                  <p className="tabular-nums text-slate-700 dark:text-slate-200">
+                    {school.registrationDeadline
+                      ? `报名截止：${school.registrationDeadlineRaw || school.registrationDeadline}`
+                      : school.scheduleText ?? '时间见校赛通知'}
+                  </p>
+                </div>
+              </div>
+            ) : (
+              <>
+                {item.registrationDeadline && (
+                  <p className="tabular-nums inline-flex items-center gap-1.5 font-medium text-rose-700 dark:text-rose-300">
+                    <CalendarClock className="h-3.5 w-3.5 shrink-0" />
+                    报名截止：{item.registrationDeadlineRaw || item.registrationDeadline}
+                  </p>
+                )}
+                {item.scheduleText && (
+                  <p className="tabular-nums flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
+                    <Clock className="h-3.5 w-3.5 shrink-0 text-brand-600 dark:text-brand-400" />
+                    <span>{item.scheduleText}</span>
+                  </p>
+                )}
+              </>
             )}
           </div>
 
           {/* Body */}
           {loading ? (
-            <div className="flex flex-col items-center justify-center gap-2.5 py-10 text-stone-500 dark:text-stone-400">
-              <Loader2 className="h-6 w-6 animate-spin text-brand-600" />
-              <p className="font-medium">正在抓取原平台官方通知正文…</p>
+            <div className="flex flex-col items-center justify-center gap-2.5 py-10 text-slate-500 dark:text-slate-400">
+              <Loader2 className="h-6 w-6 animate-spin text-brand-500" />
+              <p className="font-medium">
+                {provincial ? '正在拉取省赛官方比赛信息…' : '正在抓取官方通知正文…'}
+              </p>
             </div>
           ) : error ? (
-            <div className="space-y-2.5 rounded-xl border border-rose-200 bg-rose-50/80 p-3.5 text-rose-900 dark:border-rose-500/35 dark:bg-rose-950/30 dark:text-rose-100">
+            <div className="space-y-2.5 rounded-2xl border border-rose-300/60 bg-rose-500/10 p-3.5 text-rose-900 dark:border-rose-400/30 dark:text-rose-100">
               <div className="flex items-start gap-2">
-                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
                 <div>
-                  <p className="font-semibold">无法直接抓取正文</p>
+                  <p className="font-semibold">无法直接加载详情正文</p>
                   <p className="mt-0.5 opacity-90">{error}</p>
                 </div>
               </div>
@@ -180,13 +245,13 @@ export function CompetitionDetailModal({
                   className="inline-flex items-center gap-1 rounded-lg bg-rose-600 px-3 py-1 font-semibold text-white"
                 >
                   <RefreshCw className="h-3 w-3" />
-                  <span>重试抓取</span>
+                  <span>重试加载</span>
                 </button>
                 {hasRealUrl && (
                   <button
                     type="button"
                     onClick={() => void openExternalUrl(item.url)}
-                    className="inline-flex items-center gap-1 rounded-lg border border-rose-300 bg-white px-3 py-1 font-medium text-rose-800 dark:border-rose-700 dark:bg-canvas-darkSurface dark:text-rose-200"
+                    className="glass-pill-btn inline-flex items-center gap-1 rounded-lg px-3 py-1 font-medium"
                   >
                     <span>在浏览器中打开</span>
                     <ExternalLink className="h-3 w-3" />
@@ -197,16 +262,26 @@ export function CompetitionDetailModal({
           ) : detail ? (
             <>
               {detail.status === 'insufficient_text' && (
-                <div className="rounded-xl border border-amber-300 bg-amber-50/80 p-3 text-amber-950 dark:border-amber-500/35 dark:bg-amber-500/10 dark:text-amber-100">
-                  该通知正文文字较少，关键规则可能放在图片或附件文档中，建议查看下方附件或打开原网页核对。
+                <div className="rounded-xl border border-amber-400/45 bg-amber-500/15 p-3 text-amber-950 dark:text-amber-100">
+                  该通知正文文字较少，关键规则可能放在图片或附件文档中，建议查看下方附件或点击底部「去省赛 / 去校赛」打开原网页核对。
                 </div>
               )}
 
               {detail.paragraphs.length > 0 && (
-                <div className="space-y-2.5 rounded-xl border border-stone-200/80 bg-white p-3.5 leading-relaxed text-stone-700 dark:border-stone-800 dark:bg-canvas-darkSurface/50 dark:text-stone-200">
-                  <div className="flex items-center gap-1.5 text-[11px] font-semibold text-stone-500 dark:text-stone-400">
-                    <FileText className="h-3.5 w-3.5 text-brand-600" />
-                    <span>官方通知正文</span>
+                <div className="glass-card space-y-2.5 rounded-2xl p-3.5 leading-relaxed text-slate-700 dark:text-slate-200">
+                  <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                    <span className="inline-flex items-center gap-1.5">
+                      <FileText className="h-3.5 w-3.5 text-brand-600 dark:text-brand-400" />
+                      <span>{provincial ? '省赛官方比赛信息' : '官方通知正文'}</span>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => void loadDetail(item, true)}
+                      className="inline-flex items-center gap-1 text-[11px] font-medium text-brand-700 hover:underline dark:text-brand-300"
+                    >
+                      <RefreshCw className="h-3 w-3" />
+                      <span>刷新</span>
+                    </button>
                   </div>
                   {detail.paragraphs.map((para, idx) => {
                     const isHeading = para.length <= 42 && SECTION_HEADING_RE.test(para);
@@ -215,7 +290,7 @@ export function CompetitionDetailModal({
                         key={idx}
                         className={
                           isHeading
-                            ? 'pt-1 font-bold text-stone-900 dark:text-stone-50'
+                            ? 'pt-1 font-bold text-slate-900 dark:text-slate-50'
                             : 'text-xs leading-relaxed'
                         }
                       >
@@ -227,9 +302,9 @@ export function CompetitionDetailModal({
               )}
 
               {detail.attachments.length > 0 && (
-                <div className="space-y-2 rounded-xl border border-stone-200/80 bg-canvas-light/60 p-3 dark:border-stone-700 dark:bg-canvas-darkSurface/70">
-                  <p className="inline-flex items-center gap-1.5 text-[11px] font-bold text-stone-700 dark:text-stone-200">
-                    <Paperclip className="h-3.5 w-3.5 text-brand-600" />
+                <div className="glass-sub space-y-2 rounded-2xl p-3">
+                  <p className="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-700 dark:text-slate-200">
+                    <Paperclip className="h-3.5 w-3.5 text-brand-600 dark:text-brand-400" />
                     <span>检测到相关附件 / 下载链接（{detail.attachments.length}）</span>
                   </p>
                   <div className="flex flex-col gap-1.5">
@@ -238,7 +313,7 @@ export function CompetitionDetailModal({
                         key={att.url}
                         type="button"
                         onClick={() => void openExternalUrl(att.url)}
-                        className="flex items-center justify-between gap-2 rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-left text-[11px] font-medium text-brand-800 hover:border-brand-400 dark:border-stone-700 dark:bg-canvas-darkCard dark:text-brand-200"
+                        className="glass-pill-btn flex items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-[11px] font-medium"
                       >
                         <span className="truncate">{att.label}</span>
                         <ExternalLink className="h-3 w-3 shrink-0" />
@@ -251,16 +326,16 @@ export function CompetitionDetailModal({
           ) : null}
         </div>
 
-        {/* Sticky Bottom Action Bar */}
-        <div className="pb-safe flex flex-wrap items-center justify-between gap-2 border-t border-stone-100 px-4 py-3 sm:px-5 dark:border-stone-800">
+        {/* Sticky Bottom Interactive Action Bar */}
+        <div className="pb-safe flex flex-wrap items-center justify-between gap-2 border-t border-white/50 px-4 py-3 sm:px-5 dark:border-white/10">
           <div className="flex items-center gap-1.5">
             <button
               type="button"
               onClick={() => onToggleFavorite(item.id)}
-              className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-medium transition-colors ${
+              className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-medium transition-colors ${
                 isFavorite
-                  ? 'border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-200'
-                  : 'border-stone-200 text-stone-700 dark:border-stone-700 dark:text-stone-200'
+                  ? 'border border-amber-400/50 bg-amber-500/15 text-amber-800 dark:text-amber-200'
+                  : 'glass-pill-btn'
               }`}
             >
               <Bookmark className={`h-3.5 w-3.5 ${isFavorite ? 'fill-current' : ''}`} />
@@ -270,9 +345,13 @@ export function CompetitionDetailModal({
               type="button"
               onClick={() => {
                 onClose();
-                onSummarize(item);
+                if (preview.dualMatch && school && provincial && onSummarizeDual) {
+                  onSummarizeDual(preview.dualMatch, school, provincial);
+                } else {
+                  onSummarize(item);
+                }
               }}
-              className="inline-flex items-center gap-1 rounded-xl border border-brand-200 bg-brand-50 px-2.5 py-1.5 text-xs font-semibold text-brand-800 dark:border-brand-700 dark:bg-brand-500/15 dark:text-brand-200"
+              className="inline-flex items-center gap-1 rounded-xl border border-brand-400/40 bg-brand-500/15 px-2.5 py-1.5 text-xs font-semibold text-brand-800 hover:bg-brand-500/25 dark:text-brand-200"
             >
               <Bot className="h-3.5 w-3.5" />
               <span>AI 总结</span>
@@ -280,23 +359,59 @@ export function CompetitionDetailModal({
             <button
               type="button"
               onClick={() => onShare(item)}
-              className="inline-flex items-center gap-1 rounded-xl border border-stone-200 px-2.5 py-1.5 text-xs font-medium text-stone-700 dark:border-stone-700 dark:text-stone-200"
+              className="glass-pill-btn inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-medium"
             >
               <Share2 className="h-3.5 w-3.5" />
               <span>分享</span>
             </button>
           </div>
 
-          {hasRealUrl && (
-            <button
-              type="button"
-              onClick={() => void openExternalUrl(item.url)}
-              className="inline-flex items-center gap-1 rounded-xl bg-brand-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-brand-700"
-            >
-              <span>去原网页报名</span>
-              <ExternalLink className="h-3.5 w-3.5" />
-            </button>
-          )}
+          <div className="flex flex-wrap items-center gap-1.5">
+            {officialUrl && (
+              <button
+                type="button"
+                onClick={() => void openExternalUrl(officialUrl)}
+                className="glass-pill-btn inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-medium"
+              >
+                <Globe className="h-3.5 w-3.5" />
+                <span>官网</span>
+              </button>
+            )}
+            {school && (
+              <button
+                type="button"
+                onClick={() => void openExternalUrl(school.url)}
+                className={
+                  provincial
+                    ? 'inline-flex items-center gap-1 rounded-xl border border-brand-400/50 bg-brand-500/15 px-3 py-1.5 text-xs font-semibold text-brand-800 transition-colors hover:bg-brand-500/25 dark:text-brand-200'
+                    : 'glass-btn-primary inline-flex items-center gap-1 rounded-xl px-3.5 py-1.5 text-xs'
+                }
+              >
+                <span>去校赛</span>
+                <ExternalLink className="h-3.5 w-3.5" />
+              </button>
+            )}
+            {provincial && (
+              <button
+                type="button"
+                onClick={() => void openExternalUrl(provincial.url)}
+                className="glass-btn-primary inline-flex items-center gap-1 rounded-xl px-3.5 py-1.5 text-xs"
+              >
+                <span>去省赛</span>
+                <ExternalLink className="h-3.5 w-3.5" />
+              </button>
+            )}
+            {!provincial && !school && hasRealUrl && (
+              <button
+                type="button"
+                onClick={() => void openExternalUrl(item.url)}
+                className="glass-btn-primary inline-flex items-center gap-1 rounded-xl px-3.5 py-1.5 text-xs"
+              >
+                <span>去原网页报名</span>
+                <ExternalLink className="h-3.5 w-3.5" />
+              </button>
+            )}
+          </div>
         </div>
       </div>
     </div>
