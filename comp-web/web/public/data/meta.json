@@ -1,11 +1,11 @@
 {
   "schemaVersion": "1.0",
-  "generatedAt": "2026-12-01T21:22:28+08:00",
+  "generatedAt": "2026-12-01T21:37:27+08:00",
   "timezone": "Asia/Shanghai",
   "counts": {
-    "total": 394,
+    "total": 395,
     "dualMatches": 33,
-    "active": 6,
+    "active": 7,
     "whitelistMatched": 93
   },
   "sources": [
@@ -16,7 +16,7 @@
       "homeUrl": "https://sc.liaodongu.edu.cn/comp/front/comp/list",
       "status": "ok",
       "count": 305,
-      "fetchedAt": "2026-12-01T21:22:44+08:00",
+      "fetchedAt": "2026-12-01T21:37:42+08:00",
       "degradedFromCache": false,
       "message": "已同步全部 305 项公开校赛（44 页）"
     },
@@ -25,11 +25,11 @@
       "name": "辽宁省大创竞赛平台",
       "category": "provincial",
       "homeUrl": "https://cxcy.upln.cn/match",
-      "status": "fallback_cached",
-      "count": 89,
-      "fetchedAt": "2026-11-29T22:16:29+08:00",
-      "degradedFromCache": true,
-      "message": "本次未刷新该源，保留上次缓存的 89 项数据"
+      "status": "ok",
+      "count": 90,
+      "fetchedAt": "2026-12-01T21:36:55+08:00",
+      "degradedFromCache": false,
+      "message": "已同步移动端回传的 2026 年公开省赛 90 项"
     }
   ]
 }

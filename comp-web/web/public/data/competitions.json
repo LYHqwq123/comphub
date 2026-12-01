@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0",
-  "generatedAt": "2026-12-01T21:22:28+08:00",
+  "generatedAt": "2026-12-01T21:37:27+08:00",
   "competitions": [
     {
       "id": "provincial:021f243a5292d2bdd9cef31f2ba915a3",
@@ -232,6 +232,29 @@
       "inNationalWhitelist": true,
       "catalogId": "business_elite",
       "firstSeenAt": "2026-11-29T22:16:11+08:00"
+    },
+    {
+      "id": "provincial:178860d2256a6b34d3f2b4b5b9a9b2bd",
+      "title": "2026年第一届辽宁省大学生外语综合技能创新挑战赛",
+      "url": "https://cxcy.upln.cn/match/details?comId=178860d2256a6b34d3f2b4b5b9a9b2bd",
+      "sourceId": "liaoning_provincial",
+      "sourceName": "辽宁省大创竞赛平台",
+      "sourceCategory": "provincial",
+      "organizer": null,
+      "year": 2026,
+      "status": "ended",
+      "registrationDeadline": null,
+      "registrationDeadlineRaw": null,
+      "startDate": "2026-11-08",
+      "endDate": "2026-11-14",
+      "scheduleText": "比赛时间：2026-11-08 00:00:00 至 2026-11-14 23:59:59",
+      "categories": [
+        "business_lang"
+      ],
+      "tier": "provincial",
+      "inNationalWhitelist": false,
+      "catalogId": null,
+      "firstSeenAt": "2026-12-01T21:37:27+08:00"
     },
     {
       "id": "provincial:1c464bc76540517541a4cf7fa923cbe2",
@@ -867,12 +890,12 @@
       "sourceCategory": "provincial",
       "organizer": null,
       "year": 2026,
-      "status": "ended",
+      "status": "ongoing",
       "registrationDeadline": null,
       "registrationDeadlineRaw": null,
       "startDate": "2026-11-25",
-      "endDate": "2026-11-30",
-      "scheduleText": "比赛时间：2026-11-25 00:00:00 至 2026-11-30 23:59:59",
+      "endDate": "2026-12-31",
+      "scheduleText": "比赛时间：2026-11-25 00:00:00 至 2026-12-31 23:59:59",
       "categories": [
         "innovation_startup"
       ],
