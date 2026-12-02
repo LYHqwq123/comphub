@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0",
-  "generatedAt": "2026-12-02T23:56:37+08:00",
+  "generatedAt": "2026-12-03T04:19:11+08:00",
   "competitions": [
     {
       "id": "provincial:021f243a5292d2bdd9cef31f2ba915a3",
@@ -2134,7 +2134,7 @@
       "sourceCategory": "school",
       "organizer": "中国管理现代化研究会决策模拟专业委员会",
       "year": 2026,
-      "status": "ongoing",
+      "status": "ended",
       "registrationDeadline": null,
       "registrationDeadlineRaw": null,
       "startDate": "2026-11-25",
