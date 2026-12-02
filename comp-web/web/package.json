@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "typecheck": "tsc -b --noEmit",
     "test": "vitest run",
-    "cap:sync": "npm run build && npx cap sync android"
+    "cap:sync": "npm run build && node -e \"require('node:fs').rmSync('dist/promo',{recursive:true,force:true})\" && npx cap sync android"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.0",

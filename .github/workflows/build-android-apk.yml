@@ -81,6 +81,7 @@ jobs:
           npm run test
           npm run typecheck
           npm run build
+          rm -rf dist/promo
           npx cap sync android
 
       - name: Accept Android SDK licenses

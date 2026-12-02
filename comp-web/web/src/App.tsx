@@ -87,6 +87,32 @@ import { PullToRefresh } from './components/PullToRefresh';
 import { ScrollToTopButton } from './components/ScrollToTopButton';
 import { Toast } from './components/Toast';
 import { ToolboxView } from './components/ToolboxView';
+import { LandingCover } from './components/LandingCover';
+
+const COVER_SKIP_KEY = 'comphub.skipWebCover.v1';
+const COVER_ENTERED_SESSION_KEY = 'comphub.enteredWebApp.v1';
+
+function readInitialSkipCover(): boolean {
+  try {
+    return window.localStorage.getItem(COVER_SKIP_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function shouldShowInitialCover(): boolean {
+  if (isNativeApp()) return false;
+  try {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('cover') === '1') return true;
+    if (params.get('app') === '1') return false;
+    if (window.sessionStorage.getItem(COVER_ENTERED_SESSION_KEY) === '1') return false;
+    if (readInitialSkipCover()) return false;
+  } catch {
+    return true;
+  }
+  return true;
+}
 
 const PAGE_SIZE = 36;
 
@@ -169,6 +195,8 @@ export default function App() {
   const [calendarDaySheetOpen, setCalendarDaySheetOpen] = useState(false);
   const [aiModal, setAiModal] = useState<AiModalState>(INITIAL_AI_MODAL);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const [skipCoverNextTime, setSkipCoverNextTime] = useState<boolean>(() => readInitialSkipCover());
+  const [showCover, setShowCover] = useState<boolean>(() => shouldShowInitialCover());
 
   const aiTargetRef = useRef<{
     mode: 'single' | 'dual';
@@ -627,6 +655,51 @@ export default function App() {
     [adminSyncConfig, dataset, setAdminSyncConfig, showToast],
   );
 
+  const handleToggleSkipCover = useCallback((next: boolean) => {
+    setSkipCoverNextTime(next);
+    try {
+      window.localStorage.setItem(COVER_SKIP_KEY, next ? '1' : '0');
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  const handleEnterFromCover = useCallback((tab: ActiveTab = 'overview') => {
+    setActiveTab(tab);
+    setShowCover(false);
+    try {
+      window.sessionStorage.setItem(COVER_ENTERED_SESSION_KEY, '1');
+    } catch {
+      // ignore storage errors
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const handleOpenCover = useCallback(() => {
+    setShowCover(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  if (showCover && !isNativeApp()) {
+    return (
+      <>
+        <LandingCover
+          totalCount={dataset ? allCompetitions.length : 394}
+          dualMatchCount={dataset ? allDualMatches.length : 33}
+          whitelistCount={dataset ? whitelistCount : 93}
+          catalogCount={dataset ? catalogItems.length : 84}
+          dark={dark}
+          skipNextTime={skipCoverNextTime}
+          onToggleSkipNextTime={handleToggleSkipCover}
+          onToggleTheme={toggleTheme}
+          onEnterApp={handleEnterFromCover}
+          onNotifyToast={showToast}
+        />
+        <Toast message={toastMsg} />
+      </>
+    );
+  }
+
   if (!dataset) {
     return (
       <div className="relative isolate flex min-h-screen items-center justify-center">
@@ -660,6 +733,7 @@ export default function App() {
         onToggleTheme={toggleTheme}
         onOpenSubscribe={() => setShowSubscribe(true)}
         onOpenSources={() => setShowSources(true)}
+        onOpenCover={isNativeApp() ? undefined : handleOpenCover}
       />
 
       <PullToRefresh onRefresh={refreshData} refreshing={refreshing}>

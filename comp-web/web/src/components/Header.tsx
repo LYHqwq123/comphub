@@ -6,6 +6,7 @@ import {
   CalendarPlus,
   Compass,
   Moon,
+  PlayCircle,
   Radio,
   RefreshCw,
   Search,
@@ -30,6 +31,7 @@ interface HeaderProps {
   onToggleTheme: () => void;
   onOpenSubscribe: () => void;
   onOpenSources: () => void;
+  onOpenCover?: () => void;
 }
 
 const NAV_ITEMS: { id: ActiveTab; label: string; mobileLabel: string; icon: typeof Compass }[] = [
@@ -55,6 +57,7 @@ export function Header({
   onToggleTheme,
   onOpenSubscribe,
   onOpenSources,
+  onOpenCover,
 }: HeaderProps) {
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -144,7 +147,7 @@ export function Header({
 
             {/* Right controls */}
             <div className="flex shrink-0 items-center gap-1 sm:gap-2">
-              <div className="relative hidden w-48 lg:block xl:w-64">
+              <div className="relative hidden w-44 lg:block xl:w-52">
                 <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                 <input
                   ref={inputRef}
@@ -169,6 +172,19 @@ export function Header({
                   </kbd>
                 )}
               </div>
+
+              {onOpenCover && (
+                <button
+                  type="button"
+                  onClick={onOpenCover}
+                  aria-label="查看宣传片封面与 Android 客户端下载"
+                  title="查看宣传片封面与 Android 客户端下载"
+                  className="glass-pill-btn flex h-8 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-xl px-2 text-xs font-medium"
+                >
+                  <PlayCircle className="h-4 w-4 text-[#FF5A36]" />
+                  <span className="hidden 2xl:inline">封面</span>
+                </button>
+              )}
 
               <button
                 type="button"

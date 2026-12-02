@@ -10,6 +10,7 @@ on:
       - "comp-web/data/provincial_snapshot.json"
       - "comp-web/web/index.html"
       - "comp-web/web/tailwind.config.js"
+      - "comp-web/web/public/promo/**"
       - "comp-web/web/src/**"
   issues:
     types: [opened, edited, closed, reopened, labeled, unlabeled, deleted]
