@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0",
-  "generatedAt": "2026-12-01T22:32:12+08:00",
+  "generatedAt": "2026-12-02T23:56:37+08:00",
   "competitions": [
     {
       "id": "provincial:021f243a5292d2bdd9cef31f2ba915a3",
@@ -8872,29 +8872,6 @@
       "tier": "national_b_ref",
       "inNationalWhitelist": true,
       "catalogId": "market_survey",
-      "firstSeenAt": "2026-11-29T22:32:36+08:00"
-    },
-    {
-      "id": "school:942",
-      "title": "“落笔南墙，遇见辽院”校园墙绘设计大赛",
-      "url": "https://sc.liaodongu.edu.cn/comp/front/comp/info?id=942",
-      "sourceId": "liaodong_school",
-      "sourceName": "辽东学院校赛",
-      "sourceCategory": "school",
-      "organizer": "艺术学院",
-      "year": 2026,
-      "status": "ended",
-      "registrationDeadline": null,
-      "registrationDeadlineRaw": null,
-      "startDate": "2026-10-08",
-      "endDate": "2026-10-12",
-      "scheduleText": "比赛时间：2026.10.08 至 2026.10.12",
-      "categories": [
-        "other"
-      ],
-      "tier": "school",
-      "inNationalWhitelist": false,
-      "catalogId": null,
       "firstSeenAt": "2026-11-29T22:32:36+08:00"
     },
     {
