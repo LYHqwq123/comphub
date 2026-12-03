@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0",
-  "generatedAt": "2026-12-03T04:19:11+08:00",
+  "generatedAt": "2026-12-04T07:56:41+08:00",
   "competitions": [
     {
       "id": "provincial:021f243a5292d2bdd9cef31f2ba915a3",
@@ -2147,6 +2147,52 @@
       "inNationalWhitelist": true,
       "catalogId": "enterprise_sim",
       "firstSeenAt": "2026-11-29T22:32:36+08:00"
+    },
+    {
+      "id": "school:1022",
+      "title": "2026辽东学院校级动植物标本大赛",
+      "url": "https://sc.liaodongu.edu.cn/comp/front/comp/info?id=1022",
+      "sourceId": "liaodong_school",
+      "sourceName": "辽东学院校赛",
+      "sourceCategory": "school",
+      "organizer": "辽宁省教育厅",
+      "year": 2026,
+      "status": "ongoing",
+      "registrationDeadline": null,
+      "registrationDeadlineRaw": null,
+      "startDate": "2026-12-03",
+      "endDate": "2027-01-05",
+      "scheduleText": "比赛时间：2026.12.03 至 2027.01.05",
+      "categories": [
+        "other"
+      ],
+      "tier": "provincial",
+      "inNationalWhitelist": false,
+      "catalogId": null,
+      "firstSeenAt": "2026-12-04T07:56:41+08:00"
+    },
+    {
+      "id": "school:1023",
+      "title": "辽东学院第四届大学生职业规划大赛PPT筛选环节",
+      "url": "https://sc.liaodongu.edu.cn/comp/front/comp/info?id=1023",
+      "sourceId": "liaodong_school",
+      "sourceName": "辽东学院校赛",
+      "sourceCategory": "school",
+      "organizer": "创新创业教育学院",
+      "year": 2026,
+      "status": "ongoing",
+      "registrationDeadline": null,
+      "registrationDeadlineRaw": null,
+      "startDate": "2026-12-03",
+      "endDate": "2026-12-05",
+      "scheduleText": "比赛时间：2026.12.03 至 2026.12.05",
+      "categories": [
+        "innovation_startup"
+      ],
+      "tier": "school",
+      "inNationalWhitelist": false,
+      "catalogId": null,
+      "firstSeenAt": "2026-12-04T07:56:41+08:00"
     },
     {
       "id": "school:107",
@@ -8484,29 +8530,6 @@
       "firstSeenAt": "2026-11-29T22:32:36+08:00"
     },
     {
-      "id": "school:871",
-      "title": "2026年辽东学院虚拟现实与新媒体创新设计大赛",
-      "url": "https://sc.liaodongu.edu.cn/comp/front/comp/info?id=871",
-      "sourceId": "liaodong_school",
-      "sourceName": "辽东学院校赛",
-      "sourceCategory": "school",
-      "organizer": "创新创业教育学院",
-      "year": 2026,
-      "status": "ended",
-      "registrationDeadline": null,
-      "registrationDeadlineRaw": null,
-      "startDate": "2026-09-01",
-      "endDate": "2026-09-28",
-      "scheduleText": "比赛时间：2026.09.01 至 2026.09.28",
-      "categories": [
-        "other"
-      ],
-      "tier": "school",
-      "inNationalWhitelist": false,
-      "catalogId": null,
-      "firstSeenAt": "2026-11-29T22:32:36+08:00"
-    },
-    {
       "id": "school:877",
       "title": "辽东学院“田家炳杯”本科师范生 教学技能竞赛",
       "url": "https://sc.liaodongu.edu.cn/comp/front/comp/info?id=877",
@@ -9153,13 +9176,6 @@
       "displayTitle": "2026年辽宁省大学生“iTeach”数字化教育应用创新大赛",
       "schoolCompetitionId": "school:866",
       "provincialCompetitionId": "provincial:f83cd98de87201185e7a15e966f5b00e",
-      "score": 1.0
-    },
-    {
-      "id": "school:871__provincial:90d98393ff774d768df3dc281b766d83",
-      "displayTitle": "2026年辽宁省大学生虚拟现实与新媒体创新设计大赛",
-      "schoolCompetitionId": "school:871",
-      "provincialCompetitionId": "provincial:90d98393ff774d768df3dc281b766d83",
       "score": 1.0
     },
     {
