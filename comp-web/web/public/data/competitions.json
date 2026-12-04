@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0",
-  "generatedAt": "2026-12-04T07:56:41+08:00",
+  "generatedAt": "2026-12-04T21:13:58+08:00",
   "competitions": [
     {
       "id": "provincial:021f243a5292d2bdd9cef31f2ba915a3",
@@ -2161,8 +2161,8 @@
       "registrationDeadline": null,
       "registrationDeadlineRaw": null,
       "startDate": "2026-12-03",
-      "endDate": "2027-01-05",
-      "scheduleText": "比赛时间：2026.12.03 至 2027.01.05",
+      "endDate": "2026-12-04",
+      "scheduleText": "比赛时间：2026.12.03 至 2026.12.04",
       "categories": [
         "other"
       ],
