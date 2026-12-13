@@ -1,9 +1,9 @@
 {
   "schemaVersion": "1.0",
   "sourceId": "liaoning_provincial",
-  "fetchedAt": "2026-12-08T08:10:23+08:00",
+  "fetchedAt": "2026-12-13T23:44:26+08:00",
   "count": 90,
-  "contentHash": "4543921f51c9732580739f1abd2ef8f6bbe5856132b2028608e659ee29aaa240",
+  "contentHash": "127fc5adbcb3e0208b535ca4ae93d8dc873afb1edcc5443d52e88a30da1d6abc",
   "competitions": [
     {
       "id": "provincial:021f243a5292d2bdd9cef31f2ba915a3",
@@ -1182,12 +1182,12 @@
       "sourceCategory": "provincial",
       "organizer": null,
       "year": 2026,
-      "status": "ended",
+      "status": "ongoing",
       "registrationDeadline": null,
       "registrationDeadlineRaw": null,
-      "startDate": "2026-11-27",
-      "endDate": "2026-12-04",
-      "scheduleText": "比赛时间：2026-11-27 00:00:00 至 2026-12-04 23:59:59"
+      "startDate": "2026-12-09",
+      "endDate": "2026-12-16",
+      "scheduleText": "比赛时间：2026-12-09 00:00:00 至 2026-12-16 23:59:59"
     },
     {
       "id": "provincial:d983b95e65ff5943c7ff6f442a741a49",
