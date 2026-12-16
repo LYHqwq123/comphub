@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0",
-  "generatedAt": "2026-12-16T02:32:06+08:00",
+  "generatedAt": "2026-12-16T19:07:36+08:00",
   "competitions": [
     {
       "id": "provincial:021f243a5292d2bdd9cef31f2ba915a3",
@@ -2123,29 +2123,6 @@
       "tier": "national_b_ref",
       "inNationalWhitelist": true,
       "catalogId": "enterprise_sandbox",
-      "firstSeenAt": "2026-11-29T22:32:36+08:00"
-    },
-    {
-      "id": "school:1013",
-      "title": "2026年辽宁省高校企业竞争模拟大赛",
-      "url": "https://sc.liaodongu.edu.cn/comp/front/comp/info?id=1013",
-      "sourceId": "liaodong_school",
-      "sourceName": "辽东学院校赛",
-      "sourceCategory": "school",
-      "organizer": "中国管理现代化研究会决策模拟专业委员会",
-      "year": 2026,
-      "status": "ended",
-      "registrationDeadline": null,
-      "registrationDeadlineRaw": null,
-      "startDate": "2026-11-25",
-      "endDate": "2026-12-02",
-      "scheduleText": "比赛时间：2026.11.25 至 2026.12.02",
-      "categories": [
-        "business_lang"
-      ],
-      "tier": "national_b_ref",
-      "inNationalWhitelist": true,
-      "catalogId": "enterprise_sim",
       "firstSeenAt": "2026-11-29T22:32:36+08:00"
     },
     {
@@ -8761,7 +8738,7 @@
     },
     {
       "id": "school:928",
-      "title": "2026 年辽宁省大学生金蝶云管理创新杯大赛（辽东学院校内选拔赛）",
+      "title": "2026 年辽宁省大学生金蝶云管理创新杯大赛",
       "url": "https://sc.liaodongu.edu.cn/comp/front/comp/info?id=928",
       "sourceId": "liaodong_school",
       "sourceName": "辽东学院校赛",
@@ -8784,7 +8761,7 @@
     },
     {
       "id": "school:929",
-      "title": "2026年第五届辽宁省大学生商科综合能力大赛（辽东学院校内选拔赛）",
+      "title": "2026年第五届辽宁省大学生商科综合能力大赛",
       "url": "https://sc.liaodongu.edu.cn/comp/front/comp/info?id=929",
       "sourceId": "liaodong_school",
       "sourceName": "辽东学院校赛",
@@ -8942,29 +8919,6 @@
       "tier": "national_b_ref",
       "inNationalWhitelist": true,
       "catalogId": "huawei_ict",
-      "firstSeenAt": "2026-11-29T22:32:36+08:00"
-    },
-    {
-      "id": "school:947",
-      "title": "2026年“移动云杯”智算应用创新大赛",
-      "url": "https://sc.liaodongu.edu.cn/comp/front/comp/info?id=947",
-      "sourceId": "liaodong_school",
-      "sourceName": "辽东学院校赛",
-      "sourceCategory": "school",
-      "organizer": "中国移动通信集团有限公司",
-      "year": 2026,
-      "status": "ended",
-      "registrationDeadline": null,
-      "registrationDeadlineRaw": null,
-      "startDate": "2026-09-01",
-      "endDate": "2026-11-05",
-      "scheduleText": "比赛时间：2026.09.01 至 2026.11.05",
-      "categories": [
-        "software_algo"
-      ],
-      "tier": "school",
-      "inNationalWhitelist": false,
-      "catalogId": null,
       "firstSeenAt": "2026-11-29T22:32:36+08:00"
     },
     {
