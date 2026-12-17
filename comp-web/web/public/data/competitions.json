@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0",
-  "generatedAt": "2026-12-16T19:07:36+08:00",
+  "generatedAt": "2026-12-17T12:47:45+08:00",
   "competitions": [
     {
       "id": "provincial:021f243a5292d2bdd9cef31f2ba915a3",
@@ -1696,7 +1696,7 @@
       "sourceCategory": "provincial",
       "organizer": null,
       "year": 2026,
-      "status": "ongoing",
+      "status": "ended",
       "registrationDeadline": null,
       "registrationDeadlineRaw": null,
       "startDate": "2026-12-09",
