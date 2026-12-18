@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0",
-  "generatedAt": "2026-12-17T12:47:45+08:00",
+  "generatedAt": "2026-12-18T12:06:03+08:00",
   "competitions": [
     {
       "id": "provincial:021f243a5292d2bdd9cef31f2ba915a3",
@@ -8976,7 +8976,7 @@
       "sourceCategory": "school",
       "organizer": "蓝桥杯全国大学生软件和信息技术大赛组委会",
       "year": 2026,
-      "status": "ongoing",
+      "status": "ended",
       "registrationDeadline": null,
       "registrationDeadlineRaw": null,
       "startDate": "2026-10-28",
