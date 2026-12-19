@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0",
-  "generatedAt": "2026-12-19T12:00:09+08:00",
+  "generatedAt": "2026-12-20T01:27:09+08:00",
   "timezone": "Asia/Shanghai",
   "counts": {
     "total": 394,
@@ -16,7 +16,7 @@
       "homeUrl": "https://sc.liaodongu.edu.cn/comp/front/comp/list",
       "status": "ok",
       "count": 304,
-      "fetchedAt": "2026-12-19T12:00:23+08:00",
+      "fetchedAt": "2026-12-20T01:27:23+08:00",
       "degradedFromCache": false,
       "message": "已同步全部 304 项公开校赛（44 页）"
     },
@@ -27,7 +27,7 @@
       "homeUrl": "https://cxcy.upln.cn/match",
       "status": "ok",
       "count": 90,
-      "fetchedAt": "2026-12-13T23:44:26+08:00",
+      "fetchedAt": "2026-12-20T01:26:44+08:00",
       "degradedFromCache": false,
       "message": "已同步移动端回传的 2026 年公开省赛 90 项"
     }
