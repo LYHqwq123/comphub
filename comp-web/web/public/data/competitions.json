@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0",
-  "generatedAt": "2026-12-18T12:06:03+08:00",
+  "generatedAt": "2026-12-19T12:00:09+08:00",
   "competitions": [
     {
       "id": "provincial:021f243a5292d2bdd9cef31f2ba915a3",
@@ -2193,6 +2193,30 @@
       "inNationalWhitelist": false,
       "catalogId": null,
       "firstSeenAt": "2026-11-29T22:32:36+08:00"
+    },
+    {
+      "id": "school:1079",
+      "title": "第十七届全国大学生电子商务“创新、创意及创业”挑战赛（ 辽东学院校赛）",
+      "url": "https://sc.liaodongu.edu.cn/comp/front/comp/info?id=1079",
+      "sourceId": "liaodong_school",
+      "sourceName": "辽东学院校赛",
+      "sourceCategory": "school",
+      "organizer": "辽东学院管理学院",
+      "year": 2026,
+      "status": "ongoing",
+      "registrationDeadline": null,
+      "registrationDeadlineRaw": null,
+      "startDate": "2026-12-18",
+      "endDate": "2027-01-20",
+      "scheduleText": "比赛时间：2026.12.18 至 2027.01.20",
+      "categories": [
+        "innovation_startup",
+        "business_lang"
+      ],
+      "tier": "national_b_ref",
+      "inNationalWhitelist": true,
+      "catalogId": "sanchuang",
+      "firstSeenAt": "2026-12-19T12:00:09+08:00"
     },
     {
       "id": "school:130",

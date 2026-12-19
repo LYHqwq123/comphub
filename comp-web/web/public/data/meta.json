@@ -1,12 +1,12 @@
 {
   "schemaVersion": "1.0",
-  "generatedAt": "2026-12-18T12:06:03+08:00",
+  "generatedAt": "2026-12-19T12:00:09+08:00",
   "timezone": "Asia/Shanghai",
   "counts": {
-    "total": 393,
+    "total": 394,
     "dualMatches": 32,
-    "active": 2,
-    "whitelistMatched": 92
+    "active": 3,
+    "whitelistMatched": 93
   },
   "sources": [
     {
@@ -15,10 +15,10 @@
       "category": "school",
       "homeUrl": "https://sc.liaodongu.edu.cn/comp/front/comp/list",
       "status": "ok",
-      "count": 303,
-      "fetchedAt": "2026-12-18T12:06:17+08:00",
+      "count": 304,
+      "fetchedAt": "2026-12-19T12:00:23+08:00",
       "degradedFromCache": false,
-      "message": "已同步全部 303 项公开校赛（44 页）"
+      "message": "已同步全部 304 项公开校赛（44 页）"
     },
     {
       "id": "liaoning_provincial",
