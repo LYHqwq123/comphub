@@ -102,7 +102,7 @@ export function AiSummaryModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
       onClick={onClose}
     >
       <div
@@ -110,18 +110,18 @@ export function AiSummaryModal({
         aria-modal="true"
         aria-label="AI 赛事内容总结"
         onClick={(e) => e.stopPropagation()}
-        className="glass-modal max-h-[86vh] w-full max-w-xl overflow-y-auto rounded-3xl p-5"
+        className="glass-modal max-h-[86vh] w-full max-w-xl overflow-y-auto rounded-2xl p-5"
       >
-        <div className="mb-3 flex items-start justify-between gap-2">
+        <div className="mb-3.5 flex items-start justify-between gap-2">
           <div className="flex items-start gap-2.5">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-white">
               <Bot className="h-5 w-5" />
             </span>
             <div>
-              <h2 className="text-sm font-bold leading-snug text-stone-900 sm:text-base dark:text-stone-50">
+              <h2 className="text-sm font-semibold leading-snug tracking-tight text-[#1D1D1F] sm:text-base dark:text-[#F5F5F7]">
                 AI 参赛指南总结
               </h2>
-              <p className="mt-0.5 line-clamp-2 text-xs text-stone-500 dark:text-stone-400">
+              <p className="mt-0.5 line-clamp-2 text-xs text-[#6E6E73] dark:text-[#98989D]">
                 {state.title}
               </p>
             </div>
@@ -130,7 +130,7 @@ export function AiSummaryModal({
             type="button"
             onClick={onClose}
             aria-label="关闭总结弹窗"
-            className="rounded-lg p-1 text-stone-400 hover:bg-stone-100 hover:text-stone-700 dark:hover:bg-stone-800"
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-black/[0.06] text-[#6E6E73] transition-colors hover:bg-black/[0.1] hover:text-[#1D1D1F] dark:bg-white/[0.1] dark:text-[#98989D] dark:hover:bg-white/[0.16] dark:hover:text-[#F5F5F7]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -218,7 +218,7 @@ export function AiSummaryModal({
           </div>
         ) : state.entry ? (
           <div className="space-y-4">
-            <div className="rounded-xl border border-stone-200/80 bg-canvas-light/65 p-4 dark:border-stone-700 dark:bg-canvas-darkSurface/70">
+            <div className="rounded-xl bg-[#F2F2F7] p-4 dark:bg-[#2C2C2E]">
               <SafeMarkdownBlock markdown={state.entry.summaryMarkdown} />
             </div>
 

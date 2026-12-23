@@ -40,7 +40,7 @@ function ModalShell({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
       onClick={onClose}
     >
       <div
@@ -48,15 +48,17 @@ function ModalShell({
         aria-modal="true"
         aria-label={title}
         onClick={(e) => e.stopPropagation()}
-        className="glass-modal max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-3xl p-5"
+        className="glass-modal max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-2xl p-5"
       >
         <div className="mb-4 flex items-center justify-between gap-2">
-          <h2 className="text-base font-bold text-stone-900 dark:text-stone-50">{title}</h2>
+          <h2 className="text-base font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7]">
+            {title}
+          </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="关闭弹窗"
-            className="rounded-lg p-1 text-stone-400 hover:bg-stone-100 hover:text-stone-700 dark:hover:bg-stone-800 dark:hover:text-stone-200"
+            className="flex h-7 w-7 items-center justify-center rounded-full bg-black/[0.06] text-[#6E6E73] transition-colors hover:bg-black/[0.1] hover:text-[#1D1D1F] dark:bg-white/[0.1] dark:text-[#98989D] dark:hover:bg-white/[0.16] dark:hover:text-[#F5F5F7]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -281,7 +283,7 @@ export function SourceStatusModal({
             return (
               <div
                 key={src.id}
-                className="rounded-xl border border-stone-200/80 bg-white p-3 dark:border-stone-700 dark:bg-canvas-darkSurface/70"
+                className="rounded-xl bg-[#F2F2F7] p-3 dark:bg-[#2C2C2E]"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">

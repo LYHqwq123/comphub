@@ -7,21 +7,18 @@ import { formatTimestamp } from '../utils/dates';
 const LEVEL_META: Record<AnnouncementLevel, { label: string; badgeClass: string; boxClass: string }> = {
   important: {
     label: '重要通知',
-    badgeClass: 'bg-rose-500 text-white',
-    boxClass:
-      'glass-panel border-rose-300/70 bg-rose-500/10 text-rose-950 dark:border-rose-400/30 dark:text-rose-100',
+    badgeClass: 'bg-[#FF3B30] text-white',
+    boxClass: 'glass-panel text-[#1D1D1F] dark:text-[#F5F5F7]',
   },
   update: {
     label: '版本更新',
-    badgeClass: 'bg-brand-500 text-white',
-    boxClass:
-      'glass-panel border-brand-300/70 bg-brand-500/10 text-brand-950 dark:border-brand-400/30 dark:text-brand-100',
+    badgeClass: 'bg-brand-600 text-white',
+    boxClass: 'glass-panel text-[#1D1D1F] dark:text-[#F5F5F7]',
   },
   info: {
     label: '平台公告',
-    badgeClass: 'bg-slate-700 text-white dark:bg-slate-200 dark:text-slate-900',
-    boxClass:
-      'glass-panel text-slate-900 dark:text-slate-100',
+    badgeClass: 'bg-[#1D1D1F] text-white dark:bg-[#F5F5F7] dark:text-[#1D1D1F]',
+    boxClass: 'glass-panel text-[#1D1D1F] dark:text-[#F5F5F7]',
   },
 };
 
@@ -44,14 +41,14 @@ export function AnnouncementBar({
 
   return (
     <section
-      className={`flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border px-4 py-2.5 text-xs shadow-card ${style.boxClass}`}
+      className={`flex flex-wrap items-center justify-between gap-2.5 rounded-2xl px-4 py-3 text-xs ${style.boxClass}`}
     >
       <div className="flex min-w-0 flex-1 items-start gap-2.5 sm:items-center">
-        <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/80 text-brand-700 shadow-sm sm:mt-0 dark:bg-canvas-darkSurface dark:text-brand-300">
+        <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#F2F2F7] text-brand-600 sm:mt-0 dark:bg-[#2C2C2E] dark:text-brand-400">
           {top.level === 'important' ? (
-            <BellRing className="h-4 w-4 text-rose-600 dark:text-rose-400" />
+            <BellRing className="h-4 w-4 text-[#FF3B30] dark:text-[#FF453A]" />
           ) : top.level === 'update' ? (
-            <Sparkles className="h-4 w-4 text-brand-600 dark:text-brand-300" />
+            <Sparkles className="h-4 w-4 text-brand-600 dark:text-brand-400" />
           ) : (
             <Megaphone className="h-4 w-4" />
           )}
@@ -97,7 +94,7 @@ export function AnnouncementBar({
         <button
           type="button"
           onClick={() => onOpenAll(top.id)}
-          className="inline-flex items-center gap-0.5 rounded-lg border border-current/20 bg-white/60 px-2 py-1 text-[11px] font-semibold hover:bg-white dark:bg-canvas-darkSurface/60 dark:hover:bg-canvas-darkSurface"
+          className="glass-pill-btn inline-flex items-center gap-0.5 rounded-lg px-2.5 py-1 text-[11px] font-semibold"
         >
           <span>{items.length > 1 ? `全部 ${items.length} 条` : '详情'}</span>
           <ChevronRight className="h-3 w-3" />
@@ -146,7 +143,7 @@ export function AnnouncementModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
       onClick={onClose}
     >
       <div
@@ -154,12 +151,12 @@ export function AnnouncementModal({
         aria-modal="true"
         aria-label="平台公告栏"
         onClick={(e) => e.stopPropagation()}
-        className="glass-modal max-h-[85vh] w-full max-w-xl overflow-y-auto rounded-3xl p-5"
+        className="glass-modal max-h-[85vh] w-full max-w-xl overflow-y-auto rounded-2xl p-5"
       >
         <div className="mb-4 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Megaphone className="h-5 w-5 text-brand-600 dark:text-brand-400" />
-            <h2 className="text-base font-bold text-stone-900 dark:text-stone-50">
+            <h2 className="text-base font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7]">
               平台公告与推送（{items.length}）
             </h2>
           </div>
@@ -167,7 +164,7 @@ export function AnnouncementModal({
             type="button"
             onClick={onClose}
             aria-label="关闭公告弹窗"
-            className="rounded-lg p-1 text-stone-400 hover:bg-stone-100 hover:text-stone-700 dark:hover:bg-stone-800 dark:hover:text-stone-200"
+            className="flex h-7 w-7 items-center justify-center rounded-full bg-black/[0.06] text-[#6E6E73] transition-colors hover:bg-black/[0.1] hover:text-[#1D1D1F] dark:bg-white/[0.1] dark:text-[#98989D] dark:hover:bg-white/[0.16] dark:hover:text-[#F5F5F7]"
           >
             <X className="h-4 w-4" />
           </button>
