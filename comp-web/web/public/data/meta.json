@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0",
-  "generatedAt": "2026-12-24T01:24:23+08:00",
+  "generatedAt": "2026-12-24T02:18:48+08:00",
   "timezone": "Asia/Shanghai",
   "counts": {
     "total": 394,
@@ -16,7 +16,7 @@
       "homeUrl": "https://sc.liaodongu.edu.cn/comp/front/comp/list",
       "status": "ok",
       "count": 304,
-      "fetchedAt": "2026-12-24T01:24:35+08:00",
+      "fetchedAt": "2026-12-24T02:19:03+08:00",
       "degradedFromCache": false,
       "message": "已同步全部 304 项公开校赛（44 页）"
     },
