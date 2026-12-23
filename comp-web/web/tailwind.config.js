@@ -21,7 +21,7 @@ export default {
           light: '#F2F2F7',
           surface: '#E5E5EA',
           dark: '#000000',
-          darkSurface: '#1C1C1E',
+          darkSurface: '#2C2C2E',
           darkCard: '#2C2C2E',
         },
       },

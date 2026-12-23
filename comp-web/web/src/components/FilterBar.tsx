@@ -180,7 +180,7 @@ export function FilterBar({
                   />
                   <span>仅看新增</span>
                   {newCount > 0 && (
-                    <span className="tabular-nums rounded-full bg-[#34C759] px-1.5 text-[10px] font-semibold text-white">
+                    <span className="tabular-nums rounded-full bg-[#1E7E34] px-1.5 text-[10px] font-semibold text-white">
                       {newCount}
                     </span>
                   )}

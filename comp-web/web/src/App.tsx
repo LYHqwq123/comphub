@@ -851,7 +851,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => setFilters((prev) => ({ ...prev, onlyNew: !prev.onlyNew }))}
-                      className="rounded-lg bg-[#248A3D] px-2.5 py-1 font-semibold text-white transition-colors hover:bg-[#1E7533]"
+                      className="rounded-lg bg-[#1E7E34] px-2.5 py-1 font-semibold text-white transition-colors hover:bg-[#176529]"
                     >
                       {filters.onlyNew ? '显示全部' : '仅看新增'}
                     </button>

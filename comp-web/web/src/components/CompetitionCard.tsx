@@ -94,7 +94,7 @@ export function CompetitionCard({
             {item.inNationalWhitelist && (
               <span
                 title="命中中国高等教育学会全国普通高校大学生竞赛白名单"
-                className="inline-flex items-center gap-0.5 rounded-md bg-[#FF9500]/12 px-1.5 py-0.5 text-[11px] font-medium text-[#B25E00] dark:bg-[#FF9F0A]/18 dark:text-[#FFB340]"
+                className="inline-flex items-center gap-0.5 rounded-md bg-[#FF9500]/15 px-1.5 py-0.5 text-[11px] font-medium text-[#9A4E00] dark:bg-[#FF9F0A]/20 dark:text-[#FFB340]"
               >
                 <Award className="h-3 w-3" />
                 白名单
@@ -105,7 +105,7 @@ export function CompetitionCard({
               {status.label}
             </span>
             {isNew && (
-              <span className="inline-flex items-center gap-0.5 rounded-md bg-[#248A3D] px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-white">
+              <span className="inline-flex items-center gap-0.5 rounded-md bg-[#1E7E34] px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-white">
                 <Sparkles className="h-2.5 w-2.5" />
                 NEW
               </span>
@@ -196,10 +196,10 @@ export function CompetitionCard({
                 <span
                   className={`tabular-nums rounded-md px-1.5 py-0.5 text-[11px] font-semibold ${
                     deadlineBadge.urgent
-                      ? 'bg-[#FF3B30] text-white'
+                      ? 'bg-[#D70015] text-white'
                       : deadlineBadge.expired
                         ? 'bg-black/[0.07] text-[#6E6E73] dark:bg-white/[0.1] dark:text-[#98989D]'
-                        : 'bg-[#FF3B30]/12 text-[#D70015] dark:bg-[#FF453A]/18 dark:text-[#FF6961]'
+                        : 'bg-[#FF3B30]/15 text-[#D70015] dark:bg-[#FF453A]/20 dark:text-[#FF6961]'
                   }`}
                 >
                   {deadlineBadge.text}
@@ -219,7 +219,7 @@ export function CompetitionCard({
                   className={`tabular-nums rounded-md px-1.5 py-0.5 text-[11px] font-medium ${
                     scheduleBadge.urgent
                       ? 'bg-brand-600 text-white'
-                      : 'bg-brand-600/10 text-brand-700 dark:bg-brand-400/18 dark:text-brand-300'
+                      : 'bg-brand-600/10 text-brand-700 dark:bg-brand-400/20 dark:text-brand-300'
                   }`}
                 >
                   {scheduleBadge.text}
@@ -252,7 +252,7 @@ export function CompetitionCard({
               onClick={() => onSummarize(item)}
               className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium transition-colors ${
                 hasAiSummary
-                  ? 'bg-[#34C759]/12 text-[#1D7A38] hover:bg-[#34C759]/20 dark:bg-[#30D158]/16 dark:text-[#6EE78F]'
+                  ? 'bg-[#34C759]/15 text-[#1D7A38] hover:bg-[#34C759]/20 dark:bg-[#30D158]/15 dark:text-[#6EE78F]'
                   : 'text-[#6E6E73] hover:bg-black/[0.05] hover:text-brand-600 dark:text-[#98989D] dark:hover:bg-white/[0.08] dark:hover:text-brand-400'
               }`}
             >
@@ -289,7 +289,7 @@ export function CompetitionCard({
             <button
               type="button"
               onClick={() => void openExternalUrl(item.url)}
-              className="inline-flex items-center gap-1 rounded-lg bg-brand-600/10 px-3 py-1.5 text-xs font-semibold text-brand-700 transition-colors hover:bg-brand-600 hover:text-white dark:bg-brand-400/16 dark:text-brand-300 dark:hover:bg-brand-600 dark:hover:text-white"
+              className="inline-flex items-center gap-1 rounded-lg bg-brand-600/10 px-3 py-1.5 text-xs font-semibold text-brand-700 transition-colors hover:bg-brand-600 hover:text-white dark:bg-brand-400/15 dark:text-brand-300 dark:hover:bg-brand-600 dark:hover:text-white"
             >
               <span>报名</span>
               <ExternalLink className="h-3.5 w-3.5" />

@@ -295,7 +295,7 @@ export function CalendarView({
             onClick={() => setMobileFiltersOpen((v) => !v)}
             className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
               mobileFiltersOpen || activeFilterCount > 0
-                ? 'bg-brand-600/12 text-brand-700 dark:bg-brand-400/18 dark:text-brand-300'
+                ? 'bg-brand-600/15 text-brand-700 dark:bg-brand-400/20 dark:text-brand-300'
                 : 'glass-pill-btn'
             }`}
           >
@@ -382,7 +382,7 @@ export function CalendarView({
                 <button
                   type="button"
                   onClick={jumpToday}
-                  className="rounded-lg bg-brand-600/10 px-2.5 py-1 text-[11px] font-semibold text-brand-700 transition-colors hover:bg-brand-600/18 sm:text-xs dark:bg-brand-400/16 dark:text-brand-300"
+                  className="rounded-lg bg-brand-600/10 px-2.5 py-1 text-[11px] font-semibold text-brand-700 transition-colors hover:bg-brand-600/20 sm:text-xs dark:bg-brand-400/15 dark:text-brand-300"
                 >
                   今天
                 </button>
@@ -482,7 +482,7 @@ export function CalendarView({
                     <span
                       className={`tabular-nums flex h-6 w-6 items-center justify-center rounded-full text-xs font-semibold sm:text-[13px] ${
                         cell.isToday && !selected
-                          ? 'bg-[#FF3B30] text-white'
+                          ? 'bg-[#D70015] text-white'
                           : ''
                       }`}
                     >
@@ -492,10 +492,10 @@ export function CalendarView({
                       {stats && stats.deadlines > 0 && (
                         <span
                           title={`${stats.deadlines} 项报名截止`}
-                          className={`tabular-nums inline-flex items-center gap-0.5 rounded px-1 text-[9px] font-semibold leading-3.5 sm:leading-4 ${
+                          className={`tabular-nums inline-flex items-center gap-0.5 rounded px-1 text-[9px] font-semibold leading-[14px] sm:leading-4 ${
                             selected
                               ? 'bg-white/25 text-white'
-                              : 'bg-[#FF3B30]/12 text-[#D70015] dark:bg-[#FF453A]/20 dark:text-[#FF6961]'
+                              : 'bg-[#FF3B30]/15 text-[#D70015] dark:bg-[#FF453A]/20 dark:text-[#FF6961]'
                           }`}
                         >
                           <span className="h-1 w-1 rounded-full bg-[#FF3B30] sm:h-1.5 sm:w-1.5" />
@@ -505,7 +505,7 @@ export function CalendarView({
                       {stats && stats.events > 0 && (
                         <span
                           title={`${stats.events} 项赛事日程`}
-                          className={`tabular-nums inline-flex items-center gap-0.5 rounded px-1 text-[9px] font-semibold leading-3.5 sm:leading-4 ${
+                          className={`tabular-nums inline-flex items-center gap-0.5 rounded px-1 text-[9px] font-semibold leading-[14px] sm:leading-4 ${
                             selected
                               ? 'bg-white/20 text-white'
                               : 'bg-brand-600/10 text-brand-700 dark:bg-brand-400/20 dark:text-brand-300'

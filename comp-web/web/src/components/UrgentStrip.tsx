@@ -61,13 +61,13 @@ export function UrgentStrip({
     <section className="glass-panel rounded-2xl p-3.5 sm:p-4">
       <div className="mb-3 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#FF3B30]/12 text-[#FF3B30] dark:bg-[#FF453A]/18 dark:text-[#FF453A]">
+          <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#FF3B30]/15 text-[#D70015] dark:bg-[#FF453A]/20 dark:text-[#FF6961]">
             <Flame className="h-3.5 w-3.5" />
           </span>
           <h2 className="text-[13px] font-semibold tracking-[-0.01em] text-[#1D1D1F] sm:text-sm dark:text-[#F5F5F7]">
             近期紧急截止 / 进行中速览
           </h2>
-          <span className="tabular-nums rounded-full bg-[#FF3B30]/12 px-2 py-0.5 text-[11px] font-semibold text-[#D70015] dark:bg-[#FF453A]/18 dark:text-[#FF6961]">
+          <span className="tabular-nums rounded-full bg-[#FF3B30]/15 px-2 py-0.5 text-[11px] font-semibold text-[#D70015] dark:bg-[#FF453A]/20 dark:text-[#FF6961]">
             {urgentItems.length}
           </span>
         </div>
@@ -91,8 +91,8 @@ export function UrgentStrip({
                 <span
                   className={`tabular-nums inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${
                     urgent
-                      ? 'bg-[#FF3B30] text-white'
-                      : 'bg-brand-600/12 text-brand-700 dark:bg-brand-400/18 dark:text-brand-300'
+                      ? 'bg-[#D70015] text-white'
+                      : 'bg-brand-600/15 text-brand-700 dark:bg-brand-400/20 dark:text-brand-300'
                   }`}
                 >
                   <Clock className="h-2.5 w-2.5" />
@@ -113,7 +113,7 @@ export function UrgentStrip({
               <button
                 type="button"
                 onClick={() => onSummarize(item)}
-                className="inline-flex items-center gap-1 rounded-md bg-brand-600/10 px-2 py-0.5 text-[11px] font-semibold text-brand-700 transition-colors hover:bg-brand-600/18 dark:bg-brand-400/15 dark:text-brand-300"
+                className="inline-flex items-center gap-1 rounded-md bg-brand-600/10 px-2 py-0.5 text-[11px] font-semibold text-brand-700 transition-colors hover:bg-brand-600/20 dark:bg-brand-400/15 dark:text-brand-300"
               >
                 <Sparkles className="h-3 w-3" />
                 <span>AI 总结</span>

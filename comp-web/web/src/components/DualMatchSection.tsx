@@ -137,7 +137,7 @@ export function DualMatchSection({
                         {highlightTier.label}
                       </span>
                       {(provincial.inNationalWhitelist || school.inNationalWhitelist) && (
-                        <span className="inline-flex items-center gap-0.5 rounded-md bg-[#FF9500]/12 px-1.5 py-0.5 text-[11px] font-medium text-[#B25E00] dark:bg-[#FF9F0A]/18 dark:text-[#FFB340]">
+                        <span className="inline-flex items-center gap-0.5 rounded-md bg-[#FF9500]/15 px-1.5 py-0.5 text-[11px] font-medium text-[#9A4E00] dark:bg-[#FF9F0A]/20 dark:text-[#FFB340]">
                           <Award className="h-3 w-3" />
                           白名单
                         </span>
@@ -218,7 +218,7 @@ export function DualMatchSection({
                           <button
                             type="button"
                             onClick={() => onOpenPreview(match, school, provincial)}
-                            className="mr-auto inline-flex items-center gap-1 rounded-lg bg-[#34C759]/12 px-2.5 py-1 text-[11px] font-semibold text-[#1D7A38] transition-colors hover:bg-[#34C759]/20 dark:bg-[#30D158]/16 dark:text-[#6EE78F]"
+                            className="mr-auto inline-flex items-center gap-1 rounded-lg bg-[#34C759]/15 px-2.5 py-1 text-[11px] font-semibold text-[#1D7A38] transition-colors hover:bg-[#34C759]/20 dark:bg-[#30D158]/15 dark:text-[#6EE78F]"
                           >
                             <Eye className="h-3.5 w-3.5" />
                             <span>预览省赛信息</span>
@@ -228,7 +228,7 @@ export function DualMatchSection({
                           <button
                             type="button"
                             onClick={() => onSummarizeDual(match, school, provincial)}
-                            className="inline-flex items-center gap-1 rounded-lg bg-brand-600/10 px-2.5 py-1 text-[11px] font-semibold text-brand-700 transition-colors hover:bg-brand-600/18 dark:bg-brand-400/15 dark:text-brand-300"
+                            className="inline-flex items-center gap-1 rounded-lg bg-brand-600/10 px-2.5 py-1 text-[11px] font-semibold text-brand-700 transition-colors hover:bg-brand-600/20 dark:bg-brand-400/15 dark:text-brand-300"
                           >
                             <Bot className="h-3.5 w-3.5" />
                             <span>AI 对比总结</span>

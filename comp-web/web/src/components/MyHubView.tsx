@@ -573,7 +573,7 @@ export function MyHubView({
                         onShare={onShare}
                         onNotifyToast={onNotifyToast}
                       />
-                      <div className="glass-sub rounded-xl p-3 text-xs">
+                      <div className="glass-card rounded-2xl p-3 text-xs">
                         <div className="flex flex-wrap items-center gap-1">
                           {PARTICIPATION_STAGES.map((st) => (
                             <button
@@ -585,7 +585,7 @@ export function MyHubView({
                               className={`rounded-md px-2 py-0.5 text-[11px] font-semibold transition-colors ${
                                 rec.stage === st.id
                                   ? 'bg-brand-600 text-white'
-                                  : 'bg-white text-stone-600 hover:bg-stone-100 dark:bg-canvas-darkCard dark:text-stone-300'
+                                  : 'bg-[#F2F2F7] text-[#3A3A3C] hover:bg-black/[0.08] dark:bg-[#2C2C2E] dark:text-[#D1D1D6]'
                               }`}
                             >
                               {st.label}
@@ -1413,7 +1413,7 @@ export function MyHubView({
               )}
 
               {updateInfo && (
-                <div className="rounded-xl border border-brand-200 bg-brand-50/70 p-3 dark:border-brand-800 dark:bg-brand-950/25">
+                <div className="rounded-xl border border-brand-200 bg-brand-50/70 p-3 dark:border-brand-700/60 dark:bg-brand-900/30">
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-bold text-stone-900 dark:text-stone-50">
                       {updateInfo.hasUpdate

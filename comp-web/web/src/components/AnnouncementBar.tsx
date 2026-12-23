@@ -7,7 +7,7 @@ import { formatTimestamp } from '../utils/dates';
 const LEVEL_META: Record<AnnouncementLevel, { label: string; badgeClass: string; boxClass: string }> = {
   important: {
     label: '重要通知',
-    badgeClass: 'bg-[#FF3B30] text-white',
+    badgeClass: 'bg-[#D70015] text-white',
     boxClass: 'glass-panel text-[#1D1D1F] dark:text-[#F5F5F7]',
   },
   update: {

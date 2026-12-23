@@ -222,7 +222,7 @@ export function CatalogView({
                         ? 'bg-brand-600 text-white'
                         : signup
                           ? 'bg-[#FF9500]/20 text-[#9A4E00] dark:bg-[#FF9F0A]/25 dark:text-[#FFB340]'
-                          : 'bg-[#F2F2F7] text-[#8E8E93] dark:bg-[#2C2C2E] dark:text-[#636366]';
+                          : 'bg-[#F2F2F7] text-[#6E6E73] dark:bg-[#2C2C2E] dark:text-[#98989D]';
                       return (
                         <div
                           key={m}

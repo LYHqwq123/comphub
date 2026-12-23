@@ -127,7 +127,7 @@ export function CompetitionDetailModal({
                 {tier.label}
               </span>
               {item.inNationalWhitelist && (
-                <span className="inline-flex items-center gap-0.5 rounded-md bg-[#FF9500]/12 px-1.5 py-0.5 text-[11px] font-medium text-[#B25E00] dark:bg-[#FF9F0A]/18 dark:text-[#FFB340]">
+                <span className="inline-flex items-center gap-0.5 rounded-md bg-[#FF9500]/15 px-1.5 py-0.5 text-[11px] font-medium text-[#9A4E00] dark:bg-[#FF9F0A]/20 dark:text-[#FFB340]">
                   <Award className="h-3 w-3" />
                   白名单
                 </span>
@@ -137,16 +137,16 @@ export function CompetitionDetailModal({
                 {status.label}
               </span>
               {preview.prioritizedHigherTier ? (
-                <span className="inline-flex items-center gap-1 rounded-md bg-[#34C759]/12 px-2 py-0.5 text-[11px] font-medium text-[#1D7A38] dark:bg-[#30D158]/16 dark:text-[#6EE78F]">
+                <span className="inline-flex items-center gap-1 rounded-md bg-[#34C759]/15 px-2 py-0.5 text-[11px] font-medium text-[#1D7A38] dark:bg-[#30D158]/15 dark:text-[#6EE78F]">
                   <ShieldCheck className="h-3 w-3" />
                   已按高层优先预览省赛
                 </span>
               ) : provincial ? (
-                <span className="rounded-md bg-[#007AFF]/10 px-2 py-0.5 text-[11px] font-medium text-[#005BBF] dark:bg-[#0A84FF]/18 dark:text-[#64B5FF]">
+                <span className="rounded-md bg-[#007AFF]/10 px-2 py-0.5 text-[11px] font-medium text-[#005BBF] dark:bg-[#0A84FF]/20 dark:text-[#64B5FF]">
                   省赛正文预览
                 </span>
               ) : school ? (
-                <span className="rounded-md bg-brand-500/12 px-2 py-0.5 text-[11px] font-medium text-brand-700 dark:bg-brand-400/18 dark:text-brand-300">
+                <span className="rounded-md bg-brand-500/15 px-2 py-0.5 text-[11px] font-medium text-brand-700 dark:bg-brand-400/20 dark:text-brand-300">
                   校赛正文预览
                 </span>
               ) : null}

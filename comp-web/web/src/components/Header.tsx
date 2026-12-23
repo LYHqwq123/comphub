@@ -131,8 +131,8 @@ export function Header({
                       <span
                         className={`tabular-nums rounded-full px-1.5 py-0.5 text-[10px] font-semibold leading-none ${
                           item.id === 'overview'
-                            ? 'bg-[#34C759] text-white'
-                            : 'bg-brand-600/12 text-brand-700 dark:bg-brand-400/20 dark:text-brand-300'
+                            ? 'bg-[#1E7E34] text-white'
+                            : 'bg-brand-600/10 text-brand-700 dark:bg-brand-400/20 dark:text-brand-300'
                         }`}
                       >
                         {badge}

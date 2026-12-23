@@ -35,28 +35,28 @@ export const TIER_MAP: Record<TierId, TierMeta> = {
     label: '国内A类(参考)',
     shortLabel: 'A类参考',
     badgeClass:
-      'bg-[#FF9500]/12 text-[#B25E00] dark:bg-[#FF9F0A]/18 dark:text-[#FFB340]',
+      'bg-[#FF9500]/15 text-[#9A4E00] dark:bg-[#FF9F0A]/20 dark:text-[#FFB340]',
   },
   national_b_ref: {
     id: 'national_b_ref',
     label: '国内B类(参考)',
     shortLabel: 'B类参考',
     badgeClass:
-      'bg-[#5856D6]/12 text-[#4341B4] dark:bg-[#5E5CE6]/20 dark:text-[#A5A3F7]',
+      'bg-[#5856D6]/15 text-[#4341B4] dark:bg-[#5E5CE6]/20 dark:text-[#A5A3F7]',
   },
   provincial: {
     id: 'provincial',
     label: '省级赛事',
     shortLabel: '省赛',
     badgeClass:
-      'bg-[#007AFF]/10 text-[#005BBF] dark:bg-[#0A84FF]/18 dark:text-[#64B5FF]',
+      'bg-[#007AFF]/10 text-[#005BBF] dark:bg-[#0A84FF]/20 dark:text-[#64B5FF]',
   },
   school: {
     id: 'school',
     label: '校级赛事',
     shortLabel: '校赛',
     badgeClass:
-      'bg-brand-500/10 text-brand-700 dark:bg-brand-400/18 dark:text-brand-300',
+      'bg-brand-500/10 text-brand-700 dark:bg-brand-400/20 dark:text-brand-300',
   },
   unclassified: {
     id: 'unclassified',
@@ -89,13 +89,13 @@ export const STATUS_MAP: Record<StatusId, { label: string; dotClass: string; bad
     label: '进行中',
     dotClass: 'bg-[#34C759] dark:bg-[#30D158]',
     badgeClass:
-      'bg-[#34C759]/12 text-[#1D7A38] dark:bg-[#30D158]/16 dark:text-[#6EE78F]',
+      'bg-[#34C759]/15 text-[#1D7A38] dark:bg-[#30D158]/15 dark:text-[#6EE78F]',
   },
   upcoming: {
     label: '未开始',
     dotClass: 'bg-[#007AFF] dark:bg-[#0A84FF]',
     badgeClass:
-      'bg-[#007AFF]/10 text-[#005BBF] dark:bg-[#0A84FF]/16 dark:text-[#64B5FF]',
+      'bg-[#007AFF]/10 text-[#005BBF] dark:bg-[#0A84FF]/15 dark:text-[#64B5FF]',
   },
   ended: {
     label: '已结束',

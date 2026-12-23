@@ -1,10 +1,25 @@
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_APPEARANCE_CONFIG } from '../../hooks/useLocalState';
 import { recoverStoredUserState } from '../userStateValidation';
 
 const cssSource = readFileSync(resolve(process.cwd(), 'src/index.css'), 'utf8');
+const tailwindConfigSource = readFileSync(resolve(process.cwd(), 'tailwind.config.js'), 'utf8');
+
+function listSourceFiles(dir: string): string[] {
+  const out: string[] = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = join(dir, entry.name);
+    if (entry.isDirectory()) {
+      if (entry.name === '__tests__') continue;
+      out.push(...listSourceFiles(full));
+    } else if (/\.(ts|tsx)$/.test(entry.name)) {
+      out.push(full);
+    }
+  }
+  return out;
+}
 
 function relativeLuminance(r: number, g: number, b: number): number {
   const toLinear = (c: number) => {
@@ -109,6 +124,47 @@ describe('Apple HIG design system tokens & anti-AI-slop invariants', () => {
         );
         expect(recovered).toEqual({ preset, glass });
       }
+    }
+  });
+
+  it('uses only valid Tailwind CSS v3 opacity modifiers, line-heights, and defined brand scale steps', () => {
+    const files = listSourceFiles(resolve(process.cwd(), 'src'));
+    const invalidTokenRe =
+      /(?:bg|text|border|ring)-[^\s'"`]+\/(?:12|14|16|18|92)\b|\bleading-3\.5\b|\bbrand-950\b/g;
+    const violations: string[] = [];
+    for (const file of files) {
+      const content = readFileSync(file, 'utf8');
+      const matches = content.match(invalidTokenRe);
+      if (matches) {
+        violations.push(`${file.replace(process.cwd(), '')}: ${Array.from(new Set(matches)).join(', ')}`);
+      }
+    }
+    expect(violations).toEqual([]);
+  });
+
+  it('keeps darkSurface distinct from dark Tier 1 card (#1C1C1E) and prevents Tier-2-on-Tier-0 collapse in MyHubView', () => {
+    expect(tailwindConfigSource).toMatch(/darkSurface:\s*'#2C2C2E'/i);
+    const myHub = readFileSync(resolve(process.cwd(), 'src/components/MyHubView.tsx'), 'utf8');
+    expect(myHub).not.toContain('<div className="glass-sub rounded-xl p-3 text-xs">');
+  });
+
+  it('avoids low-contrast #34C759 or #FF3B30 white-text badges on text pills', () => {
+    const files = [
+      'src/components/Header.tsx',
+      'src/components/FilterBar.tsx',
+      'src/components/AnnouncementBar.tsx',
+      'src/components/UrgentStrip.tsx',
+      'src/components/CompetitionCard.tsx',
+      'src/components/CalendarView.tsx',
+    ];
+    for (const rel of files) {
+      const content = readFileSync(resolve(process.cwd(), rel), 'utf8');
+      expect(content, `${rel} still has bg-[#34C759] with white text`).not.toMatch(
+        /bg-\[#34C759\][^\n'"]*text-white/,
+      );
+      expect(content, `${rel} still has bg-[#FF3B30] with white text`).not.toMatch(
+        /bg-\[#FF3B30\][^\n'"]*text-white/,
+      );
     }
   });
 });

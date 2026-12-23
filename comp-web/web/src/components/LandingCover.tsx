@@ -422,7 +422,7 @@ export function LandingCover({
         <section ref={downloadRef} id="download-apk" className="scroll-mt-20 space-y-5">
           <div className="flex flex-col justify-between gap-4 border-b border-black/[0.08] pb-4 md:flex-row md:items-end dark:border-white/[0.1]">
             <div className="space-y-1.5">
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-brand-600/10 px-3 py-1 text-xs font-semibold text-brand-700 dark:bg-brand-400/16 dark:text-brand-300">
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-brand-600/10 px-3 py-1 text-xs font-semibold text-brand-700 dark:bg-brand-400/15 dark:text-brand-300">
                 <Smartphone className="h-3.5 w-3.5" />
                 <span>Android 正式版 · CompHub-v{appVersion}-release.apk</span>
               </div>
@@ -434,7 +434,7 @@ export function LandingCover({
               </p>
             </div>
             <div className="flex shrink-0 items-center gap-2 text-xs">
-              <span className="inline-flex items-center gap-1 rounded-lg bg-[#34C759]/12 px-2.5 py-1 font-medium text-[#1D7A38] dark:bg-[#30D158]/16 dark:text-[#6EE78F]">
+              <span className="inline-flex items-center gap-1 rounded-lg bg-[#34C759]/15 px-2.5 py-1 font-medium text-[#1D7A38] dark:bg-[#30D158]/15 dark:text-[#6EE78F]">
                 固定发布签名 · 支持覆盖升级
               </span>
             </div>
@@ -445,10 +445,10 @@ export function LandingCover({
             <div className="glass-card glass-card-hover flex flex-col justify-between rounded-2xl p-4">
               <div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#007AFF]/10 text-[#007AFF] dark:bg-[#0A84FF]/18 dark:text-[#64B5FF]">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#007AFF]/10 text-[#007AFF] dark:bg-[#0A84FF]/20 dark:text-[#64B5FF]">
                     <CloudDownload className="h-5 w-5" />
                   </span>
-                  <span className="rounded-full bg-brand-600/10 px-2.5 py-0.5 text-[11px] font-semibold text-brand-700 dark:bg-brand-400/16 dark:text-brand-300">
+                  <span className="rounded-full bg-brand-600/10 px-2.5 py-0.5 text-[11px] font-semibold text-brand-700 dark:bg-brand-400/15 dark:text-brand-300">
                     国内高速推荐
                   </span>
                 </div>
@@ -495,13 +495,13 @@ export function LandingCover({
             <div className="glass-card glass-card-hover flex flex-col justify-between rounded-2xl p-4">
               <div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#007AFF]/10 text-[#007AFF] dark:bg-[#0A84FF]/18 dark:text-[#64B5FF]">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#007AFF]/10 text-[#007AFF] dark:bg-[#0A84FF]/20 dark:text-[#64B5FF]">
                     <FolderDown className="h-5 w-5" />
                   </span>
                   <button
                     type="button"
                     onClick={() => void copyText('baidu-pwd', BAIDU_PWD, `已复制百度网盘提取码：${BAIDU_PWD}`)}
-                    className="inline-flex items-center gap-1 rounded-full bg-[#007AFF]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#005BBF] transition-colors hover:bg-[#007AFF]/18 dark:bg-[#0A84FF]/18 dark:text-[#64B5FF]"
+                    className="inline-flex items-center gap-1 rounded-full bg-[#007AFF]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#005BBF] transition-colors hover:bg-[#007AFF]/20 dark:bg-[#0A84FF]/20 dark:text-[#64B5FF]"
                     title="点击复制提取码"
                   >
                     <span>提取码：{BAIDU_PWD}</span>
@@ -555,10 +555,10 @@ export function LandingCover({
             <div className="glass-card glass-card-hover flex flex-col justify-between rounded-2xl p-4">
               <div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#34C759]/12 text-[#1D7A38] dark:bg-[#30D158]/16 dark:text-[#6EE78F]">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#34C759]/15 text-[#1D7A38] dark:bg-[#30D158]/15 dark:text-[#6EE78F]">
                     <Download className="h-5 w-5" />
                   </span>
-                  <span className="rounded-full bg-[#34C759]/12 px-2.5 py-0.5 text-[11px] font-medium text-[#1D7A38] dark:bg-[#30D158]/16 dark:text-[#6EE78F]">
+                  <span className="rounded-full bg-[#34C759]/15 px-2.5 py-0.5 text-[11px] font-medium text-[#1D7A38] dark:bg-[#30D158]/15 dark:text-[#6EE78F]">
                     海外 / 备用直链
                   </span>
                 </div>
@@ -574,7 +574,7 @@ export function LandingCover({
                   href={GDRIVE_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-[10px] bg-[#248A3D] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#1E7533]"
+                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-[10px] bg-[#1E7E34] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#176529]"
                 >
                   <span>前往 Google Drive</span>
                   <ExternalLink className="h-3.5 w-3.5" />
@@ -679,7 +679,7 @@ function FeatureCard({
   return (
     <div className="glass-card rounded-2xl p-4 sm:p-5">
       <div className="flex items-center justify-between">
-        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-600/10 text-brand-600 dark:bg-brand-400/16 dark:text-brand-400">
+        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-600/10 text-brand-600 dark:bg-brand-400/15 dark:text-brand-400">
           <Icon className="h-4 w-4" />
         </span>
         <span className="tabular-nums font-mono text-[11px] font-semibold text-[#8E8E93]">
