@@ -5,7 +5,7 @@ const config: CapacitorConfig = {
   appName: 'CompHub 竞赛日历',
   webDir: 'dist',
   android: {
-    backgroundColor: '#F6F7F4',
+    backgroundColor: '#F2F2F7',
   },
   plugins: {
     CapacitorHttp: {
@@ -17,7 +17,7 @@ const config: CapacitorConfig = {
     },
     LocalNotifications: {
       smallIcon: 'ic_stat_comphub',
-      iconColor: '#23664D',
+      iconColor: '#0071E3',
     },
   },
 };

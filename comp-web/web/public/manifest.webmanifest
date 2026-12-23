@@ -4,14 +4,20 @@
   "description": "校省双报核对、学科竞赛日历、数学建模/电赛/国内AB类参考赛事聚合",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#F6F7F4",
-  "theme_color": "#23664D",
+  "background_color": "#F2F2F7",
+  "theme_color": "#0071E3",
   "icons": [
     {
       "src": "./favicon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }

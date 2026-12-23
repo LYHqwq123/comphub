@@ -170,7 +170,7 @@ export async function openExternalUrl(rawUrl: string): Promise<void> {
   if (!safe) return;
   if (isNativeApp()) {
     try {
-      await Browser.open({ url: safe, toolbarColor: '#23664D' });
+      await Browser.open({ url: safe, toolbarColor: '#0071E3' });
       return;
     } catch {
       // Fallback to window.open if Custom Tabs is unavailable
