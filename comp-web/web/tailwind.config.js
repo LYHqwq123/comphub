@@ -18,34 +18,32 @@ export default {
           900: 'rgb(var(--brand-900) / <alpha-value>)',
         },
         canvas: {
-          light: '#EDF4F8',
-          surface: '#E4EEF5',
-          dark: '#070D14',
-          darkSurface: '#0F1826',
-          darkCard: '#121E30',
+          light: '#F2F2F7',
+          surface: '#E5E5EA',
+          dark: '#000000',
+          darkSurface: '#1C1C1E',
+          darkCard: '#2C2C2E',
         },
       },
       fontFamily: {
         sans: [
+          '-apple-system',
+          'BlinkMacSystemFont',
+          '"SF Pro Text"',
+          '"SF Pro Display"',
           '"PingFang SC"',
           '"Hiragino Sans GB"',
           '"Microsoft YaHei"',
-          'Inter',
           'system-ui',
-          '-apple-system',
           'sans-serif',
         ],
       },
       boxShadow: {
-        card: '0 4px 24px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.7)',
-        'card-hover':
-          '0 10px 32px rgb(var(--brand-500) / 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.85)',
-        glass:
-          '0 8px 32px rgba(15, 23, 42, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.72)',
-        'glass-hover':
-          '0 14px 36px rgb(var(--brand-500) / 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.85)',
-        'glass-glow':
-          '0 8px 30px rgb(var(--brand-400) / 0.24), 0 0 0 1px rgba(255, 255, 255, 0.35)',
+        card: '0 1px 2px rgba(0, 0, 0, 0.04)',
+        'card-hover': '0 4px 12px rgba(0, 0, 0, 0.06)',
+        glass: '0 8px 24px rgba(0, 0, 0, 0.08)',
+        'glass-hover': '0 12px 30px rgba(0, 0, 0, 0.1)',
+        'glass-glow': '0 2px 8px rgba(0, 0, 0, 0.08)',
       },
     },
   },

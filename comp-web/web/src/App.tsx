@@ -117,10 +117,10 @@ function shouldShowInitialCover(): boolean {
 const PAGE_SIZE = 36;
 
 const THEME_META_COLOR: Record<UiThemePreset, { light: string; dark: string }> = {
-  axolotl: { light: '#fdf2f8', dark: '#0d0812' },
-  glacier: { light: '#ebf8f7', dark: '#051116' },
-  obsidian: { light: '#f3f0ff', dark: '#090814' },
-  minimal: { light: '#f4f6f9', dark: '#090d14' },
+  axolotl: { light: '#F2F2F7', dark: '#000000' },
+  glacier: { light: '#F2F2F7', dark: '#000000' },
+  obsidian: { light: '#F2F2F7', dark: '#000000' },
+  minimal: { light: '#F2F2F7', dark: '#000000' },
 };
 
 const INITIAL_AI_MODAL: AiModalState = {
