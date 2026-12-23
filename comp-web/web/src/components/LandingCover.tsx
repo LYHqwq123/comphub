@@ -33,7 +33,7 @@ const BAIDU_SHARE_TEXT =
   '通过网盘分享的文件：CompHub-v1.2.4-release .apk\n链接: https://pan.baidu.com/s/1Bx1NE-nzz-Xx8t9rMr_l_Q?pwd=2xpz 提取码: 2xpz';
 
 const GDRIVE_URL =
-  'https://drive.google.com/drive/folders/1SwZRHoP3gjyvTZpSAzdQrZZ5sHcgotHW?usp=sharing';
+  'https://drive.google.com/drive/folders/1rCFEFJsBdbIGdcdB97LsER_RjNoB0JrS?usp=sharing';
 
 const GITHUB_RELEASES_URL = 'https://github.com/LYHqwq123/comphub/releases/latest';
 const GITHUB_REPO_URL = 'https://github.com/LYHqwq123/comphub';
