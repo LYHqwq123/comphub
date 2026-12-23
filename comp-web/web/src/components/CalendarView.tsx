@@ -258,27 +258,21 @@ export function CalendarView({
     <div className="space-y-3 sm:space-y-4">
       {/* Compact single-row mobile toolbar (equal width with calendar card) */}
       <div className="glass-panel flex items-center justify-between gap-2 rounded-2xl px-3 py-2 lg:hidden">
-        <div className="glass-sub inline-flex shrink-0 rounded-lg p-0.5">
+        <div className="apple-segmented shrink-0">
           <button
             type="button"
+            data-active={viewMode === 'month' ? 'true' : 'false'}
             onClick={() => setViewMode('month')}
-            className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${
-              viewMode === 'month'
-                ? 'bg-white/85 text-brand-700 shadow-sm dark:bg-white/15 dark:text-brand-200'
-                : 'text-slate-600 dark:text-slate-400'
-            }`}
+            className="apple-segmented-item inline-flex items-center gap-1 px-2.5 py-1 text-xs"
           >
             <CalendarIcon className="h-3.5 w-3.5" />
             <span>月历</span>
           </button>
           <button
             type="button"
+            data-active={viewMode === 'timeline' ? 'true' : 'false'}
             onClick={() => setViewMode('timeline')}
-            className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${
-              viewMode === 'timeline'
-                ? 'bg-white/85 text-brand-700 shadow-sm dark:bg-white/15 dark:text-brand-200'
-                : 'text-slate-600 dark:text-slate-400'
-            }`}
+            className="apple-segmented-item inline-flex items-center gap-1 px-2.5 py-1 text-xs"
           >
             <ListTree className="h-3.5 w-3.5" />
             <span>时间轴</span>
@@ -286,12 +280,12 @@ export function CalendarView({
         </div>
 
         <div className="flex items-center gap-1.5">
-          <label className="inline-flex cursor-pointer select-none items-center gap-1 rounded-lg border border-amber-400/40 bg-amber-500/15 px-2 py-1 text-[11px] font-medium text-amber-900 dark:text-amber-200">
+          <label className="glass-pill-btn inline-flex cursor-pointer select-none items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium">
             <input
               type="checkbox"
               checked={showPrepReference}
               onChange={(e) => setShowPrepReference(e.target.checked)}
-              className="h-3 w-3 rounded accent-amber-500"
+              className="h-3 w-3 rounded accent-[#FF9500]"
             />
             <span>备赛</span>
           </label>
@@ -299,16 +293,16 @@ export function CalendarView({
           <button
             type="button"
             onClick={() => setMobileFiltersOpen((v) => !v)}
-            className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors ${
+            className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
               mobileFiltersOpen || activeFilterCount > 0
-                ? 'border border-brand-400/60 bg-brand-500/20 text-brand-800 dark:text-brand-200'
+                ? 'bg-brand-600/12 text-brand-700 dark:bg-brand-400/18 dark:text-brand-300'
                 : 'glass-pill-btn'
             }`}
           >
             <SlidersHorizontal className="h-3.5 w-3.5" />
             <span>筛选</span>
             {activeFilterCount > 0 && (
-              <span className="tabular-nums rounded-full bg-brand-600 px-1.5 text-[10px] font-bold text-white">
+              <span className="tabular-nums rounded-full bg-brand-600 px-1.5 text-[10px] font-semibold text-white">
                 {activeFilterCount}
               </span>
             )}
@@ -325,37 +319,31 @@ export function CalendarView({
           focusCategoryCount={focusCategories.length}
           extraRightSlot={
             <div className="hidden flex-wrap items-center gap-2 lg:flex">
-              <label className="inline-flex cursor-pointer select-none items-center gap-1.5 rounded-lg border border-amber-300/80 bg-amber-50/70 px-2.5 py-1 text-xs font-medium text-amber-900 dark:border-amber-500/35 dark:bg-amber-500/10 dark:text-amber-200">
+              <label className="glass-pill-btn inline-flex cursor-pointer select-none items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium">
                 <input
                   type="checkbox"
                   checked={showPrepReference}
                   onChange={(e) => setShowPrepReference(e.target.checked)}
-                  className="h-3.5 w-3.5 rounded accent-amber-600"
+                  className="h-3.5 w-3.5 rounded accent-[#FF9500]"
                 />
                 <span>显示白名单备赛参考</span>
               </label>
 
-              <div className="inline-flex rounded-lg bg-canvas-surface p-0.5 dark:bg-canvas-darkSurface">
+              <div className="apple-segmented">
                 <button
                   type="button"
+                  data-active={viewMode === 'month' ? 'true' : 'false'}
                   onClick={() => setViewMode('month')}
-                  className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${
-                    viewMode === 'month'
-                      ? 'bg-white text-brand-700 shadow-sm dark:bg-canvas-darkCard dark:text-brand-300'
-                      : 'text-stone-600 hover:text-stone-900 dark:text-stone-400'
-                  }`}
+                  className="apple-segmented-item inline-flex items-center gap-1 px-2.5 py-1 text-xs"
                 >
                   <CalendarIcon className="h-3.5 w-3.5" />
                   月历视图
                 </button>
                 <button
                   type="button"
+                  data-active={viewMode === 'timeline' ? 'true' : 'false'}
                   onClick={() => setViewMode('timeline')}
-                  className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${
-                    viewMode === 'timeline'
-                      ? 'bg-white text-brand-700 shadow-sm dark:bg-canvas-darkCard dark:text-brand-300'
-                      : 'text-stone-600 hover:text-stone-900 dark:text-stone-400'
-                  }`}
+                  className="apple-segmented-item inline-flex items-center gap-1 px-2.5 py-1 text-xs"
                 >
                   <ListTree className="h-3.5 w-3.5" />
                   年度时间轴
@@ -367,46 +355,46 @@ export function CalendarView({
       </div>
 
       {viewMode === 'month' ? (
-        <div className="grid gap-3.5 sm:gap-4 lg:grid-cols-12">
+        <div className="grid gap-4 lg:grid-cols-12">
           {/* Month Grid Panel */}
-          <div className="glass-panel min-w-0 rounded-3xl p-3 sm:p-5 lg:col-span-7">
-            <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 sm:mb-3">
+          <div className="glass-panel min-w-0 rounded-2xl p-3.5 sm:p-5 lg:col-span-7">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 sm:gap-2">
                 <button
                   type="button"
                   onClick={() => shiftMonth(-1)}
                   aria-label="上一个月"
-                  className="rounded-lg border border-stone-200 p-1 text-stone-600 hover:bg-canvas-surface sm:p-1.5 dark:border-stone-700 dark:text-stone-300 dark:hover:bg-canvas-darkSurface"
+                  className="glass-pill-btn rounded-lg p-1.5"
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </button>
-                <h2 className="tabular-nums min-w-[6.5rem] text-center text-sm font-bold text-stone-900 sm:min-w-[7.5rem] sm:text-base dark:text-stone-50">
+                <h2 className="tabular-nums min-w-[6.5rem] text-center text-sm font-semibold tracking-tight text-[#1D1D1F] sm:min-w-[7.5rem] sm:text-base dark:text-[#F5F5F7]">
                   {year} 年 {month} 月
                 </h2>
                 <button
                   type="button"
                   onClick={() => shiftMonth(1)}
                   aria-label="下一个月"
-                  className="rounded-lg border border-stone-200 p-1 text-stone-600 hover:bg-canvas-surface sm:p-1.5 dark:border-stone-700 dark:text-stone-300 dark:hover:bg-canvas-darkSurface"
+                  className="glass-pill-btn rounded-lg p-1.5"
                 >
                   <ChevronRight className="h-4 w-4" />
                 </button>
                 <button
                   type="button"
                   onClick={jumpToday}
-                  className="rounded-lg bg-brand-50 px-2 py-1 text-[11px] font-semibold text-brand-700 hover:bg-brand-100 sm:px-2.5 sm:text-xs dark:bg-brand-500/20 dark:text-brand-200"
+                  className="rounded-lg bg-brand-600/10 px-2.5 py-1 text-[11px] font-semibold text-brand-700 transition-colors hover:bg-brand-600/18 sm:text-xs dark:bg-brand-400/16 dark:text-brand-300"
                 >
-                  本月
+                  今天
                 </button>
               </div>
 
-              <div className="flex items-center gap-2.5 text-[10px] text-stone-500 sm:gap-3 sm:text-[11px] dark:text-stone-400">
+              <div className="flex items-center gap-3 text-[11px] text-[#6E6E73] dark:text-[#98989D]">
                 <span className="inline-flex items-center gap-1">
-                  <span className="h-2 w-2 rounded-full bg-rose-500" />
+                  <span className="h-2 w-2 rounded-full bg-[#FF3B30]" />
                   报名截止
                 </span>
                 <span className="inline-flex items-center gap-1">
-                  <span className="h-2 w-2 rounded-full bg-brand-500" />
+                  <span className="h-2 w-2 rounded-full bg-brand-600 dark:bg-brand-400" />
                   比赛日程
                 </span>
               </div>
@@ -415,7 +403,7 @@ export function CalendarView({
             {/* Quick 12-month bar */}
             <div
               onTouchStart={(e) => e.stopPropagation()}
-              className="mb-2.5 flex gap-1 overflow-x-auto pb-1 no-scrollbar sm:mb-3"
+              className="mb-3 flex gap-1 overflow-x-auto pb-1 no-scrollbar"
             >
               {MONTHS.map((m) => {
                 const active = m === month;
@@ -433,22 +421,22 @@ export function CalendarView({
                       setMonth(m);
                       setSelectedDay(null);
                     }}
-                    className={`tabular-nums relative flex shrink-0 flex-col items-center rounded-lg px-2 py-1 text-[11px] font-medium transition-colors sm:px-2.5 sm:text-xs ${
+                    className={`tabular-nums relative flex shrink-0 flex-col items-center rounded-lg px-2.5 py-1 text-[11px] font-medium transition-colors sm:text-xs ${
                       active
                         ? 'bg-brand-600 text-white'
-                        : 'bg-canvas-surface text-stone-600 hover:bg-brand-100/70 dark:bg-canvas-darkSurface dark:text-stone-300'
+                        : 'bg-[#F2F2F7] text-[#3A3A3C] hover:bg-black/[0.08] dark:bg-[#2C2C2E] dark:text-[#D1D1D6] dark:hover:bg-white/[0.14]'
                     }`}
                   >
                     <span>{m}月</span>
                     <span className="mt-0.5 flex gap-0.5">
                       {hasReal && (
                         <span
-                          className={`h-1 w-1 rounded-full ${active ? 'bg-white' : 'bg-brand-500'}`}
+                          className={`h-1 w-1 rounded-full ${active ? 'bg-white' : 'bg-brand-600 dark:bg-brand-400'}`}
                         />
                       )}
                       {hasPrep && (
                         <span
-                          className={`h-1 w-1 rounded-full ${active ? 'bg-amber-200' : 'bg-amber-500'}`}
+                          className={`h-1 w-1 rounded-full ${active ? 'bg-amber-200' : 'bg-[#FF9500]'}`}
                         />
                       )}
                     </span>
@@ -458,9 +446,9 @@ export function CalendarView({
             </div>
 
             {/* Weekday header */}
-            <div className="mb-1 grid grid-cols-7 text-center text-[11px] font-semibold text-stone-400 sm:mb-1.5 sm:text-xs dark:text-stone-500">
+            <div className="mb-1.5 grid grid-cols-7 text-center text-[11px] font-medium text-[#8E8E93] sm:text-xs">
               {WEEKDAYS.map((w) => (
-                <div key={w} className="py-0.5 sm:py-1">
+                <div key={w} className="py-1">
                   <span className="sm:hidden">{w}</span>
                   <span className="hidden sm:inline">周{w}</span>
                 </div>
@@ -481,28 +469,36 @@ export function CalendarView({
                     key={cell.iso}
                     type="button"
                     onClick={() => handleDaySelect(cell.iso)}
-                    className={`flex min-h-[2.75rem] flex-col items-center justify-between rounded-lg border p-1 text-center transition-all sm:min-h-[4.2rem] sm:rounded-xl sm:p-2 ${
+                    className={`flex min-h-[2.85rem] flex-col items-center justify-between rounded-xl border p-1 text-center transition-colors sm:min-h-[4.25rem] sm:p-2 ${
                       selected
-                        ? 'border-brand-600 bg-brand-600 text-white shadow-sm'
+                        ? 'border-brand-600 bg-brand-600 text-white'
                         : cell.isToday
-                          ? 'border-brand-400 bg-brand-50/70 text-brand-900 dark:border-brand-500 dark:bg-brand-500/15 dark:text-brand-100'
+                          ? 'border-[#FF3B30]/35 bg-[#FF3B30]/[0.05] text-[#1D1D1F] dark:border-[#FF453A]/40 dark:bg-[#FF453A]/[0.1] dark:text-[#F5F5F7]'
                           : cell.inCurrentMonth
-                            ? 'border-stone-100 bg-canvas-light/60 text-stone-800 hover:border-brand-300 hover:bg-white dark:border-stone-800/80 dark:bg-canvas-darkSurface/60 dark:text-stone-100 dark:hover:border-brand-700'
-                            : 'border-transparent bg-transparent text-stone-300 dark:text-stone-600'
+                            ? 'border-black/[0.06] bg-[#F2F2F7]/70 text-[#1D1D1F] hover:border-black/[0.14] hover:bg-[#F2F2F7] dark:border-white/[0.07] dark:bg-[#2C2C2E]/70 dark:text-[#F5F5F7] dark:hover:border-white/[0.15]'
+                            : 'border-transparent bg-transparent text-[#C7C7CC] dark:text-[#48484A]'
                     }`}
                   >
-                    <span className="tabular-nums text-[11px] font-semibold sm:text-sm">{cell.day}</span>
+                    <span
+                      className={`tabular-nums flex h-6 w-6 items-center justify-center rounded-full text-xs font-semibold sm:text-[13px] ${
+                        cell.isToday && !selected
+                          ? 'bg-[#FF3B30] text-white'
+                          : ''
+                      }`}
+                    >
+                      {cell.day}
+                    </span>
                     <div className="flex flex-wrap items-center justify-center gap-0.5 sm:gap-1">
                       {stats && stats.deadlines > 0 && (
                         <span
                           title={`${stats.deadlines} 项报名截止`}
-                          className={`tabular-nums inline-flex items-center gap-0.5 rounded px-1 text-[9px] font-bold leading-3.5 sm:leading-4 ${
+                          className={`tabular-nums inline-flex items-center gap-0.5 rounded px-1 text-[9px] font-semibold leading-3.5 sm:leading-4 ${
                             selected
                               ? 'bg-white/25 text-white'
-                              : 'bg-rose-100 text-rose-700 dark:bg-rose-500/25 dark:text-rose-200'
+                              : 'bg-[#FF3B30]/12 text-[#D70015] dark:bg-[#FF453A]/20 dark:text-[#FF6961]'
                           }`}
                         >
-                          <span className="h-1 w-1 rounded-full bg-rose-500 sm:h-1.5 sm:w-1.5" />
+                          <span className="h-1 w-1 rounded-full bg-[#FF3B30] sm:h-1.5 sm:w-1.5" />
                           {stats.deadlines}
                         </span>
                       )}
@@ -512,12 +508,12 @@ export function CalendarView({
                           className={`tabular-nums inline-flex items-center gap-0.5 rounded px-1 text-[9px] font-semibold leading-3.5 sm:leading-4 ${
                             selected
                               ? 'bg-white/20 text-white'
-                              : 'bg-brand-100/90 text-brand-800 dark:bg-brand-500/25 dark:text-brand-200'
+                              : 'bg-brand-600/10 text-brand-700 dark:bg-brand-400/20 dark:text-brand-300'
                           }`}
                         >
                           <span
                             className={`h-1 w-1 rounded-full sm:h-1.5 sm:w-1.5 ${
-                              selected ? 'bg-emerald-200' : 'bg-brand-500'
+                              selected ? 'bg-white' : 'bg-brand-600 dark:bg-brand-400'
                             }`}
                           />
                           {stats.events}
@@ -530,15 +526,15 @@ export function CalendarView({
             </div>
           </div>
 
-          {/* Side Detail Panel */}
+          {/* Side Detail Column (unboxed on Tier 0 canvas so CompetitionCards stay crisp Tier 1) */}
           <div className="min-w-0 space-y-4 lg:col-span-5">
-            <div className="glass-panel rounded-3xl p-4 sm:p-5">
-              <div className="mb-3 flex items-center justify-between gap-2">
+            <div className="space-y-3">
+              <div className="flex items-center justify-between gap-2 px-0.5">
                 <div>
-                  <h3 className="tabular-nums text-sm font-bold text-stone-900 dark:text-stone-50">
+                  <h3 className="tabular-nums text-[15px] font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7]">
                     {selectedDay ? `${selectedDay} 当日赛事` : `${year} 年 ${month} 月正式赛事`}
                   </h3>
-                  <p className="text-xs text-stone-500 dark:text-stone-400">
+                  <p className="text-xs text-[#6E6E73] dark:text-[#98989D]">
                     共 {visibleRealCompetitions.length} 项已发布日程
                   </p>
                 </div>
@@ -546,7 +542,7 @@ export function CalendarView({
                   <button
                     type="button"
                     onClick={() => setSelectedDay(null)}
-                    className="rounded-lg bg-canvas-surface px-2.5 py-1 text-xs font-medium text-stone-600 hover:text-brand-700 dark:bg-canvas-darkSurface dark:text-stone-300"
+                    className="glass-pill-btn rounded-lg px-2.5 py-1 text-xs font-medium"
                   >
                     看全月
                   </button>
@@ -554,7 +550,7 @@ export function CalendarView({
               </div>
 
               {visibleRealCompetitions.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-stone-200 bg-canvas-light/60 px-4 py-6 text-center text-xs text-stone-500 dark:border-stone-700 dark:bg-canvas-darkSurface/50 dark:text-stone-400">
+                <div className="glass-panel rounded-2xl px-4 py-8 text-center text-xs text-[#6E6E73] dark:text-[#98989D]">
                   {selectedDay ? '该日期暂无已抓取的正式赛事日程' : `${month} 月暂无符合筛选条件的已发布赛事`}
                 </div>
               ) : (
@@ -645,10 +641,10 @@ export function CalendarView({
           </div>
 
           {urgentActive.length > 0 && (
-            <div className="rounded-2xl border border-emerald-200/90 bg-emerald-50/50 p-4 dark:border-emerald-800/70 dark:bg-emerald-950/20">
-              <div className="mb-3 flex items-center gap-2">
-                <Clock className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
-                <h3 className="text-sm font-bold text-emerald-950 dark:text-emerald-100">
+            <div className="space-y-3">
+              <div className="flex items-center gap-2 px-0.5">
+                <Clock className="h-4 w-4 text-[#34C759]" />
+                <h3 className="text-sm font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">
                   正在进行 / 即将开始（{urgentActive.length}）
                 </h3>
               </div>
@@ -672,44 +668,37 @@ export function CalendarView({
             </div>
           )}
 
-          <div className="space-y-3">
+          <div className="space-y-5">
             {timelineByMonth.map(({ month: m, realItems, prepItems }) => {
               const isCurrent = year === todayParts.y && m === todayParts.m;
               const empty = realItems.length === 0 && prepItems.length === 0;
               return (
-                <div
-                  key={m}
-                  className={`glass-panel rounded-2xl p-4 transition-colors ${
-                    isCurrent
-                      ? 'border-brand-400/75 ring-1 ring-brand-400/35'
-                      : ''
-                  }`}
-                >
-                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <div key={m} className="space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-black/[0.08] pb-2 dark:border-white/[0.1]">
                     <div className="flex items-center gap-2">
                       <span
-                        className={`tabular-nums rounded-lg px-2.5 py-1 text-xs font-bold ${
+                        className={`tabular-nums rounded-lg px-2.5 py-0.5 text-xs font-semibold ${
                           isCurrent
                             ? 'bg-brand-600 text-white'
-                            : 'bg-canvas-surface text-stone-800 dark:bg-canvas-darkSurface dark:text-stone-200'
+                            : 'bg-black/[0.06] text-[#1D1D1F] dark:bg-white/[0.1] dark:text-[#F5F5F7]'
                         }`}
                       >
                         {m} 月
                       </span>
                       {isCurrent && (
-                        <span className="text-xs font-semibold text-brand-700 dark:text-brand-300">
+                        <span className="text-xs font-semibold text-brand-600 dark:text-brand-400">
                           当前月份
                         </span>
                       )}
                     </div>
-                    <div className="tabular-nums flex items-center gap-2 text-xs text-stone-500 dark:text-stone-400">
+                    <div className="tabular-nums flex items-center gap-2 text-xs text-[#6E6E73] dark:text-[#98989D]">
                       <span>正式赛事 {realItems.length}</span>
                       {showPrepReference && <span>· 备赛参考 {prepItems.length}</span>}
                     </div>
                   </div>
 
                   {empty ? (
-                    <p className="text-xs text-stone-400 dark:text-stone-500">本月无匹配项</p>
+                    <p className="px-0.5 text-xs text-[#8E8E93]">本月无匹配项</p>
                   ) : (
                     <div className="space-y-3">
                       {realItems.length > 0 && (
@@ -754,7 +743,7 @@ export function CalendarView({
       {/* Mobile Day Detail Bottom Sheet */}
       {viewMode === 'month' && daySheetOpen && selectedDay && (
         <div
-          className="fixed inset-0 z-40 flex items-end bg-black/45 backdrop-blur-[1px] lg:hidden"
+          className="fixed inset-0 z-40 flex items-end bg-black/40 lg:hidden"
           onClick={() => setDaySheetOpen(false)}
         >
           <div
@@ -762,14 +751,17 @@ export function CalendarView({
             aria-modal="true"
             aria-label={`${selectedDay} 当日赛事`}
             onClick={(e) => e.stopPropagation()}
-            className="glass-modal pb-safe flex max-h-[76vh] w-full flex-col rounded-t-3xl"
+            className="glass-modal pb-safe flex max-h-[78vh] w-full flex-col overflow-hidden rounded-t-[20px]"
           >
-            <div className="flex items-center justify-between border-b border-stone-100 px-4 py-3 dark:border-stone-800">
+            <div className="flex justify-center pt-2" aria-hidden="true">
+              <span className="h-1 w-9 rounded-full bg-black/15 dark:bg-white/20" />
+            </div>
+            <div className="flex items-center justify-between border-b border-black/[0.08] px-4 py-3 dark:border-white/[0.1]">
               <div>
-                <h3 className="tabular-nums text-sm font-bold text-stone-900 dark:text-stone-50">
+                <h3 className="tabular-nums text-sm font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">
                   {selectedDay} 当日赛事（{visibleRealCompetitions.length}）
                 </h3>
-                <p className="text-[11px] text-stone-500 dark:text-stone-400">
+                <p className="text-[11px] text-[#8E8E93]">
                   左右滑动月历网格可快速切换上/下月
                 </p>
               </div>
@@ -777,15 +769,15 @@ export function CalendarView({
                 type="button"
                 onClick={() => setDaySheetOpen(false)}
                 aria-label="关闭当日抽屉"
-                className="rounded-lg p-1.5 text-stone-400 hover:bg-stone-100 hover:text-stone-700 dark:hover:bg-stone-800"
+                className="flex h-7 w-7 items-center justify-center rounded-full bg-black/[0.06] text-[#6E6E73] dark:bg-white/[0.1] dark:text-[#98989D]"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="flex-1 space-y-2.5 overflow-y-auto p-3.5">
+            <div className="apple-sheet-body flex-1 space-y-2.5 overflow-y-auto p-3.5">
               {visibleRealCompetitions.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-stone-200 bg-canvas-light/60 px-4 py-8 text-center text-xs text-stone-500 dark:border-stone-700 dark:bg-canvas-darkSurface/50 dark:text-stone-400">
+                <div className="glass-card rounded-2xl px-4 py-8 text-center text-xs text-[#6E6E73] dark:text-[#98989D]">
                   该日期暂无已抓取的正式赛事日程
                 </div>
               ) : (

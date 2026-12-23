@@ -61,61 +61,54 @@ export function ToolboxView({
     <div className="space-y-5">
       {/* Top Toolbox Sub-nav */}
       <div className="glass-panel flex flex-wrap items-center justify-between gap-2.5 rounded-2xl p-2 sm:p-2.5">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="hidden items-center gap-1.5 px-2 text-xs font-bold text-slate-700 sm:inline-flex dark:text-slate-200">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="hidden items-center gap-1.5 px-2 text-xs font-semibold text-[#1D1D1F] sm:inline-flex dark:text-[#F5F5F7]">
             <Wrench className="h-4 w-4 text-brand-600 dark:text-brand-400" />
             <span>备赛工具箱</span>
           </span>
 
-          <button
-            type="button"
-            onClick={() => setSubTab('team')}
-            className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition-all ${
-              subTab === 'team'
-                ? 'glass-btn-primary'
-                : 'text-slate-600 hover:bg-white/60 dark:text-slate-300 dark:hover:bg-white/10'
-            }`}
-          >
-            <Users className="h-3.5 w-3.5" />
-            <span>队伍信息卡 ({teamProfiles.length})</span>
-          </button>
+          <div className="apple-segmented">
+            <button
+              type="button"
+              data-active={subTab === 'team' ? 'true' : 'false'}
+              onClick={() => setSubTab('team')}
+              className="apple-segmented-item inline-flex items-center gap-1.5 px-3 py-1.5 text-xs"
+            >
+              <Users className="h-3.5 w-3.5" />
+              <span>队伍信息卡 ({teamProfiles.length})</span>
+            </button>
 
-          <button
-            type="button"
-            onClick={() => setSubTab('signature')}
-            className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition-all ${
-              subTab === 'signature'
-                ? 'glass-btn-primary'
-                : 'text-slate-600 hover:bg-white/60 dark:text-slate-300 dark:hover:bg-white/10'
-            }`}
-          >
-            <PenTool className="h-3.5 w-3.5" />
-            <span>图片转电子签名</span>
-          </button>
+            <button
+              type="button"
+              data-active={subTab === 'signature' ? 'true' : 'false'}
+              onClick={() => setSubTab('signature')}
+              className="apple-segmented-item inline-flex items-center gap-1.5 px-3 py-1.5 text-xs"
+            >
+              <PenTool className="h-3.5 w-3.5" />
+              <span>图片转电子签名</span>
+            </button>
 
-          <button
-            type="button"
-            onClick={() => setSubTab('media')}
-            className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition-all ${
-              subTab === 'media'
-                ? 'glass-btn-primary'
-                : 'text-slate-600 hover:bg-white/60 dark:text-slate-300 dark:hover:bg-white/10'
-            }`}
-          >
-            <Layers className="h-3.5 w-3.5" />
-            <span>数媒与下载工具</span>
-          </button>
+            <button
+              type="button"
+              data-active={subTab === 'media' ? 'true' : 'false'}
+              onClick={() => setSubTab('media')}
+              className="apple-segmented-item inline-flex items-center gap-1.5 px-3 py-1.5 text-xs"
+            >
+              <Layers className="h-3.5 w-3.5" />
+              <span>数媒与下载工具</span>
+            </button>
+          </div>
         </div>
 
         {/* Direct 1-click shortcut button to RuanCang.Net */}
         <button
           type="button"
           onClick={() => void openExternalUrl(RUANCANG_URL)}
-          className="glass-pill-btn inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold"
+          className="glass-pill-btn inline-flex items-center gap-1.5 rounded-[10px] px-3 py-1.5 text-xs font-medium"
         >
           <Sparkles className="h-3.5 w-3.5 text-brand-600 dark:text-brand-400" />
           <span>软仓 RuanCang.Net</span>
-          <ExternalLink className="h-3 w-3 opacity-75" />
+          <ExternalLink className="h-3 w-3 opacity-70" />
         </button>
       </div>
 
