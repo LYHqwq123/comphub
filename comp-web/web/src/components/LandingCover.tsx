@@ -72,7 +72,7 @@ export function LandingCover({
   const [isPlaying, setIsPlaying] = useState(true);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
-  const appVersion = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '1.2.5';
+  const appVersion = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '1.2.6';
 
   const copyText = async (key: string, text: string, toastText: string) => {
     try {
