@@ -148,18 +148,18 @@ const THEME_PRESET_OPTIONS: {
   id: UiThemePreset;
   label: string;
   desc: string;
-  swatch: string;
+  swatchHex: string;
 }[] = [
-  { id: 'axolotl', label: '樱粉美西螈', desc: '粉青极光', swatch: 'from-pink-500 via-rose-400 to-teal-400' },
-  { id: 'glacier', label: '薄荷冰川', desc: '冰蓝清透', swatch: 'from-teal-400 to-sky-500' },
-  { id: 'obsidian', label: '星夜紫晶', desc: '幻紫流光', swatch: 'from-violet-600 to-fuchsia-500' },
-  { id: 'minimal', label: '纯澈极简', desc: '纯净素雅', swatch: 'from-slate-500 to-slate-800' },
+  { id: 'axolotl', label: '系统蓝', desc: '经典默认', swatchHex: '#007AFF' },
+  { id: 'glacier', label: '青瓷绿', desc: '冷静学术', swatchHex: '#0D8A82' },
+  { id: 'obsidian', label: '星际靛', desc: '深邃专注', swatchHex: '#5856D6' },
+  { id: 'minimal', label: '石墨灰', desc: '极简克制', swatchHex: '#555558' },
 ];
 
 const GLASS_INTENSITY_OPTIONS: { id: GlassIntensity; label: string }[] = [
-  { id: 'clear', label: '高透冰晶' },
-  { id: 'frosted', label: '经典毛玻璃' },
-  { id: 'solid', label: '高对比实感' },
+  { id: 'solid', label: '经典实感' },
+  { id: 'frosted', label: '标准通透' },
+  { id: 'clear', label: '轻盈通透' },
 ];
 
 const LEAD_DAY_OPTIONS = [
@@ -418,9 +418,9 @@ export function MyHubView({
 
   return (
     <div className="space-y-5">
-      {/* Compact 1-row Sub-navigation tabs */}
-      <div className="glass-panel flex flex-wrap items-center justify-between gap-2 rounded-2xl p-1.5 sm:p-2">
-        <div className="grid w-full grid-cols-4 gap-1 sm:flex sm:w-auto sm:flex-wrap sm:gap-1.5">
+      {/* Compact 1-row Apple Segmented Sub-navigation */}
+      <div className="glass-panel flex flex-wrap items-center justify-between gap-2 rounded-2xl p-2">
+        <div className="apple-segmented grid w-full grid-cols-4 sm:inline-flex sm:w-auto">
           {(
             [
               { id: 'awards', label: `获奖战绩 (${totalAwardsCount})`, mobile: `战绩 ${totalAwardsCount}` },
@@ -432,12 +432,9 @@ export function MyHubView({
             <button
               key={tab.id}
               type="button"
+              data-active={section === tab.id ? 'true' : 'false'}
               onClick={() => onChangeSection(tab.id)}
-              className={`rounded-xl px-1.5 py-2 text-[11px] font-semibold transition-all sm:px-3 sm:text-xs ${
-                section === tab.id
-                  ? 'glass-btn-primary'
-                  : 'text-slate-600 hover:bg-white/60 dark:text-slate-300 dark:hover:bg-white/10'
-              }`}
+              className="apple-segmented-item px-1.5 py-1.5 text-[11px] sm:px-3 sm:text-xs"
             >
               <span className="sm:hidden">{tab.mobile}</span>
               <span className="hidden sm:inline">{tab.label}</span>
@@ -449,7 +446,7 @@ export function MyHubView({
           <button
             type="button"
             onClick={onOpenAnnouncements}
-            className="glass-pill-btn inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium"
+            className="glass-pill-btn inline-flex items-center gap-1.5 rounded-[10px] px-3 py-1.5 text-xs font-medium"
           >
             <Megaphone className="h-3.5 w-3.5 text-brand-600 dark:text-brand-400" />
             <span>公告栏 ({announcements.length})</span>
@@ -477,18 +474,18 @@ export function MyHubView({
 
       {/* Section 1: Favorites & Participation Tracking */}
       {section === 'tracking' && (
-        <div className="space-y-4">
+        <div className="space-y-5">
           {awardCounts.total > 0 && (
-            <section className="glass-panel flex flex-wrap items-center justify-between gap-3 rounded-2xl border-amber-300/60 bg-gradient-to-r from-amber-500/15 via-white/55 to-brand-500/10 p-4 dark:border-amber-400/25 dark:from-amber-950/30 dark:via-slate-900/55 dark:to-slate-900/55">
+            <section className="glass-panel flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4">
               <div className="flex items-center gap-2.5">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-500 text-white shadow-sm">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FF9500] text-white">
                   <Award className="h-5 w-5" />
                 </span>
                 <div>
-                  <h2 className="text-sm font-bold text-stone-900 dark:text-stone-50">
+                  <h2 className="text-sm font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">
                     我的获奖档案（{awardCounts.total} 项）
                   </h2>
-                  <p className="tabular-nums text-[11px] text-stone-600 dark:text-stone-300">
+                  <p className="tabular-nums text-[11px] text-[#6E6E73] dark:text-[#98989D]">
                     国家级 {awardCounts.national} · 省级 {awardCounts.provincial} · 校级 {awardCounts.school} · 白名单命中 {awardCounts.whitelist}
                   </p>
                 </div>
@@ -497,7 +494,7 @@ export function MyHubView({
                 <button
                   type="button"
                   onClick={() => void handleCopyAwardsResume()}
-                  className="inline-flex items-center gap-1 rounded-xl border border-amber-300 bg-white px-3 py-1.5 text-xs font-semibold text-amber-900 hover:bg-amber-50 dark:border-amber-700 dark:bg-canvas-darkSurface dark:text-amber-200"
+                  className="glass-pill-btn inline-flex items-center gap-1 rounded-[10px] px-3 py-1.5 text-xs font-medium"
                 >
                   <Copy className="h-3.5 w-3.5" />
                   <span>复制简历文本</span>
@@ -505,7 +502,7 @@ export function MyHubView({
                 <button
                   type="button"
                   onClick={() => void handleExportAwardsResume()}
-                  className="inline-flex items-center gap-1 rounded-xl bg-amber-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-amber-700"
+                  className="glass-btn-primary inline-flex items-center gap-1 rounded-[10px] px-3 py-1.5 text-xs"
                 >
                   <Download className="h-3.5 w-3.5" />
                   <span>导出履历 (.md)</span>
@@ -514,15 +511,18 @@ export function MyHubView({
             </section>
           )}
 
-          <section className="glass-panel rounded-2xl p-4 sm:p-5">
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <Bookmark className="h-5 w-5 text-amber-500" />
+          {/* Unboxed Favorites & Tracking Section directly on Tier 0 canvas */}
+          <section className="space-y-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 px-0.5">
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#FF9500] text-white">
+                  <Bookmark className="h-4 w-4" />
+                </span>
                 <div>
-                  <h2 className="text-base font-bold text-stone-900 dark:text-stone-50">
+                  <h2 className="text-[16px] font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7]">
                     我收藏的比赛与参赛进度（{favoriteCompetitions.length}）
                   </h2>
-                  <p className="text-xs text-stone-500 dark:text-stone-400">
+                  <p className="text-xs text-[#6E6E73] dark:text-[#98989D]">
                     可标记备赛状态、单独勾选校/省双报进度并写队友备注，标为「已获奖」可记录奖项并导出简历清单
                   </p>
                 </div>
@@ -573,7 +573,7 @@ export function MyHubView({
                         onShare={onShare}
                         onNotifyToast={onNotifyToast}
                       />
-                      <div className="glass-sub rounded-xl p-3 text-xs">
+                      <div className="glass-card rounded-2xl p-3 text-xs">
                         <div className="flex flex-wrap items-center gap-1">
                           {PARTICIPATION_STAGES.map((st) => (
                             <button
@@ -585,7 +585,7 @@ export function MyHubView({
                               className={`rounded-md px-2 py-0.5 text-[11px] font-semibold transition-colors ${
                                 rec.stage === st.id
                                   ? 'bg-brand-600 text-white'
-                                  : 'bg-white text-stone-600 hover:bg-stone-100 dark:bg-canvas-darkCard dark:text-stone-300'
+                                  : 'bg-[#F2F2F7] text-[#3A3A3C] hover:bg-black/[0.08] dark:bg-[#2C2C2E] dark:text-[#D1D1D6]'
                               }`}
                             >
                               {st.label}
@@ -693,10 +693,12 @@ export function MyHubView({
       {/* Section 2: Quick Portals & Custom Scheduled Bookmarks */}
       {section === 'bookmarks' && (
         <div className="space-y-6">
-          <section className="glass-panel rounded-2xl p-4 sm:p-5">
-            <div className="mb-3 flex items-center gap-2">
-              <Globe className="h-5 w-5 text-brand-600 dark:text-brand-400" />
-              <h2 className="text-base font-bold text-slate-900 dark:text-slate-50">核心平台直达入口</h2>
+          <section className="space-y-3">
+            <div className="flex items-center gap-2 px-0.5">
+              <Globe className="h-4 w-4 text-brand-600 dark:text-brand-400" />
+              <h2 className="text-[16px] font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7]">
+                核心平台直达入口
+              </h2>
             </div>
             <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
               {sources.map((src) => (
@@ -704,15 +706,15 @@ export function MyHubView({
                   key={src.id}
                   type="button"
                   onClick={() => void openExternalUrl(src.homeUrl)}
-                  className="glass-card glass-card-hover flex items-center justify-between gap-2 rounded-xl p-3 text-left"
+                  className="glass-card glass-card-hover flex items-center justify-between gap-2 rounded-2xl p-3.5 text-left"
                 >
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold text-stone-900 dark:text-stone-100">
+                    <p className="truncate text-sm font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">
                       {src.name}
                     </p>
-                    <p className="truncate text-xs text-stone-500 dark:text-stone-400">{src.homeUrl}</p>
+                    <p className="truncate text-xs text-[#6E6E73] dark:text-[#98989D]">{src.homeUrl}</p>
                   </div>
-                  <ExternalLink className="h-4 w-4 shrink-0 text-stone-400" />
+                  <ExternalLink className="h-4 w-4 shrink-0 text-[#8E8E93]" />
                 </button>
               ))}
             </div>
@@ -877,17 +879,19 @@ export function MyHubView({
       {/* Section 3: Appearance, AI API, Reminders, Focus Discipline, Backup & Updates */}
       {section === 'settings' && (
         <div className="grid gap-5 lg:grid-cols-2">
-          {/* Axolotl Appearance & Glassmorphism Settings */}
+          {/* macOS-style Appearance & Accent Color Settings */}
           <section className="glass-panel min-w-0 rounded-2xl p-4 sm:p-5 lg:col-span-2">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <Palette className="h-5 w-5 text-brand-600 dark:text-brand-400" />
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-black/[0.06] pb-3.5 dark:border-white/[0.08]">
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-brand-600 text-white">
+                  <Palette className="h-4 w-4" />
+                </span>
                 <div>
-                  <h2 className="text-base font-bold text-slate-900 dark:text-slate-50">
-                    美西螈界面主题与毛玻璃风格
+                  <h2 className="text-[15px] font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7]">
+                    外观与系统强调色
                   </h2>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
-                    实时切换背景光晕配色与卡片透明质感（自动保存本机）
+                  <p className="text-xs text-[#6E6E73] dark:text-[#98989D]">
+                    自由切换浅深色、系统强调色与导航栏通透度，正文卡片始终保持高对比清晰实感
                   </p>
                 </div>
               </div>
@@ -895,51 +899,51 @@ export function MyHubView({
               <button
                 type="button"
                 onClick={onOpenAnnouncements}
-                className="glass-pill-btn inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium"
+                className="glass-pill-btn inline-flex items-center gap-1.5 rounded-[10px] px-3 py-1.5 text-xs font-medium"
               >
                 <Megaphone className="h-3.5 w-3.5 text-brand-600 dark:text-brand-400" />
                 <span>平台公告栏 ({announcements.length})</span>
               </button>
             </div>
 
-            <div className="mb-3 space-y-2">
-              <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">
-                明暗外观
-              </p>
-              <div className="grid grid-cols-2 gap-2 sm:max-w-xs">
-                <button
-                  type="button"
-                  onClick={() => {
-                    onSetDark(false);
-                    onNotifyToast('已切换为浅色模式');
-                  }}
-                  className={`flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition-all ${
-                    !dark ? 'glass-btn-primary' : 'glass-pill-btn'
-                  }`}
-                >
-                  <Sun className="h-3.5 w-3.5" />
-                  <span>浅色模式</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    onSetDark(true);
-                    onNotifyToast('已切换为深色模式');
-                  }}
-                  className={`flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition-all ${
-                    dark ? 'glass-btn-primary' : 'glass-pill-btn'
-                  }`}
-                >
-                  <Moon className="h-3.5 w-3.5" />
-                  <span>深色模式</span>
-                </button>
+            <div className="grid gap-5 sm:grid-cols-3">
+              {/* 1. Light / Dark Mode */}
+              <div className="space-y-2">
+                <p className="text-xs font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">
+                  明暗外观
+                </p>
+                <div className="apple-segmented grid w-full grid-cols-2">
+                  <button
+                    type="button"
+                    data-active={!dark ? 'true' : 'false'}
+                    onClick={() => {
+                      onSetDark(false);
+                      onNotifyToast('已切换为浅色模式');
+                    }}
+                    className="apple-segmented-item flex items-center justify-center gap-1.5 py-2 text-xs"
+                  >
+                    <Sun className="h-3.5 w-3.5" />
+                    <span>浅色</span>
+                  </button>
+                  <button
+                    type="button"
+                    data-active={dark ? 'true' : 'false'}
+                    onClick={() => {
+                      onSetDark(true);
+                      onNotifyToast('已切换为深色模式');
+                    }}
+                    className="apple-segmented-item flex items-center justify-center gap-1.5 py-2 text-xs"
+                  >
+                    <Moon className="h-3.5 w-3.5" />
+                    <span>深色</span>
+                  </button>
+                </div>
               </div>
-            </div>
 
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div>
-                <p className="mb-2 text-xs font-semibold text-slate-700 dark:text-slate-200">
-                  界面配色预设
+              {/* 2. macOS System Accent Colors */}
+              <div className="space-y-2">
+                <p className="text-xs font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">
+                  系统强调色
                 </p>
                 <div className="grid grid-cols-2 gap-2">
                   {THEME_PRESET_OPTIONS.map((opt) => {
@@ -950,22 +954,22 @@ export function MyHubView({
                         type="button"
                         onClick={() => {
                           onChangeAppearance({ ...appearance, preset: opt.id });
-                          onNotifyToast(`已切换「${opt.label}」主题`);
+                          onNotifyToast(`已切换为「${opt.label}」强调色`);
                         }}
-                        className={`flex items-center gap-2.5 rounded-xl border px-3 py-2 text-left transition-all ${
+                        className={`flex items-center gap-2 rounded-xl border px-2.5 py-2 text-left transition-colors ${
                           active
-                            ? 'border-brand-500 bg-brand-500/15 text-brand-900 shadow-sm dark:text-brand-100'
-                            : 'glass-sub text-slate-700 hover:bg-white/80 dark:text-slate-200'
+                            ? 'border-brand-600 bg-brand-600/[0.08] text-[#1D1D1F] dark:border-brand-400 dark:bg-brand-400/15 dark:text-[#F5F5F7]'
+                            : 'border-black/[0.06] bg-[#F2F2F7] text-[#3A3A3C] hover:bg-black/[0.07] dark:border-white/[0.08] dark:bg-[#2C2C2E] dark:text-[#D1D1D6]'
                         }`}
                       >
                         <span
-                          className={`h-5 w-5 shrink-0 rounded-full bg-gradient-to-br ${opt.swatch} ring-2 ring-white/80 dark:ring-white/20`}
+                          className={`h-4 w-4 shrink-0 rounded-full ${
+                            active ? 'ring-2 ring-brand-600 ring-offset-2 dark:ring-brand-400 dark:ring-offset-[#1C1C1E]' : ''
+                          }`}
+                          style={{ backgroundColor: opt.swatchHex }}
                         />
                         <div className="min-w-0">
-                          <p className="truncate text-xs font-bold">{opt.label}</p>
-                          <p className="truncate text-[10px] text-slate-500 dark:text-slate-400">
-                            {opt.desc}
-                          </p>
+                          <p className="truncate text-xs font-semibold">{opt.label}</p>
                         </div>
                       </button>
                     );
@@ -973,32 +977,32 @@ export function MyHubView({
                 </div>
               </div>
 
-              <div>
-                <p className="mb-2 text-xs font-semibold text-slate-700 dark:text-slate-200">
-                  卡片毛玻璃通透度
+              {/* 3. Navigation Bar Vibrancy */}
+              <div className="space-y-2">
+                <p className="text-xs font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">
+                  导航栏通透度
                 </p>
-                <div className="grid grid-cols-3 gap-2">
+                <div className="apple-segmented grid w-full grid-cols-3">
                   {GLASS_INTENSITY_OPTIONS.map((opt) => {
                     const active = appearance.glass === opt.id;
                     return (
                       <button
                         key={opt.id}
                         type="button"
+                        data-active={active ? 'true' : 'false'}
                         onClick={() => {
                           onChangeAppearance({ ...appearance, glass: opt.id });
-                          onNotifyToast(`已切换为「${opt.label}」质感`);
+                          onNotifyToast(`导航栏已切换为「${opt.label}」`);
                         }}
-                        className={`rounded-xl px-2.5 py-2.5 text-xs font-semibold transition-all ${
-                          active ? 'glass-btn-primary' : 'glass-pill-btn'
-                        }`}
+                        className="apple-segmented-item py-2 text-xs"
                       >
                         {opt.label}
                       </button>
                     );
                   })}
                 </div>
-                <p className="mt-2 text-[11px] text-slate-500 dark:text-slate-400">
-                  如果在强光或浅色壁纸下觉得背景透色偏多，可切换为「高对比实感」。
+                <p className="text-[11px] text-[#8E8E93]">
+                  仅影响顶栏与底栏材质，正文卡片始终保持纯白/深灰实感。
                 </p>
               </div>
             </div>
@@ -1409,7 +1413,7 @@ export function MyHubView({
               )}
 
               {updateInfo && (
-                <div className="rounded-xl border border-brand-200 bg-brand-50/70 p-3 dark:border-brand-800 dark:bg-brand-950/25">
+                <div className="rounded-xl border border-brand-200 bg-brand-50/70 p-3 dark:border-brand-700/60 dark:bg-brand-900/30">
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-bold text-stone-900 dark:text-stone-50">
                       {updateInfo.hasUpdate

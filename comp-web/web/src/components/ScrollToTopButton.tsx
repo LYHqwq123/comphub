@@ -36,7 +36,7 @@ export function ScrollToTopButton() {
       title="回到顶部"
       aria-hidden={!visible}
       tabIndex={visible ? 0 : -1}
-      className={`glass-panel glass-card-hover fixed right-4 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-40 flex h-11 w-11 items-center justify-center rounded-2xl text-brand-700 shadow-lg transition-all duration-200 hover:-translate-y-0.5 active:scale-95 md:bottom-6 md:right-6 dark:text-brand-300 ${
+      className={`fixed right-4 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-40 flex h-11 w-11 items-center justify-center rounded-full border border-black/[0.08] bg-white text-[#1D1D1F] shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#F5F5F7] active:scale-95 md:bottom-6 md:right-6 dark:border-white/[0.12] dark:bg-[#2C2C2E] dark:text-[#F5F5F7] dark:hover:bg-[#3A3A3C] ${
         visible
           ? 'translate-y-0 scale-100 opacity-100'
           : 'pointer-events-none translate-y-3 scale-90 opacity-0'

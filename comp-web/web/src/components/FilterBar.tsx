@@ -44,7 +44,7 @@ export function FilterBar({
       <div className="space-y-3">
         {/* Tier Row */}
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="mr-1 inline-flex items-center gap-1 text-xs font-semibold text-slate-500 dark:text-slate-400">
+          <span className="mr-1 inline-flex items-center gap-1 text-xs font-medium text-[#6E6E73] dark:text-[#98989D]">
             <SlidersHorizontal className="h-3.5 w-3.5" />
             级别
           </span>
@@ -55,10 +55,10 @@ export function FilterBar({
                 key={item.id}
                 type="button"
                 onClick={() => setTier(item.id)}
-                className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-all ${
+                className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
                   active
                     ? 'glass-btn-primary'
-                    : 'glass-sub text-slate-700 hover:bg-white/80 hover:text-brand-700 dark:text-slate-300 dark:hover:bg-white/15'
+                    : 'bg-black/[0.045] text-[#3A3A3C] hover:bg-black/[0.08] dark:bg-white/[0.08] dark:text-[#D1D1D6] dark:hover:bg-white/[0.14]'
                 }`}
               >
                 {item.label}
@@ -69,7 +69,7 @@ export function FilterBar({
             <button
               type="button"
               onClick={() => onChange({ ...DEFAULT_FILTERS, sort: filters.sort })}
-              className="ml-auto inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-slate-500 hover:bg-white/60 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-slate-100"
+              className="ml-auto inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-[#6E6E73] transition-colors hover:bg-black/[0.05] hover:text-[#1D1D1F] dark:text-[#98989D] dark:hover:bg-white/[0.08] dark:hover:text-[#F5F5F7]"
             >
               <RotateCcw className="h-3 w-3" />
               重置筛选
@@ -79,16 +79,16 @@ export function FilterBar({
 
         {/* Category Row */}
         <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar sm:flex-wrap">
-          <span className="mr-1 shrink-0 text-xs font-semibold text-slate-500 dark:text-slate-400">
+          <span className="mr-1 shrink-0 text-xs font-medium text-[#6E6E73] dark:text-[#98989D]">
             类型
           </span>
           <button
             type="button"
             onClick={() => setCategory('all')}
-            className={`shrink-0 rounded-lg px-2.5 py-1 text-xs font-medium transition-all ${
+            className={`shrink-0 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
               filters.category === 'all'
-                ? 'bg-slate-900 text-white shadow-sm dark:bg-white dark:text-slate-900'
-                : 'glass-pill-btn'
+                ? 'bg-[#1D1D1F] text-white dark:bg-[#F5F5F7] dark:text-[#1D1D1F]'
+                : 'bg-black/[0.045] text-[#3A3A3C] hover:bg-black/[0.08] dark:bg-white/[0.08] dark:text-[#D1D1D6] dark:hover:bg-white/[0.14]'
             }`}
           >
             全部学科
@@ -102,17 +102,17 @@ export function FilterBar({
                 type="button"
                 title={cat.examples}
                 onClick={() => setCategory(cat.id)}
-                className={`inline-flex shrink-0 items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium transition-all ${
+                className={`inline-flex shrink-0 items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
                   active
-                    ? 'bg-slate-900 text-white shadow-sm dark:bg-white dark:text-slate-900'
-                    : 'glass-pill-btn'
+                    ? 'bg-[#1D1D1F] text-white dark:bg-[#F5F5F7] dark:text-[#1D1D1F]'
+                    : 'bg-black/[0.045] text-[#3A3A3C] hover:bg-black/[0.08] dark:bg-white/[0.08] dark:text-[#D1D1D6] dark:hover:bg-white/[0.14]'
                 }`}
               >
                 <span>{cat.label}</span>
                 {typeof count === 'number' && count > 0 && (
                   <span
                     className={`tabular-nums text-[10px] ${
-                      active ? 'text-slate-300 dark:text-slate-600' : 'text-slate-400 dark:text-slate-400'
+                      active ? 'opacity-75' : 'text-[#8E8E93]'
                     }`}
                   >
                     {count}
@@ -124,20 +124,17 @@ export function FilterBar({
         </div>
 
         {/* Bottom toggles & sort */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/45 pt-2.5 dark:border-white/10">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-black/[0.06] pt-3 dark:border-white/[0.08]">
           <div className="flex flex-wrap items-center gap-2">
             {showSourceAndSort && (
-              <div className="glass-sub flex items-center gap-1 rounded-xl p-0.5">
+              <div className="apple-segmented">
                 {SOURCE_FILTERS.map((src) => (
                   <button
                     key={src.id}
                     type="button"
+                    data-active={filters.source === src.id ? 'true' : 'false'}
                     onClick={() => setSource(src.id)}
-                    className={`rounded-lg px-2 py-1 text-xs font-medium transition-colors ${
-                      filters.source === src.id
-                        ? 'bg-white/85 text-brand-700 shadow-sm dark:bg-white/15 dark:text-brand-200'
-                        : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
-                    }`}
+                    className="apple-segmented-item px-2.5 py-1 text-xs"
                   >
                     {src.label}
                   </button>
@@ -150,7 +147,7 @@ export function FilterBar({
                 type="checkbox"
                 checked={filters.hideEnded}
                 onChange={(e) => onChange({ ...filters, hideEnded: e.target.checked })}
-                className="h-3.5 w-3.5 rounded accent-brand-500"
+                className="h-3.5 w-3.5 rounded accent-brand-600"
               />
               <span>隐藏已结束</span>
             </label>
@@ -179,11 +176,11 @@ export function FilterBar({
                     type="checkbox"
                     checked={filters.onlyNew}
                     onChange={(e) => onChange({ ...filters, onlyNew: e.target.checked })}
-                    className="h-3.5 w-3.5 rounded accent-brand-500"
+                    className="h-3.5 w-3.5 rounded accent-brand-600"
                   />
                   <span>仅看新增</span>
                   {newCount > 0 && (
-                    <span className="tabular-nums rounded bg-emerald-500 px-1 text-[10px] font-bold text-white">
+                    <span className="tabular-nums rounded-full bg-[#1E7E34] px-1.5 text-[10px] font-semibold text-white">
                       {newCount}
                     </span>
                   )}
@@ -194,11 +191,11 @@ export function FilterBar({
                     type="checkbox"
                     checked={filters.onlyFavorites}
                     onChange={(e) => onChange({ ...filters, onlyFavorites: e.target.checked })}
-                    className="h-3.5 w-3.5 rounded accent-brand-500"
+                    className="h-3.5 w-3.5 rounded accent-brand-600"
                   />
                   <span>仅看收藏</span>
                   {favoriteCount > 0 && (
-                    <span className="tabular-nums text-[10px] text-slate-400">({favoriteCount})</span>
+                    <span className="tabular-nums text-[10px] text-[#8E8E93]">({favoriteCount})</span>
                   )}
                 </label>
               </>
@@ -208,7 +205,7 @@ export function FilterBar({
           <div className="flex items-center gap-2">
             {extraRightSlot}
             {showSourceAndSort && (
-              <div className="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
+              <div className="inline-flex items-center gap-1.5 text-xs text-[#6E6E73] dark:text-[#98989D]">
                 <ArrowUpDown className="h-3.5 w-3.5" />
                 <select
                   aria-label="排序方式"

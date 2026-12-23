@@ -58,21 +58,23 @@ export function UrgentStrip({
   if (urgentItems.length === 0) return null;
 
   return (
-    <section className="glass-panel rounded-2xl border-rose-300/55 bg-gradient-to-r from-rose-500/10 via-pink-500/5 to-white/55 p-3.5 dark:border-rose-400/25 dark:from-rose-950/35 dark:via-slate-900/55 dark:to-slate-900/50">
-      <div className="mb-2.5 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5">
-          <Flame className="h-4 w-4 text-rose-600 dark:text-rose-400" />
-          <h2 className="text-xs font-bold text-slate-900 sm:text-sm dark:text-slate-50">
+    <section className="glass-panel rounded-2xl p-3.5 sm:p-4">
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#FF3B30]/15 text-[#D70015] dark:bg-[#FF453A]/20 dark:text-[#FF6961]">
+            <Flame className="h-3.5 w-3.5" />
+          </span>
+          <h2 className="text-[13px] font-semibold tracking-[-0.01em] text-[#1D1D1F] sm:text-sm dark:text-[#F5F5F7]">
             近期紧急截止 / 进行中速览
           </h2>
-          <span className="tabular-nums rounded-full bg-rose-500 px-1.5 py-0.5 text-[10px] font-bold text-white">
+          <span className="tabular-nums rounded-full bg-[#FF3B30]/15 px-2 py-0.5 text-[11px] font-semibold text-[#D70015] dark:bg-[#FF453A]/20 dark:text-[#FF6961]">
             {urgentItems.length}
           </span>
         </div>
         <button
           type="button"
           onClick={onFilterActive}
-          className="text-[11px] font-semibold text-brand-700 hover:underline dark:text-brand-300"
+          className="text-xs font-medium text-brand-600 hover:underline dark:text-brand-400"
         >
           仅看未结束 →
         </button>
@@ -82,36 +84,36 @@ export function UrgentStrip({
         {urgentItems.map(({ item, badge, urgent }) => (
           <div
             key={item.id}
-            className="glass-card glass-card-hover flex w-64 shrink-0 flex-col justify-between rounded-xl p-3"
+            className="glass-sub flex w-64 shrink-0 flex-col justify-between rounded-xl p-3 transition-colors hover:bg-[#EAEAEF] dark:hover:bg-[#353538]"
           >
             <div>
               <div className="mb-1.5 flex items-center justify-between gap-1.5">
                 <span
-                  className={`tabular-nums inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-semibold ${
+                  className={`tabular-nums inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${
                     urgent
-                      ? 'bg-rose-500 text-white'
-                      : 'bg-brand-500/15 text-brand-800 dark:text-brand-200'
+                      ? 'bg-[#D70015] text-white'
+                      : 'bg-brand-600/15 text-brand-700 dark:bg-brand-400/20 dark:text-brand-300'
                   }`}
                 >
                   <Clock className="h-2.5 w-2.5" />
                   {badge}
                 </span>
-                <span className="truncate text-[10px] text-slate-400">{item.sourceName}</span>
+                <span className="truncate text-[10px] text-[#8E8E93]">{item.sourceName}</span>
               </div>
               <button
                 type="button"
                 onClick={() => (onOpenDetail ? onOpenDetail(item) : void openExternalUrl(item.url))}
-                className="line-clamp-2 text-left text-xs font-semibold leading-snug text-slate-900 hover:text-brand-700 dark:text-slate-100 dark:hover:text-brand-300"
+                className="line-clamp-2 text-left text-xs font-semibold leading-snug text-[#1D1D1F] transition-colors hover:text-brand-600 dark:text-[#F5F5F7] dark:hover:text-brand-400"
               >
                 {item.title}
               </button>
             </div>
 
-            <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-white/45 pt-2 dark:border-white/10">
+            <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-black/[0.06] pt-2 dark:border-white/[0.08]">
               <button
                 type="button"
                 onClick={() => onSummarize(item)}
-                className="inline-flex items-center gap-1 rounded-md bg-brand-500/15 px-2 py-0.5 text-[11px] font-semibold text-brand-700 hover:bg-brand-500/25 dark:text-brand-200"
+                className="inline-flex items-center gap-1 rounded-md bg-brand-600/10 px-2 py-0.5 text-[11px] font-semibold text-brand-700 transition-colors hover:bg-brand-600/20 dark:bg-brand-400/15 dark:text-brand-300"
               >
                 <Sparkles className="h-3 w-3" />
                 <span>AI 总结</span>
@@ -119,7 +121,7 @@ export function UrgentStrip({
               <button
                 type="button"
                 onClick={() => void openExternalUrl(item.url)}
-                className="inline-flex items-center gap-0.5 text-[11px] font-medium text-slate-500 hover:text-brand-700 dark:text-slate-400"
+                className="inline-flex items-center gap-0.5 text-[11px] font-medium text-[#6E6E73] transition-colors hover:text-brand-600 dark:text-[#98989D] dark:hover:text-brand-400"
               >
                 <span>去报名</span>
                 <ExternalLink className="h-3 w-3" />

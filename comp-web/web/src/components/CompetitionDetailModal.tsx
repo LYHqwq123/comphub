@@ -104,7 +104,7 @@ export function CompetitionDetailModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/60 backdrop-blur-sm sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center sm:p-4"
       onClick={onClose}
     >
       <div
@@ -112,17 +112,22 @@ export function CompetitionDetailModal({
         aria-modal="true"
         aria-label={preview.displayTitle}
         onClick={(e) => e.stopPropagation()}
-        className="glass-modal flex max-h-[88vh] w-full max-w-2xl flex-col rounded-t-3xl sm:rounded-3xl"
+        className="glass-modal flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-[20px] sm:rounded-2xl"
       >
+        {/* Mobile sheet grabber */}
+        <div className="flex justify-center pt-2 sm:hidden" aria-hidden="true">
+          <span className="h-1 w-9 rounded-full bg-black/15 dark:bg-white/20" />
+        </div>
+
         {/* Header */}
-        <div className="flex items-start justify-between gap-2 border-b border-white/50 px-4 py-3.5 sm:px-5 dark:border-white/10">
+        <div className="flex items-start justify-between gap-2 border-b border-black/[0.08] px-4 py-3.5 sm:px-5 dark:border-white/[0.1]">
           <div className="min-w-0 flex-1">
             <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
               <span className={`rounded-md px-2 py-0.5 text-[11px] font-semibold ${tier.badgeClass}`}>
                 {tier.label}
               </span>
               {item.inNationalWhitelist && (
-                <span className="inline-flex items-center gap-0.5 rounded-md bg-amber-500/15 px-1.5 py-0.5 text-[11px] font-medium text-amber-800 ring-1 ring-inset ring-amber-400/35 dark:text-amber-300">
+                <span className="inline-flex items-center gap-0.5 rounded-md bg-[#FF9500]/15 px-1.5 py-0.5 text-[11px] font-medium text-[#9A4E00] dark:bg-[#FF9F0A]/20 dark:text-[#FFB340]">
                   <Award className="h-3 w-3" />
                   白名单
                 </span>
@@ -132,21 +137,21 @@ export function CompetitionDetailModal({
                 {status.label}
               </span>
               {preview.prioritizedHigherTier ? (
-                <span className="inline-flex items-center gap-1 rounded-md border border-emerald-400/40 bg-emerald-500/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-800 dark:text-emerald-200">
+                <span className="inline-flex items-center gap-1 rounded-md bg-[#34C759]/15 px-2 py-0.5 text-[11px] font-medium text-[#1D7A38] dark:bg-[#30D158]/15 dark:text-[#6EE78F]">
                   <ShieldCheck className="h-3 w-3" />
                   已按高层优先预览省赛
                 </span>
               ) : provincial ? (
-                <span className="rounded-md border border-sky-400/40 bg-sky-500/15 px-2 py-0.5 text-[11px] font-semibold text-sky-800 dark:text-sky-200">
+                <span className="rounded-md bg-[#007AFF]/10 px-2 py-0.5 text-[11px] font-medium text-[#005BBF] dark:bg-[#0A84FF]/20 dark:text-[#64B5FF]">
                   省赛正文预览
                 </span>
               ) : school ? (
-                <span className="rounded-md border border-brand-400/40 bg-brand-500/15 px-2 py-0.5 text-[11px] font-semibold text-brand-800 dark:text-brand-200">
+                <span className="rounded-md bg-brand-500/15 px-2 py-0.5 text-[11px] font-medium text-brand-700 dark:bg-brand-400/20 dark:text-brand-300">
                   校赛正文预览
                 </span>
               ) : null}
             </div>
-            <h2 className="text-sm font-bold leading-snug text-slate-900 sm:text-base dark:text-slate-50">
+            <h2 className="text-[15px] font-semibold leading-snug tracking-[-0.015em] text-[#1D1D1F] sm:text-base dark:text-[#F5F5F7]">
               {detail?.title || preview.displayTitle}
             </h2>
           </div>
@@ -155,16 +160,16 @@ export function CompetitionDetailModal({
             type="button"
             onClick={onClose}
             aria-label="关闭详情"
-            className="rounded-xl p-1.5 text-slate-400 hover:bg-white/60 hover:text-slate-700 dark:hover:bg-white/10"
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-black/[0.06] text-[#6E6E73] transition-colors hover:bg-black/[0.1] hover:text-[#1D1D1F] dark:bg-white/[0.1] dark:text-[#98989D] dark:hover:bg-white/[0.16] dark:hover:text-[#F5F5F7]"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        {/* Scrollable Content */}
-        <div className="flex-1 space-y-3.5 overflow-y-auto px-4 py-3.5 text-xs sm:px-5">
-          {/* Meta summary box */}
-          <div className="glass-sub space-y-2 rounded-2xl p-3">
+        {/* Scrollable Grouped Content (Tier 0 canvas hosting Tier 1 cards) */}
+        <div className="apple-sheet-body flex-1 space-y-3 overflow-y-auto px-4 py-3.5 text-xs sm:px-5">
+          {/* Meta summary card */}
+          <div className="glass-card space-y-2 rounded-2xl p-3.5">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-slate-700 dark:text-slate-200">
               <span className="font-semibold">{item.sourceName}</span>
               {(detail?.host || item.organizer) && (
@@ -181,7 +186,7 @@ export function CompetitionDetailModal({
             </div>
 
             {provincial && school ? (
-              <div className="grid gap-1.5 rounded-xl border border-white/50 bg-white/40 p-2.5 text-[11px] sm:grid-cols-2 dark:border-white/10 dark:bg-white/5">
+              <div className="grid gap-2 rounded-xl bg-[#F2F2F7] p-2.5 text-[11px] sm:grid-cols-2 dark:bg-[#2C2C2E]">
                 <div className="space-y-0.5">
                   <span className="inline-block rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-bold text-emerald-800 dark:text-emerald-200">
                     省赛（当前预览）
@@ -302,7 +307,7 @@ export function CompetitionDetailModal({
               )}
 
               {detail.attachments.length > 0 && (
-                <div className="glass-sub space-y-2 rounded-2xl p-3">
+                <div className="glass-card space-y-2 rounded-2xl p-3.5">
                   <p className="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-700 dark:text-slate-200">
                     <Paperclip className="h-3.5 w-3.5 text-brand-600 dark:text-brand-400" />
                     <span>检测到相关附件 / 下载链接（{detail.attachments.length}）</span>
@@ -327,7 +332,7 @@ export function CompetitionDetailModal({
         </div>
 
         {/* Sticky Bottom Interactive Action Bar */}
-        <div className="pb-safe flex flex-wrap items-center justify-between gap-2 border-t border-white/50 px-4 py-3 sm:px-5 dark:border-white/10">
+        <div className="pb-safe flex flex-wrap items-center justify-between gap-2 border-t border-black/[0.08] px-4 py-3 sm:px-5 dark:border-white/[0.1]">
           <div className="flex items-center gap-1.5">
             <button
               type="button"

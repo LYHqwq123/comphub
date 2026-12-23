@@ -117,10 +117,10 @@ function shouldShowInitialCover(): boolean {
 const PAGE_SIZE = 36;
 
 const THEME_META_COLOR: Record<UiThemePreset, { light: string; dark: string }> = {
-  axolotl: { light: '#fdf2f8', dark: '#0d0812' },
-  glacier: { light: '#ebf8f7', dark: '#051116' },
-  obsidian: { light: '#f3f0ff', dark: '#090814' },
-  minimal: { light: '#f4f6f9', dark: '#090d14' },
+  axolotl: { light: '#F2F2F7', dark: '#000000' },
+  glacier: { light: '#F2F2F7', dark: '#000000' },
+  obsidian: { light: '#F2F2F7', dark: '#000000' },
+  minimal: { light: '#F2F2F7', dark: '#000000' },
 };
 
 const INITIAL_AI_MODAL: AiModalState = {
@@ -704,8 +704,8 @@ export default function App() {
     return (
       <div className="relative isolate flex min-h-screen items-center justify-center">
         <div className="axolotl-bg" />
-        <div className="glass-panel flex flex-col items-center gap-3 rounded-3xl px-8 py-6 text-slate-600 dark:text-slate-300">
-          <RefreshCw className="h-6 w-6 animate-spin text-brand-500" />
+        <div className="glass-panel flex flex-col items-center gap-3 rounded-2xl px-8 py-6 text-[#6E6E73] dark:text-[#98989D]">
+          <RefreshCw className="h-5 w-5 animate-spin text-brand-600 dark:text-brand-400" />
           <p className="text-sm font-medium">正在同步校赛与省赛数据…</p>
         </div>
       </div>
@@ -716,7 +716,7 @@ export default function App() {
   const remainingCount = filteredCompetitions.length - pagedCompetitions.length;
 
   return (
-    <div className="relative isolate min-h-screen pb-24 text-slate-900 md:pb-10 dark:text-slate-100">
+    <div className="relative isolate min-h-screen pb-24 text-[#1D1D1F] md:pb-10 dark:text-[#F5F5F7]">
       <div className="axolotl-bg" />
       <Header
         activeTab={activeTab}
@@ -751,19 +751,19 @@ export default function App() {
 
           {/* Fallback Mode Notice */}
           {dataset.isMockFallback && (
-            <div className="glass-panel flex flex-wrap items-center justify-between gap-2 rounded-2xl border-amber-300/60 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-950 dark:border-amber-400/30 dark:text-amber-100">
+            <div className="glass-panel flex flex-wrap items-center justify-between gap-2 rounded-2xl px-4 py-3 text-xs text-[#1D1D1F] dark:text-[#F5F5F7]">
               <div className="flex items-center gap-2">
-                <AlertCircle className="h-4 w-4 shrink-0 text-amber-700 dark:text-amber-300" />
+                <AlertCircle className="h-4 w-4 shrink-0 text-[#FF9500]" />
                 <span>
-                  <strong>开发联调模式：</strong>
-                  尚未检测到后端管线写入 <code className="rounded bg-amber-200/60 px-1 dark:bg-amber-500/20">public/data/</code>，当前展示基于真实样本构建的契约数据。
+                  <strong className="font-semibold">开发联调模式：</strong>
+                  尚未检测到后端管线写入 <code className="rounded bg-black/[0.06] px-1 dark:bg-white/[0.1]">public/data/</code>，当前展示基于真实样本构建的契约数据。
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => void refreshData()}
                 disabled={refreshing}
-                className="inline-flex items-center gap-1 rounded-lg bg-amber-500 px-2.5 py-1 text-xs font-semibold text-white hover:bg-amber-600 disabled:opacity-50"
+                className="glass-btn-primary inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs disabled:opacity-50"
               >
                 <RefreshCw className={`h-3 w-3 ${refreshing ? 'animate-spin' : ''}`} />
                 <span>检测真实数据</span>
@@ -840,18 +840,18 @@ export default function App() {
               />
 
               {newIds.size > 0 && (
-                <div className="glass-panel flex flex-wrap items-center justify-between gap-2 rounded-2xl border-emerald-400/45 bg-emerald-500/10 px-4 py-2.5 text-xs text-emerald-950 dark:border-emerald-400/30 dark:text-emerald-100">
+                <div className="glass-panel flex flex-wrap items-center justify-between gap-2 rounded-2xl px-4 py-3 text-xs text-[#1D1D1F] dark:text-[#F5F5F7]">
                   <div className="flex items-center gap-2">
-                    <Sparkles className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                    <Sparkles className="h-4 w-4 shrink-0 text-[#34C759]" />
                     <span>
-                      本次发现 <strong className="tabular-nums">{newIds.size}</strong> 项近期新增赛事，点击可单独查看防漏赛。
+                      本次发现 <strong className="tabular-nums font-semibold">{newIds.size}</strong> 项近期新增赛事，点击可单独查看防漏赛。
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
                       onClick={() => setFilters((prev) => ({ ...prev, onlyNew: !prev.onlyNew }))}
-                      className="rounded-lg bg-emerald-600 px-2.5 py-1 font-semibold text-white hover:bg-emerald-700"
+                      className="rounded-lg bg-[#1E7E34] px-2.5 py-1 font-semibold text-white transition-colors hover:bg-[#176529]"
                     >
                       {filters.onlyNew ? '显示全部' : '仅看新增'}
                     </button>
@@ -885,9 +885,9 @@ export default function App() {
                 focusCategoryCount={focusCategories.length}
               />
 
-              <div className="flex flex-wrap items-center justify-between gap-2 px-0.5 text-xs text-slate-600 dark:text-slate-300">
+              <div className="flex flex-wrap items-center justify-between gap-2 px-0.5 text-xs text-[#6E6E73] dark:text-[#98989D]">
                 <span className="tabular-nums">
-                  共找到 <strong className="text-slate-900 dark:text-slate-50">{filteredCompetitions.length}</strong> 项赛事
+                  共找到 <strong className="font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">{filteredCompetitions.length}</strong> 项赛事
                   {filters.category !== 'all' || filters.tier !== 'all' || filters.query.trim()
                     ? '（已按条件筛选）'
                     : ''}
@@ -895,18 +895,18 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setActiveTab('calendar')}
-                  className="font-semibold text-brand-700 hover:underline dark:text-brand-300"
+                  className="font-medium text-brand-600 hover:underline dark:text-brand-400"
                 >
                   切换到竞赛日历视图 →
                 </button>
               </div>
 
               {filteredCompetitions.length === 0 ? (
-                <div className="glass-panel rounded-3xl px-6 py-12 text-center">
-                  <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">
+                <div className="glass-panel rounded-2xl px-6 py-12 text-center">
+                  <p className="text-sm font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">
                     没有符合当前筛选条件的比赛
                   </p>
-                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                  <p className="mt-1 text-xs text-[#6E6E73] dark:text-[#98989D]">
                     可以尝试重置筛选条件，或前往「白名单目录」查看往年惯例赛程与官方网站。
                   </p>
                   <div className="mt-4 flex justify-center gap-2">
@@ -1086,7 +1086,7 @@ export default function App() {
           )}
 
           {/* Footer Disclaimer */}
-          <footer className="border-t border-white/50 pt-5 text-center text-[11px] leading-relaxed text-slate-500 dark:border-white/10 dark:text-slate-400">
+          <footer className="border-t border-black/[0.08] pt-5 text-center text-[11px] leading-relaxed text-[#8E8E93] dark:border-white/[0.1]">
             <p>{dataset.catalog.disclaimer || OFFICIAL_DISCLAIMER}</p>
             <p className="mt-1">
               报名资格、实际截止时间与附件材料请以各主办平台网页为准 · CompHub{' '}
@@ -1183,27 +1183,29 @@ function KpiTile({
   onClick: () => void;
 }) {
   const iconTone = {
-    neutral: 'bg-white/75 text-slate-700 border border-white/80 dark:bg-white/10 dark:text-slate-100 dark:border-white/15',
-    brand: 'bg-brand-500/15 text-brand-700 border border-brand-400/30 dark:text-brand-200',
-    emerald: 'bg-emerald-500/15 text-emerald-700 border border-emerald-400/30 dark:text-emerald-200',
-    amber: 'bg-amber-500/15 text-amber-800 border border-amber-400/35 dark:text-amber-200',
+    neutral: 'bg-[#1D1D1F] text-white dark:bg-[#3A3A3C] dark:text-[#F5F5F7]',
+    brand: 'bg-brand-600 text-white',
+    emerald: 'bg-[#34C759] text-white dark:bg-[#30D158]',
+    amber: 'bg-[#FF9500] text-white dark:bg-[#FF9F0A]',
   }[accent];
 
   return (
     <button
       type="button"
       onClick={onClick}
-      className="glass-card glass-card-hover flex items-center gap-3 rounded-2xl p-3.5 text-left"
+      className="glass-card glass-card-hover flex flex-col justify-between gap-2.5 rounded-2xl p-3.5 text-left sm:p-4"
     >
-      <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl backdrop-blur-md ${iconTone}`}>
-        <Icon className="h-5 w-5" />
-      </span>
-      <div className="min-w-0">
-        <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">{label}</p>
-        <p className="tabular-nums text-xl font-bold leading-tight text-slate-900 dark:text-slate-50">
+      <div className="flex items-center justify-between gap-2">
+        <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${iconTone}`}>
+          <Icon className="h-4 w-4" />
+        </span>
+        <span className="tabular-nums text-2xl font-bold leading-none tracking-[-0.025em] text-[#1D1D1F] dark:text-[#F5F5F7]">
           {value}
-        </p>
-        <p className="truncate text-[10px] text-slate-400 dark:text-slate-500">{sub}</p>
+        </span>
+      </div>
+      <div className="min-w-0">
+        <p className="text-xs font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">{label}</p>
+        <p className="mt-0.5 truncate text-[11px] text-[#8E8E93]">{sub}</p>
       </div>
     </button>
   );

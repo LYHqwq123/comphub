@@ -94,7 +94,7 @@ export function CompetitionCard({
             {item.inNationalWhitelist && (
               <span
                 title="命中中国高等教育学会全国普通高校大学生竞赛白名单"
-                className="inline-flex items-center gap-0.5 rounded-md bg-amber-50 px-1.5 py-0.5 text-[11px] font-medium text-amber-800 ring-1 ring-inset ring-amber-200/80 dark:bg-amber-500/10 dark:text-amber-300 dark:ring-amber-400/25"
+                className="inline-flex items-center gap-0.5 rounded-md bg-[#FF9500]/15 px-1.5 py-0.5 text-[11px] font-medium text-[#9A4E00] dark:bg-[#FF9F0A]/20 dark:text-[#FFB340]"
               >
                 <Award className="h-3 w-3" />
                 白名单
@@ -105,7 +105,7 @@ export function CompetitionCard({
               {status.label}
             </span>
             {isNew && (
-              <span className="inline-flex items-center gap-0.5 rounded-md bg-emerald-600 px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-white">
+              <span className="inline-flex items-center gap-0.5 rounded-md bg-[#1E7E34] px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-white">
                 <Sparkles className="h-2.5 w-2.5" />
                 NEW
               </span>
@@ -126,8 +126,8 @@ export function CompetitionCard({
             title={isFavorite ? '已收藏，点击取消' : '收藏比赛'}
             className={`shrink-0 rounded-lg p-1.5 transition-colors ${
               isFavorite
-                ? 'bg-amber-100/80 text-amber-600 dark:bg-amber-500/20 dark:text-amber-300'
-                : 'text-stone-400 hover:bg-stone-100 hover:text-stone-700 dark:hover:bg-stone-800 dark:hover:text-stone-200'
+                ? 'bg-[#FF9500]/15 text-[#D97706] dark:bg-[#FF9F0A]/20 dark:text-[#FFB340]'
+                : 'text-[#8E8E93] hover:bg-black/[0.05] hover:text-[#1D1D1F] dark:hover:bg-white/[0.08] dark:hover:text-[#F5F5F7]'
             }`}
           >
             <Bookmark className={`h-4 w-4 ${isFavorite ? 'fill-current' : ''}`} />
@@ -135,12 +135,12 @@ export function CompetitionCard({
         </div>
 
         {/* Title */}
-        <h3 className={`${compact ? 'text-sm' : 'text-[15px]'} font-semibold leading-snug text-stone-900 dark:text-stone-50`}>
+        <h3 className={`${compact ? 'text-sm' : 'text-[15px]'} font-semibold leading-snug tracking-[-0.01em] text-[#1D1D1F] dark:text-[#F5F5F7]`}>
           {onOpenDetail && item.sourceCategory !== 'custom' ? (
             <button
               type="button"
               onClick={() => onOpenDetail(item)}
-              className="text-left transition-colors hover:text-brand-700 dark:hover:text-brand-300"
+              className="text-left transition-colors hover:text-brand-600 dark:hover:text-brand-400"
             >
               {item.title}
             </button>
@@ -148,7 +148,7 @@ export function CompetitionCard({
             <button
               type="button"
               onClick={() => void openExternalUrl(item.url)}
-              className="text-left transition-colors hover:text-brand-700 dark:hover:text-brand-300"
+              className="text-left transition-colors hover:text-brand-600 dark:hover:text-brand-400"
             >
               {item.title}
             </button>
@@ -158,13 +158,13 @@ export function CompetitionCard({
         </h3>
 
         {/* Organizer & Source */}
-        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-stone-500 dark:text-stone-400">
-          <span className="inline-flex items-center gap-1 font-medium text-stone-600 dark:text-stone-300">
+        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#6E6E73] dark:text-[#98989D]">
+          <span className="inline-flex items-center gap-1 font-medium text-[#3A3A3C] dark:text-[#D1D1D6]">
             {item.sourceName}
           </span>
           {item.organizer && (
             <span className="inline-flex items-center gap-1">
-              <Building2 className="h-3.5 w-3.5 shrink-0 text-stone-400" />
+              <Building2 className="h-3.5 w-3.5 shrink-0 text-[#8E8E93]" />
               <span className="line-clamp-1">{item.organizer}</span>
             </span>
           )}
@@ -175,7 +175,7 @@ export function CompetitionCard({
           {item.categories.map((cat) => (
             <span
               key={cat}
-              className="glass-sub rounded-md px-2 py-0.5 text-[11px] font-medium text-slate-600 dark:text-slate-300"
+              className="rounded-md bg-black/[0.045] px-2 py-0.5 text-[11px] font-medium text-[#6E6E73] dark:bg-white/[0.08] dark:text-[#98989D]"
             >
               {CATEGORY_MAP[cat]?.label ?? cat}
             </span>
@@ -186,7 +186,7 @@ export function CompetitionCard({
         <div className="glass-sub mt-3 space-y-1.5 rounded-xl p-2.5 text-xs">
           {item.registrationDeadline ? (
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 font-medium text-rose-700 dark:text-rose-300">
+              <span className="inline-flex items-center gap-1.5 font-medium text-[#D70015] dark:text-[#FF6961]">
                 <CalendarClock className="h-3.5 w-3.5 shrink-0" />
                 <span className="tabular-nums">
                   报名截止：{item.registrationDeadlineRaw || item.registrationDeadline}
@@ -196,10 +196,10 @@ export function CompetitionCard({
                 <span
                   className={`tabular-nums rounded-md px-1.5 py-0.5 text-[11px] font-semibold ${
                     deadlineBadge.urgent
-                      ? 'bg-rose-600 text-white'
+                      ? 'bg-[#D70015] text-white'
                       : deadlineBadge.expired
-                        ? 'bg-stone-200 text-stone-600 dark:bg-stone-800 dark:text-stone-400'
-                        : 'bg-rose-100 text-rose-800 dark:bg-rose-500/20 dark:text-rose-200'
+                        ? 'bg-black/[0.07] text-[#6E6E73] dark:bg-white/[0.1] dark:text-[#98989D]'
+                        : 'bg-[#FF3B30]/15 text-[#D70015] dark:bg-[#FF453A]/20 dark:text-[#FF6961]'
                   }`}
                 >
                   {deadlineBadge.text}
@@ -210,7 +210,7 @@ export function CompetitionCard({
 
           {scheduleDisplay ? (
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 text-stone-600 dark:text-stone-300">
+              <span className="inline-flex items-center gap-1.5 text-[#3A3A3C] dark:text-[#D1D1D6]">
                 <Clock className="h-3.5 w-3.5 shrink-0 text-brand-600 dark:text-brand-400" />
                 <span className="tabular-nums">{scheduleDisplay}</span>
               </span>
@@ -219,7 +219,7 @@ export function CompetitionCard({
                   className={`tabular-nums rounded-md px-1.5 py-0.5 text-[11px] font-medium ${
                     scheduleBadge.urgent
                       ? 'bg-brand-600 text-white'
-                      : 'bg-brand-100/90 text-brand-800 dark:bg-brand-500/20 dark:text-brand-200'
+                      : 'bg-brand-600/10 text-brand-700 dark:bg-brand-400/20 dark:text-brand-300'
                   }`}
                 >
                   {scheduleBadge.text}
@@ -227,20 +227,20 @@ export function CompetitionCard({
               )}
             </div>
           ) : !item.registrationDeadline ? (
-            <div className="text-stone-400 dark:text-stone-500">时间待平台公布，请打开详情页核对</div>
+            <div className="text-[#8E8E93]">时间待平台公布，请打开详情页核对</div>
           ) : null}
         </div>
       </div>
 
       {/* Footer Actions */}
-      <div className="mt-3.5 flex flex-wrap items-center justify-between gap-1.5 border-t border-white/45 pt-3 dark:border-white/10">
+      <div className="mt-3.5 flex flex-wrap items-center justify-between gap-1.5 border-t border-black/[0.06] pt-3 dark:border-white/[0.08]">
         <div className="flex flex-wrap items-center gap-1">
           <button
             type="button"
             onClick={() => void handleExportSingle()}
             disabled={!canExportIcs}
             title={canExportIcs ? '导出 .ics 到系统日历' : '该赛事暂无明确日期'}
-            className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-slate-600 transition-colors hover:bg-white/60 hover:text-brand-700 disabled:cursor-not-allowed disabled:opacity-40 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-brand-300"
+            className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-[#6E6E73] transition-colors hover:bg-black/[0.05] hover:text-brand-600 disabled:cursor-not-allowed disabled:opacity-40 dark:text-[#98989D] dark:hover:bg-white/[0.08] dark:hover:text-brand-400"
           >
             <CalendarPlus className="h-3.5 w-3.5" />
             <span>日历</span>
@@ -252,8 +252,8 @@ export function CompetitionCard({
               onClick={() => onSummarize(item)}
               className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium transition-colors ${
                 hasAiSummary
-                  ? 'bg-emerald-500/15 text-emerald-700 hover:bg-emerald-500/25 dark:text-emerald-300'
-                  : 'text-slate-600 hover:bg-white/60 hover:text-brand-700 dark:text-slate-300 dark:hover:bg-white/10'
+                  ? 'bg-[#34C759]/15 text-[#1D7A38] hover:bg-[#34C759]/20 dark:bg-[#30D158]/15 dark:text-[#6EE78F]'
+                  : 'text-[#6E6E73] hover:bg-black/[0.05] hover:text-brand-600 dark:text-[#98989D] dark:hover:bg-white/[0.08] dark:hover:text-brand-400'
               }`}
             >
               <Bot className="h-3.5 w-3.5" />
@@ -266,7 +266,7 @@ export function CompetitionCard({
               type="button"
               onClick={() => onShare(item)}
               title="转发给队友"
-              className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-slate-600 transition-colors hover:bg-white/60 hover:text-brand-700 dark:text-slate-300 dark:hover:bg-white/10"
+              className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-[#6E6E73] transition-colors hover:bg-black/[0.05] hover:text-brand-600 dark:text-[#98989D] dark:hover:bg-white/[0.08] dark:hover:text-brand-400"
             >
               <Share2 className="h-3.5 w-3.5" />
               <span>分享</span>
@@ -289,7 +289,7 @@ export function CompetitionCard({
             <button
               type="button"
               onClick={() => void openExternalUrl(item.url)}
-              className="inline-flex items-center gap-1 rounded-lg bg-brand-500/15 px-3 py-1.5 text-xs font-semibold text-brand-800 transition-colors hover:bg-brand-500 hover:text-white dark:bg-brand-400/20 dark:text-brand-200 dark:hover:bg-brand-500 dark:hover:text-white"
+              className="inline-flex items-center gap-1 rounded-lg bg-brand-600/10 px-3 py-1.5 text-xs font-semibold text-brand-700 transition-colors hover:bg-brand-600 hover:text-white dark:bg-brand-400/15 dark:text-brand-300 dark:hover:bg-brand-600 dark:hover:text-white"
             >
               <span>报名</span>
               <ExternalLink className="h-3.5 w-3.5" />

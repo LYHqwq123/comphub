@@ -51,11 +51,11 @@ export function CatalogView({
   return (
     <div className="space-y-4">
       {/* Authoritative Disclaimer */}
-      <div className="glass-panel flex items-start gap-3 rounded-2xl border-amber-300/60 bg-amber-500/10 p-4 text-xs leading-relaxed text-amber-950 dark:border-amber-400/25 dark:text-amber-100">
-        <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-300" />
+      <div className="glass-panel flex items-start gap-3 rounded-2xl p-4 text-xs leading-relaxed text-[#6E6E73] dark:text-[#98989D]">
+        <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#FF9500]" />
         <div>
-          <p className="font-semibold">{catalog.catalogVersion}</p>
-          <p className="mt-0.5 text-amber-900/90 dark:text-amber-200/90">{catalog.disclaimer}</p>
+          <p className="font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">{catalog.catalogVersion}</p>
+          <p className="mt-0.5">{catalog.disclaimer}</p>
         </div>
       </div>
 
@@ -74,10 +74,10 @@ export function CatalogView({
                 key={opt.id}
                 type="button"
                 onClick={() => setSelectedTier(opt.id)}
-                className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-all ${
+                className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
                   selectedTier === opt.id
                     ? 'glass-btn-primary'
-                    : 'glass-sub text-slate-700 hover:bg-white/80 dark:text-slate-300 dark:hover:bg-white/15'
+                    : 'bg-black/[0.045] text-[#3A3A3C] hover:bg-black/[0.08] dark:bg-white/[0.08] dark:text-[#D1D1D6] dark:hover:bg-white/[0.14]'
                 }`}
               >
                 {opt.label}
@@ -90,7 +90,7 @@ export function CatalogView({
               type="checkbox"
               checked={onlyMatched}
               onChange={(e) => setOnlyMatched(e.target.checked)}
-              className="h-3.5 w-3.5 rounded accent-brand-500"
+              className="h-3.5 w-3.5 rounded accent-brand-600"
             />
             <span>仅看当年已发通知</span>
           </label>
@@ -100,10 +100,10 @@ export function CatalogView({
           <button
             type="button"
             onClick={() => setSelectedCategory('all')}
-            className={`shrink-0 rounded-lg px-2.5 py-1 text-xs font-medium ${
+            className={`shrink-0 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
               selectedCategory === 'all'
-                ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
-                : 'glass-pill-btn'
+                ? 'bg-[#1D1D1F] text-white dark:bg-[#F5F5F7] dark:text-[#1D1D1F]'
+                : 'bg-black/[0.045] text-[#3A3A3C] hover:bg-black/[0.08] dark:bg-white/[0.08] dark:text-[#D1D1D6]'
             }`}
           >
             全部学科 ({catalog.items.length})
@@ -113,10 +113,10 @@ export function CatalogView({
               key={cat.id}
               type="button"
               onClick={() => setSelectedCategory(cat.id)}
-              className={`shrink-0 rounded-lg px-2.5 py-1 text-xs font-medium ${
+              className={`shrink-0 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
                 selectedCategory === cat.id
-                  ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
-                  : 'glass-pill-btn'
+                  ? 'bg-[#1D1D1F] text-white dark:bg-[#F5F5F7] dark:text-[#1D1D1F]'
+                  : 'bg-black/[0.045] text-[#3A3A3C] hover:bg-black/[0.08] dark:bg-white/[0.08] dark:text-[#D1D1D6]'
               }`}
             >
               {cat.label}
@@ -124,9 +124,9 @@ export function CatalogView({
           ))}
         </div>
 
-        <div className="flex flex-wrap items-center gap-4 border-t border-white/45 pt-2 text-[11px] text-slate-500 dark:border-white/10 dark:text-slate-400">
+        <div className="flex flex-wrap items-center gap-4 border-t border-black/[0.06] pt-2.5 text-[11px] text-[#6E6E73] dark:border-white/[0.08] dark:text-[#98989D]">
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-4 rounded bg-amber-400/90" />
+            <span className="h-2.5 w-4 rounded bg-[#FF9500]" />
             常规报名月
           </span>
           <span className="inline-flex items-center gap-1.5">
@@ -134,7 +134,7 @@ export function CatalogView({
             常规比赛月
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-4 rounded border border-brand-600 bg-transparent" />
+            <span className="h-2.5 w-4 rounded border border-[#1D1D1F] bg-transparent dark:border-[#F5F5F7]" />
             当前月（{currentMonth} 月）
           </span>
           <span className="tabular-nums ml-auto">共匹配 {filtered.length} 项目录</span>
@@ -218,23 +218,26 @@ export function CatalogView({
                       const signup = item.typicalSignupMonths.includes(m);
                       const event = item.typicalEventMonths.includes(m);
                       const isNow = m === currentMonth;
-                      const bgClass =
-                        signup && event
-                          ? 'bg-gradient-to-br from-amber-400 to-brand-600 text-white'
-                          : event
-                            ? 'bg-brand-600 text-white'
-                            : signup
-                              ? 'bg-amber-400/90 text-amber-950'
-                              : 'bg-canvas-surface text-stone-400 dark:bg-canvas-darkSurface dark:text-stone-500';
+                      const bgClass = event
+                        ? 'bg-brand-600 text-white'
+                        : signup
+                          ? 'bg-[#FF9500]/20 text-[#9A4E00] dark:bg-[#FF9F0A]/25 dark:text-[#FFB340]'
+                          : 'bg-[#F2F2F7] text-[#6E6E73] dark:bg-[#2C2C2E] dark:text-[#98989D]';
                       return (
                         <div
                           key={m}
                           title={`${m}月${signup ? ' · 常规报名' : ''}${event ? ' · 常规比赛' : ''}`}
-                          className={`tabular-nums flex h-6 items-center justify-center rounded text-[10px] font-semibold ${bgClass} ${
-                            isNow ? 'ring-2 ring-stone-900 ring-offset-1 dark:ring-white dark:ring-offset-canvas-darkCard' : ''
+                          className={`tabular-nums relative flex h-6 items-center justify-center rounded-md text-[10px] font-semibold ${bgClass} ${
+                            isNow ? 'ring-2 ring-[#1D1D1F] ring-offset-1 dark:ring-[#F5F5F7] dark:ring-offset-[#1C1C1E]' : ''
                           }`}
                         >
                           {m}
+                          {signup && event && (
+                            <span
+                              aria-hidden="true"
+                              className="absolute right-0.5 top-0.5 h-1.5 w-1.5 rounded-full bg-[#FF9F0A]"
+                            />
+                          )}
                         </div>
                       );
                     })}
@@ -242,7 +245,7 @@ export function CatalogView({
                 </div>
               </div>
 
-              <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-white/45 pt-3 dark:border-white/10">
+              <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-black/[0.06] pt-3 dark:border-white/[0.08]">
                 <div className="flex flex-wrap gap-1.5">
                   {matchedComps.length > 0 && onOpenPreview && (
                     <button

@@ -35,35 +35,35 @@ export const TIER_MAP: Record<TierId, TierMeta> = {
     label: '国内A类(参考)',
     shortLabel: 'A类参考',
     badgeClass:
-      'bg-amber-100/90 text-amber-900 border border-amber-300/80 dark:bg-amber-500/15 dark:text-amber-200 dark:border-amber-400/35',
+      'bg-[#FF9500]/15 text-[#9A4E00] dark:bg-[#FF9F0A]/20 dark:text-[#FFB340]',
   },
   national_b_ref: {
     id: 'national_b_ref',
     label: '国内B类(参考)',
     shortLabel: 'B类参考',
     badgeClass:
-      'bg-indigo-100/90 text-indigo-900 border border-indigo-300/75 dark:bg-indigo-500/15 dark:text-indigo-200 dark:border-indigo-400/35',
+      'bg-[#5856D6]/15 text-[#4341B4] dark:bg-[#5E5CE6]/20 dark:text-[#A5A3F7]',
   },
   provincial: {
     id: 'provincial',
     label: '省级赛事',
     shortLabel: '省赛',
     badgeClass:
-      'bg-sky-100/85 text-sky-900 border border-sky-200 dark:bg-sky-500/15 dark:text-sky-200 dark:border-sky-400/30',
+      'bg-[#007AFF]/10 text-[#005BBF] dark:bg-[#0A84FF]/20 dark:text-[#64B5FF]',
   },
   school: {
     id: 'school',
     label: '校级赛事',
     shortLabel: '校赛',
     badgeClass:
-      'bg-brand-100/85 text-brand-900 border border-brand-200 dark:bg-brand-500/20 dark:text-brand-200 dark:border-brand-400/30',
+      'bg-brand-500/10 text-brand-700 dark:bg-brand-400/20 dark:text-brand-300',
   },
   unclassified: {
     id: 'unclassified',
     label: '未分级',
     shortLabel: '未分级',
     badgeClass:
-      'bg-stone-100 text-stone-700 border border-stone-200 dark:bg-stone-800 dark:text-stone-300 dark:border-stone-700',
+      'bg-black/[0.05] text-[#6E6E73] dark:bg-white/[0.08] dark:text-[#98989D]',
   },
 };
 
@@ -87,24 +87,27 @@ export const SOURCE_FILTERS: { id: 'all' | SourceCategory; label: string }[] = [
 export const STATUS_MAP: Record<StatusId, { label: string; dotClass: string; badgeClass: string }> = {
   ongoing: {
     label: '进行中',
-    dotClass: 'bg-emerald-500',
+    dotClass: 'bg-[#34C759] dark:bg-[#30D158]',
     badgeClass:
-      'bg-emerald-100/90 text-emerald-900 dark:bg-emerald-500/20 dark:text-emerald-200',
+      'bg-[#34C759]/15 text-[#1D7A38] dark:bg-[#30D158]/15 dark:text-[#6EE78F]',
   },
   upcoming: {
     label: '未开始',
-    dotClass: 'bg-sky-500',
-    badgeClass: 'bg-sky-100/90 text-sky-900 dark:bg-sky-500/20 dark:text-sky-200',
+    dotClass: 'bg-[#007AFF] dark:bg-[#0A84FF]',
+    badgeClass:
+      'bg-[#007AFF]/10 text-[#005BBF] dark:bg-[#0A84FF]/15 dark:text-[#64B5FF]',
   },
   ended: {
     label: '已结束',
-    dotClass: 'bg-stone-400',
-    badgeClass: 'bg-stone-200/80 text-stone-600 dark:bg-stone-800 dark:text-stone-400',
+    dotClass: 'bg-[#8E8E93]',
+    badgeClass:
+      'bg-black/[0.05] text-[#6E6E73] dark:bg-white/[0.08] dark:text-[#98989D]',
   },
   unknown: {
     label: '待核对',
-    dotClass: 'bg-amber-400',
-    badgeClass: 'bg-stone-100 text-stone-600 dark:bg-stone-800 dark:text-stone-300',
+    dotClass: 'bg-[#FF9500] dark:bg-[#FF9F0A]',
+    badgeClass:
+      'bg-black/[0.05] text-[#6E6E73] dark:bg-white/[0.08] dark:text-[#98989D]',
   },
 };
 

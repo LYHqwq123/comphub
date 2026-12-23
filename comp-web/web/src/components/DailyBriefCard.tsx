@@ -68,16 +68,16 @@ export function DailyBriefCard({
   }, [catalogItems, competitions, favoriteCompetitions, focusCategories, newIds.size, todayIso]);
 
   return (
-    <section className="glass-panel rounded-2xl px-3.5 py-2.5">
+    <section className="glass-panel rounded-2xl px-4 py-3">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-brand-500/15 text-brand-700 dark:text-brand-300">
+          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#F2F2F7] text-brand-600 dark:bg-[#2C2C2E] dark:text-brand-400">
             <Compass className="h-3.5 w-3.5" />
           </span>
           <div className="flex flex-wrap items-center gap-1.5 text-xs">
-            <span className="font-bold text-slate-900 dark:text-slate-50">今日备赛简报</span>
-            <span className="text-[11px] text-slate-400">
-              {brief.scopedByFocus ? '（已按我的专业统计）' : todayIso}
+            <span className="font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">今日备赛简报</span>
+            <span className="tabular-nums text-[11px] text-[#8E8E93]">
+              {brief.scopedByFocus ? '已按我的专业统计' : todayIso}
             </span>
           </div>
         </div>
@@ -86,63 +86,75 @@ export function DailyBriefCard({
           type="button"
           onClick={() => setCollapsed((v) => !v)}
           aria-label={collapsed ? '展开备赛简报' : '收起备赛简报'}
-          className="rounded-lg p-1 text-slate-400 hover:bg-white/60 hover:text-slate-700 dark:hover:bg-white/10"
+          className="rounded-lg p-1 text-[#8E8E93] transition-colors hover:bg-black/[0.05] hover:text-[#1D1D1F] dark:hover:bg-white/[0.08] dark:hover:text-[#F5F5F7]"
         >
           {collapsed ? <ChevronDown className="h-4 w-4" /> : <ChevronUp className="h-4 w-4" />}
         </button>
       </div>
 
       {!collapsed && (
-        <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px]">
+        <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[11px]">
           <button
             type="button"
             onClick={onFilterEndingSoon}
-            className={`tabular-nums inline-flex items-center gap-1 rounded-lg px-2.5 py-1 font-semibold transition-colors ${
-              brief.deadline7d > 0
-                ? 'bg-rose-500/15 text-rose-700 hover:bg-rose-500/25 dark:text-rose-200'
-                : 'glass-sub text-slate-600 dark:text-slate-300'
-            }`}
+            className="glass-sub tabular-nums inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 font-medium text-[#1D1D1F] transition-colors hover:bg-black/[0.08] dark:text-[#F5F5F7] dark:hover:bg-white/[0.12]"
           >
-            <span>7天内截止</span>
-            <strong>{brief.deadline7d}</strong>
+            <span
+              className={`h-1.5 w-1.5 rounded-full ${
+                brief.deadline7d > 0 ? 'bg-[#FF3B30]' : 'bg-[#8E8E93]'
+              }`}
+            />
+            <span className="text-[#6E6E73] dark:text-[#98989D]">7天内截止</span>
+            <strong
+              className={
+                brief.deadline7d > 0
+                  ? 'font-semibold text-[#D70015] dark:text-[#FF453A]'
+                  : 'font-semibold'
+              }
+            >
+              {brief.deadline7d}
+            </strong>
           </button>
 
           <button
             type="button"
             onClick={onFilterActive}
-            className="tabular-nums inline-flex items-center gap-1 rounded-lg bg-emerald-500/15 px-2.5 py-1 font-semibold text-emerald-800 hover:bg-emerald-500/25 dark:text-emerald-200"
+            className="glass-sub tabular-nums inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 font-medium text-[#1D1D1F] transition-colors hover:bg-black/[0.08] dark:text-[#F5F5F7] dark:hover:bg-white/[0.12]"
           >
-            <span>进行中</span>
-            <strong>{brief.ongoing}</strong>
+            <span className="h-1.5 w-1.5 rounded-full bg-[#34C759]" />
+            <span className="text-[#6E6E73] dark:text-[#98989D]">进行中</span>
+            <strong className="font-semibold">{brief.ongoing}</strong>
           </button>
 
           {brief.newCount > 0 && (
             <button
               type="button"
               onClick={onFilterNew}
-              className="tabular-nums inline-flex items-center gap-1 rounded-lg bg-brand-500/15 px-2.5 py-1 font-semibold text-brand-800 hover:bg-brand-500/25 dark:text-brand-200"
+              className="glass-sub tabular-nums inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 font-medium text-brand-600 transition-colors hover:bg-black/[0.08] dark:text-brand-400 dark:hover:bg-white/[0.12]"
             >
               <Sparkles className="h-3 w-3" />
-              <span>新增 {brief.newCount}</span>
+              <span>新增</span>
+              <strong className="font-semibold">{brief.newCount}</strong>
             </button>
           )}
 
           <button
             type="button"
             onClick={onOpenMyTracking}
-            className="tabular-nums inline-flex items-center gap-1 rounded-lg bg-amber-500/15 px-2.5 py-1 font-semibold text-amber-800 hover:bg-amber-500/25 dark:text-amber-200"
+            className="glass-sub tabular-nums inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 font-medium text-[#1D1D1F] transition-colors hover:bg-black/[0.08] dark:text-[#F5F5F7] dark:hover:bg-white/[0.12]"
           >
-            <span>关注临近</span>
-            <strong>{brief.favUrgent14d}</strong>
+            <span className="h-1.5 w-1.5 rounded-full bg-[#FF9500]" />
+            <span className="text-[#6E6E73] dark:text-[#98989D]">关注临近</span>
+            <strong className="font-semibold">{brief.favUrgent14d}</strong>
           </button>
 
           <button
             type="button"
             onClick={onOpenCalendar}
-            className="glass-sub tabular-nums inline-flex items-center gap-1 rounded-lg px-2.5 py-1 font-medium text-slate-700 hover:bg-white/75 dark:text-slate-200"
+            className="glass-sub tabular-nums inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 font-medium text-[#1D1D1F] transition-colors hover:bg-black/[0.08] dark:text-[#F5F5F7] dark:hover:bg-white/[0.12]"
           >
-            <span>{brief.currentMonth}月惯例报名</span>
-            <strong>{brief.prepThisMonth}</strong>
+            <span className="text-[#6E6E73] dark:text-[#98989D]">{brief.currentMonth}月惯例报名</span>
+            <strong className="font-semibold">{brief.prepThisMonth}</strong>
           </button>
         </div>
       )}
