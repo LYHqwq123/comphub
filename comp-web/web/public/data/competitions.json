@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0",
-  "generatedAt": "2026-12-25T12:49:15+08:00",
+  "generatedAt": "2026-12-26T12:45:13+08:00",
   "competitions": [
     {
       "id": "provincial:021f243a5292d2bdd9cef31f2ba915a3",
@@ -2217,6 +2217,29 @@
       "inNationalWhitelist": true,
       "catalogId": "sanchuang",
       "firstSeenAt": "2026-12-19T12:00:09+08:00"
+    },
+    {
+      "id": "school:1082",
+      "title": "辽宁省大学生科普设计大赛——微生物艺术创作科普实验赛道（校级）",
+      "url": "https://sc.liaodongu.edu.cn/comp/front/comp/info?id=1082",
+      "sourceId": "liaodong_school",
+      "sourceName": "辽东学院校赛",
+      "sourceCategory": "school",
+      "organizer": "辽宁省教育厅",
+      "year": 2026,
+      "status": "ongoing",
+      "registrationDeadline": null,
+      "registrationDeadlineRaw": null,
+      "startDate": "2026-10-30",
+      "endDate": "2026-12-26",
+      "scheduleText": "比赛时间：2026.10.30 至 2026.12.26",
+      "categories": [
+        "other"
+      ],
+      "tier": "provincial",
+      "inNationalWhitelist": false,
+      "catalogId": null,
+      "firstSeenAt": "2026-12-26T12:45:13+08:00"
     },
     {
       "id": "school:130",
