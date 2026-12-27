@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0",
-  "generatedAt": "2026-12-26T12:45:13+08:00",
+  "generatedAt": "2026-12-27T12:32:12+08:00",
   "competitions": [
     {
       "id": "provincial:021f243a5292d2bdd9cef31f2ba915a3",
@@ -2227,7 +2227,7 @@
       "sourceCategory": "school",
       "organizer": "辽宁省教育厅",
       "year": 2026,
-      "status": "ongoing",
+      "status": "ended",
       "registrationDeadline": null,
       "registrationDeadlineRaw": null,
       "startDate": "2026-10-30",
